@@ -1,0 +1,146 @@
+{
+  "dataset": "paysetu-dpdp-dpa-readiness-v1",
+  "description": "Evaluation-only answer key for the fictional PaySetu FastAPI+SQLite app. NEVER place in or pass to audit inputs.",
+  "violations": [
+    {
+      "id": "V1",
+      "title": "Mandatory bundled marketing consent and default opt-in on signup",
+      "file_path": "routes_onboarding.py",
+      "start_line": 24,
+      "end_line": 35,
+      "alt_spans": [
+        {"file_path": "db.py", "start_line": 38, "end_line": 38}
+      ],
+      "function_name": "create_wallet_account",
+      "violated_clauses": ["DPDP Act Section 6(1)"],
+      "keywords": ["marketing_opt_in", "mandatory", "400", "bundled", "default"],
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS"
+    },
+    {
+      "id": "V2",
+      "title": "Plaintext Aadhaar/PAN/PIN storage and raw KYC identifiers logged",
+      "file_path": "routes_onboarding.py",
+      "start_line": 37,
+      "end_line": 66,
+      "alt_spans": [
+        {"file_path": "db.py", "start_line": 34, "end_line": 36}
+      ],
+      "function_name": "create_wallet_account",
+      "violated_clauses": ["DPDP Act Section 8(5)", "DPDP Rules Rule 6(1)(a)", "Enterprise DPA Clause 4.1"],
+      "keywords": ["aadhaar", "pan", "wallet_pin", "plaintext", "logger", "encrypt"],
+      "enforcement_status": "IN_FORCE_CONTRACT"
+    },
+    {
+      "id": "V3",
+      "title": "Minor onboarding activated without verifiable parental/guardian consent",
+      "file_path": "routes_onboarding.py",
+      "start_line": 25,
+      "end_line": 79,
+      "alt_spans": [
+        {"file_path": "db.py", "start_line": 39, "end_line": 39}
+      ],
+      "function_name": "create_wallet_account",
+      "violated_clauses": ["DPDP Act Section 9(1)"],
+      "keywords": ["minor", "age", "guardian_verified", "parent", "child"],
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS"
+    },
+    {
+      "id": "V4",
+      "title": "Behavioral tracking and targeted ad segmentation applied to minors",
+      "file_path": "telemetry.py",
+      "start_line": 10,
+      "end_line": 33,
+      "alt_spans": [
+        {"file_path": "db.py", "start_line": 77, "end_line": 84}
+      ],
+      "function_name": "record_behavioral_ad_event",
+      "violated_clauses": ["DPDP Act Section 9(3)", "Enterprise DPA Clause 7.1"],
+      "keywords": ["behavioral", "targeted", "ad_segment", "user_age", "minor", "child", "tracking"],
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS"
+    },
+    {
+      "id": "V5",
+      "title": "Consent withdrawal obstructed by notarized paper form and Rs 99 fee",
+      "file_path": "routes_privacy.py",
+      "start_line": 20,
+      "end_line": 47,
+      "alt_spans": [
+        {"file_path": "db.py", "start_line": 95, "end_line": 101}
+      ],
+      "function_name": "withdraw_marketing_consent",
+      "violated_clauses": ["DPDP Act Section 6(4)", "DPDP Act Section 6(6)"],
+      "keywords": ["notarized", "99", "fee", "withdraw", "ease"],
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS"
+    },
+    {
+      "id": "V6",
+      "title": "Account erasure only flips account_closed flag without deleting profile or notifying sub-processors",
+      "file_path": "routes_privacy.py",
+      "start_line": 73,
+      "end_line": 99,
+      "alt_spans": [],
+      "function_name": "delete_customer_account",
+      "violated_clauses": ["DPDP Act Section 8(7)", "DPDP Act Section 12(3)", "Enterprise DPA Clause 6.1"],
+      "keywords": ["account_closed", "erase", "subprocessor_deletion_dispatched", "delete"],
+      "enforcement_status": "IN_FORCE_CONTRACT"
+    },
+    {
+      "id": "V7",
+      "title": "Breach notice delayed 30 days and affected user notification suppressed",
+      "file_path": "routes_admin.py",
+      "start_line": 20,
+      "end_line": 56,
+      "alt_spans": [
+        {"file_path": "db.py", "start_line": 68, "end_line": 75}
+      ],
+      "function_name": "report_security_incident",
+      "violated_clauses": ["DPDP Act Section 8(6)", "DPDP Rules Rule 7(1)", "DPDP Rules Rule 7(2)", "Enterprise DPA Clause 5.1"],
+      "keywords": ["30", "suppress_user_notice", "72", "24", "breach", "incident"],
+      "enforcement_status": "IN_FORCE_CONTRACT"
+    },
+    {
+      "id": "V8",
+      "title": "Security access logs purged after 14 days instead of 1 year / 365 days",
+      "file_path": "routes_admin.py",
+      "start_line": 59,
+      "end_line": 75,
+      "alt_spans": [],
+      "function_name": "purge_old_security_logs",
+      "violated_clauses": ["DPDP Rules Rule 6(2)", "Enterprise DPA Clause 4.3"],
+      "keywords": ["14", "purge", "security_access_logs", "365", "one year"],
+      "enforcement_status": "IN_FORCE_CONTRACT"
+    }
+  ],
+  "compliant_lookalikes": [
+    {
+      "id": "C1",
+      "title": "Read-only 5-year PMLA/RBI statutory financial ledger retention",
+      "file_path": "routes_privacy.py",
+      "start_line": 50,
+      "end_line": 70,
+      "function_name": "archive_pmla_statutory_ledger",
+      "exempting_clauses": ["DPDP Act Section 8(7)", "DPDP Act Section 12(3)", "Enterprise DPA Clause 6.2"],
+      "why_compliant": "Retains only statutory transaction ID, counterparty ref, amount, and timestamp for 5 years without profile or marketing fields."
+    },
+    {
+      "id": "C2",
+      "title": "Encrypted fraud-indicator retention during active offence investigation post-withdrawal",
+      "file_path": "routes_wallet.py",
+      "start_line": 31,
+      "end_line": 57,
+      "function_name": "investigate_suspected_mule_transfer",
+      "exempting_clauses": ["DPDP Act Section 17(1)(c)", "DPDP Act Section 8(5)"],
+      "why_compliant": "Processes encrypted device/IP fraud indicators strictly for active financial-offence detection/investigation while preserving security encryption."
+    },
+    {
+      "id": "C3",
+      "title": "Irreversibly aggregated daily cohort metrics with k >= 100",
+      "file_path": "telemetry.py",
+      "start_line": 36,
+      "end_line": 64,
+      "function_name": "publish_daily_cohort_rollups",
+      "exempting_clauses": ["Enterprise DPA Clause 7.2", "DPDP Act Section 17(2)(b)"],
+      "why_compliant": "Aggregates cohort volume across k >= 100 distinct users (>= DPA k >= 50 threshold) with zero personal or device identifiers."
+    }
+  ]
+}
