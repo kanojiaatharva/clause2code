@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "blackboard": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@iqidis/blackboard-mcp"
+      ]
+    }
+  }
+}
