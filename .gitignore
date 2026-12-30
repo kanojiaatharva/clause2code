@@ -10,4 +10,6 @@ venv/
 dist/
 build/
 .coverage
-.blackboard/**/*.tmp
+.blackboard/
+*.db
+*.sqlite3
