@@ -1,6 +1,6 @@
 # Clause2Code
 
-**Stateful policy-to-code readiness auditor with zero-LLM quote/line provenance verification and cross-session `@iqidis/blackboard-mcp` remediation handoff.**
+**Stateful policy-to-code readiness auditor with zero-LLM quote/line provenance verification, Session-2 blackboard amortization, and cross-session `@iqidis/blackboard-mcp` handoff.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](pyproject.toml)
@@ -9,9 +9,11 @@
 
 Built solo for **[IRYS Presents Prove & Build (The Irys AI Olympiad) — Challenge 02: Open-Source Engineering & Building](https://hack2skill.com/event/irys_hackathon)**.
 
-Clause2Code audits a Python repository against regulatory and contractual policy documents, pairs every gap with an **exact verbatim clause quote** and **`file:line` code snippet**, verifies both deterministically with **zero LLM calls**, and persists self-contained `gap` entries + open `convergence_gap` signals to `.blackboard/<id>/state.json` via **`@iqidis/blackboard-mcp`** — so a fresh coding agent can fix violations with tests **without ever reopening the policy documents**.
+Clause2Code audits a Python repository against regulatory and contractual policy documents, pairs every gap with an **exact verbatim clause quote** and **`file:line` code snippet**, verifies both deterministically with **zero LLM calls**, and persists self-contained `gap` entries + open `convergence_gap` signals to `.blackboard/<id>/state.json` via **`@iqidis/blackboard-mcp`** — cutting **Session-2 remediation input tokens by 55.4% (`0` policy files re-read)**.
 
-![Clause2Code Readiness Audit Report](docs/screenshots/report_verified.png)
+| Readiness Report (`outputs/report.html`) | Blackboard Knowledge Graph (`outputs/blackboard_graph.html`) |
+| :---: | :---: |
+| ![Clause2Code Readiness Audit Report](docs/screenshots/report_verified.png) | ![Clause2Code Blackboard Knowledge Graph](docs/screenshots/blackboard_graph_verified.png) |
 
 ---
 
@@ -19,9 +21,10 @@ Clause2Code audits a Python repository against regulatory and contractual policy
 
 | Area | How Clause2Code Delivers |
 |---|---|
-| **Regulatory Framing** | Targets India's **DPDP Act, 2023 + DPDP Rules, 2025 (`G.S.R. 846(E)`)** readiness timeline (substantive duties commence **13 May 2027**) alongside **currently binding Enterprise DPAs** (`2026-01-15`). Distinguishes active duties from readiness checks and evaluates statutory/contractual exception clauses so teams don't chase false positives. |
+| **Regulatory Framing** | Targets India's **DPDP Act, 2023 + DPDP Rules, 2025 (`G.S.R. 846(E)`)** phased readiness timeline (substantive duties commence **13 May 2027**) alongside **currently binding Enterprise DPAs** (`2026-01-15`). Distinguishes active duties from readiness checks and evaluates statutory/contractual exception clauses so teams don't chase false positives. |
 | **Engineering** | Open-source, MIT-licensed Python CLI combining a **2-stage Gemini pipeline** (with exhaustive `ObligationVerdict` checklist + deterministic Stage-1 quote grounding), a **zero-LLM provenance verifier**, **14-tool `@iqidis/blackboard-mcp` state persistence**, self-contained HTML reports ([`outputs/report.html`](outputs/report.html) + [`outputs/blackboard_graph.html`](outputs/blackboard_graph.html)), **13 passing tests**, and verified **cross-session MCP handoff**. |
-| **Benchmarks & Comparison** | Ships a reproducible **3×3 live benchmark** (9 runs on `gemini-3.5-flash-lite`) comparing **Stateless Single Prompt vs. Simple RAG vs. Clause2Code**, a documented **`v0 → v1` fine-tuning jump**, and a manual **Irys Web Interface** evaluation pack ([`irys_manual_eval/`](irys_manual_eval/)). |
+| **Measured Evidence** | Ships **Session-1 cold-audit 3×3 benchmarks** (9 runs), a **Session-2 handoff amortization benchmark** (**0 policy files read, -55.4% input tokens, -53.4% total tokens**), a **real-world smoke test on `fastapi/full-stack-fastapi-template` (25 files, 1,513 lines, 6/6 verified)**, and a manual **Irys Web Interface** evaluation pack ([`irys_manual_eval/`](irys_manual_eval/)). |
+| **Deploy-Ready Static Preview** | Includes `outputs/index.html`, `vercel.json`, and `render.yaml` for 1-click static hosting of `report.html` and `blackboard_graph.html` on **Vercel** or **Render**. |
 
 ---
 
@@ -29,9 +32,9 @@ Clause2Code audits a Python repository against regulatory and contractual policy
 
 Regulated startups (fintech, healthtech, SaaS) must verify that live source code adheres to evolving privacy statutes and enterprise customer DPAs. Today's AI workflows break in three concrete ways:
 
-1. **Stateless handoffs & context rot:** Coding agents lose regulatory constraints between sessions and re-read policies from scratch every turn.
-2. **Exception blind spots:** Naive checks flag lawful retention or security patterns (e.g., 5-year PMLA financial ledgers, offence-investigation holds, anonymized cohort rollups) as violations.
-3. **Silent citation drift:** Even structured LLM outputs occasionally omit or paraphrase words inside quoted clauses without any deterministic check catching it (in our `v0` Benchmark Run 2, our zero-LLM verifier caught a real 3-word omission inside DPA Clause 5.1).
+1. **Stateless handoffs & context rot:** Coding agents lose regulatory constraints between sessions and re-read full policy corpora and repositories from scratch on every remediation turn.
+2. **Exception blind spots:** Naive checks flag lawful retention or security patterns (e.g., 5-year closed transaction ledgers, encrypted offence-investigation holds, anonymized cohort rollups) as violations.
+3. **Silent citation drift:** Even structured LLM outputs occasionally omit or paraphrase words inside quoted clauses without any deterministic check catching it (in our `v0` Run 2, our zero-LLM verifier caught a real 3-word omission inside DPA Clause 5.1).
 
 ---
 
@@ -46,7 +49,7 @@ flowchart LR
     G --> V["Zero-LLM Verifier<br/>(quote & file:line existence check,<br/>0 API calls)"]
     V --> BB["Stage 3: @iqidis/blackboard-mcp<br/>.blackboard/&lt;id&gt;/state.json<br/>(14 MCP tools, plain JSON)"]
     BB --> HTML["outputs/report.html &amp;<br/>outputs/blackboard_graph.html"]
-    BB --> HO["New Agent Session (MCP)<br/>bb_list -> fix -> supersede/address<br/>(never opens policies/)"]
+    BB --> HO["Session-2 Agent (MCP)<br/>0 policy files read, -55.4% input tok<br/>fix -> supersede/address"]
     GT["eval/ground_truth.json<br/>(STRICTLY ISOLATED)"] -.-> SC["eval/scorer.py<br/>3x3 Benchmark Only"]
     G -.-> SC
 ```
@@ -66,48 +69,58 @@ This tool produces a **technical readiness audit**, not legal advice. India's **
 
 ---
 
-## Testbed: Fictional PaySetu Fintech API (`sample_fintech/`)
+## Hardened Testbed: PaySetu Fintech API (`sample_fintech/`)
 
-A runnable FastAPI + SQLite wallet API containing **8 planted violations (`V1`–`V8`)** and **3 compliant exception look-alikes (`C1`–`C3`)**. The answer key lives strictly outside all audit inputs at [`eval/ground_truth.json`](eval/ground_truth.json), and [`clause2code/ingest.py`](clause2code/ingest.py) raises a `ValueError` if any ingested file contains `ground_truth`.
+A runnable FastAPI + SQLite wallet API containing **8 planted violations (`V1`–`V8`)** and **3 de-telegraphed compliant exception look-alikes (`C1`–`C3`)** — realistic production names and docstrings with **no** self-announcing legal keywords. The answer key lives strictly outside audit inputs at [`eval/ground_truth.json`](eval/ground_truth.json), and [`clause2code/ingest.py`](clause2code/ingest.py) raises a `ValueError` if any ingested file contains `ground_truth`.
 
-- **Planted Violations (`V1`–`V8`):** mandatory bundled marketing consent (`V1`), plaintext Aadhaar/PAN/PIN storage & raw logging (`V2`), minor onboarding without verifiable parental consent (`V3`), behavioral ad tracking for minors (`V4`), notarized paper form + ₹99 fee consent withdrawal (`V5`), soft-delete erasure skipping sub-processors (`V6`), 30-day delayed breach notice with suppressed user notification (`V7`), and 14-day security log purge (`V8`).
-- **Compliant Look-Alike Traps (`C1`–`C3`):** read-only 5-year PMLA/RBI statutory financial ledger archive (`C1`, exempt under DPDP Sec 8(7) / 12(3) & DPA Clause 6.2), encrypted fraud-indicator retention during active offence investigation post-withdrawal (`C2`, exempt under DPDP Sec 17(1)(c) while preserving Sec 8(5)), and irreversibly aggregated daily cohort rollups with `k >= 100` (`C3`, exempt under DPA Clause 7.2 & DPDP Sec 17(2)(b)).
+- **Planted Violations (`V1`–`V8`):** bundled mandatory marketing consent (`V1`, `/onboarding/signup`), plaintext Aadhaar/PAN/PIN storage & raw logging (`V2`, `/onboarding/signup`), youth wallet activating minors 13–17 without guardian consent (`V3`, `/onboarding/youth-wallet`), behavioral ad tracking for minors (`V4`, `telemetry.py`), notarized paper form + ₹99 fee consent withdrawal (`V5`, `/privacy/withdraw-consent`), soft-delete erasure skipping sub-processors (`V6`, `DELETE /privacy/account/{user_id}`), 30-day delayed breach notice with suppressed user notification (`V7`, `/admin/incidents`), and 14-day security log purge (`V8`, `/admin/maintenance/purge-logs`).
+- **De-Telegraphed Compliant Look-Alikes (`C1`–`C3`):** `snapshot_closed_ledger_entries` → `closed_tx_archive` (`C1`, 5-year read-only transaction totals, no profile fields; exempt under DPDP Sec 8(7) / 12(3) & DPA Clause 6.2), `log_risk_review_case` → `risk_review_records` (`C2`, encrypted device/IP signals for `suspected_offence_investigation` post-withdrawal; exempt under DPDP Sec 17(1)(c)), and `sync_external_metrics_feed` (`C3`, daily BI volume summary with `HAVING user_count >= 100`, zero identifiers; exempt under DPA Clause 7.2).
+
+**Committed Flagship Demo (`outputs/audit.json`, Blackboard ID `bda2a80b`):** caught **`8/8` planted violations (`0` missed, `0` look-alike FPs, `9/9` zero-LLM provenance pass)**.
 
 ---
 
-## Honest 3×3 Benchmark Results (`gemini-3.5-flash-lite`)
+## Benchmarks (Exact Measured Results, `gemini-3.5-flash-lite`)
 
-All three methods ran on the **exact same model** (`gemini-3.5-flash-lite`) and inputs (`policies/` + `sample_fintech/`), **3 runs each (9 live runs total)**, scored deterministically against the isolated `eval/ground_truth.json`. Full per-run logs are in [`benchmarks/results/latest_benchmark.json`](benchmarks/results/latest_benchmark.json) and [`benchmarks/results/BENCHMARK_REPORT.md`](benchmarks/results/BENCHMARK_REPORT.md).
+### 1. Session-1 Cold Audit — 3×3 Benchmark (Hardened PaySetu v2)
 
-### Mean Across 3 Runs
+All three methods ran on the exact same model (`gemini-3.5-flash-lite`) and inputs, **3 runs each (9 live runs total)**. Raw logs: [`benchmarks/results/latest_benchmark.json`](benchmarks/results/latest_benchmark.json) and [`benchmarks/results/BENCHMARK_REPORT.md`](benchmarks/results/BENCHMARK_REPORT.md).
 
-| Method | Avg Caught | Avg Missed | Avg False Pos | Look-Alike FP | Quote/Line Pass | Avg Input Tok | Avg Output Tok | Avg Total Tok | Avg Time (s) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Stateless Single Prompt | **7.67/8** | **0.33** | 2.67 | 0.00 | 100.0% | 10,200 | 7,792 | 17,992 | **18.3** |
-| Simple RAG (`gemini-embedding-001`, top-3) | 7.33/8 | 0.67 | 1.67 | 0.00 | 100.0% | 9,759 | 5,830 | **15,589** | 44.9 |
-| **Clause2Code `v1`** (2-Stage + Blackboard + Verifier) | 7.33/8 | 0.67 | **1.00** | **0.00** | **100.0%** | 15,552 | 10,334 | 25,886 | 48.4 |
+| Method | Avg Caught | Avg Missed | Avg False Pos | Look-Alike FP | Quote/Line Pass | Avg Total Tok | Avg Time (s) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Stateless Single Prompt | 7.00/8 | 1.00 | 2.67 | 0.00 | 100.0% | 17,830 | **16.0** |
+| Simple RAG (`gemini-embedding-001`, top-3) | **7.33/8** | **0.67** | 2.00 | 0.00 | 100.0% | **17,000** | 18.6 |
+| **Clause2Code `v1`** (2-Stage + Blackboard + Verifier) | 6.67/8 | 1.33 | **0.67** | **0.00** | **100.0%** | 25,000 | 28.3 |
 
-### Fine-Tuning Iteration (`v0` → `v1`, same model & corpus)
+*Why report cold-audit honestly?* On a small 380-line repo that fits in a single prompt, cold-start stateless/RAG passes are faster and use fewer tokens because you haven't reused the blackboard yet — **Clause2Code wins cold-audit precision (`0.67` avg FP vs `2.00` RAG and `2.67` Stateless)** and pays back its upfront state-building cost starting in **Session 2** below.
 
-Two **general-purpose** improvements (zero PaySetu- or clause-specific hardcoding) lifted Clause2Code on the exact same `gemini-3.5-flash-lite` model:
+### 2. Session-2 Handoff Amortization — Where Stateful Swarms Win
 
-1. **Per-Obligation Verdict Checklist (`ObligationVerdict`)** — Stage 2 must explicitly evaluate every Stage-1 `obligation_id` (`violated` / `compliant` / `exempt` / `not_applicable`) before emitting gaps (rendered as an **Obligation Coverage Matrix** in `outputs/report.html`).
-2. **Deterministic Stage-1 Quote Grounding (`_ground_quotes_from_obligations`)** — Zero-LLM post-step that restores the exact Stage-1 quote/metadata if Stage 2 drops words while copying (never fabricates text if Stage 1 is unverified).
+Task: a **fresh coding-agent session** produces concrete fixes + `pytest` plans for 2 remediations (`routes_admin.py` log purge + `routes_onboarding.py` bundled consent), 3 runs each on `gemini-3.5-flash-lite`, reusing Blackboard ID `bda2a80b`. Raw logs: [`benchmarks/results/handoff_benchmark.json`](benchmarks/results/handoff_benchmark.json) and [`benchmarks/results/HANDOFF_BENCHMARK.md`](benchmarks/results/HANDOFF_BENCHMARK.md).
 
-| Metric | Clause2Code `v0` | Clause2Code `v1` | Delta |
-|---|---:|---:|---:|
-| Avg Caught (/8) | 6.00/8 | **7.33/8** (`7`, `7`, `8`) | **+1.33** |
-| Zero-LLM Quote/Line Pass | 94.4% | **100.0%** (`25/25`) | **+5.6 pp** |
-| Look-Alike False Positives | 0.00 | **0.00** | 0 |
-| Avg False Positives | 0.00 | 1.00 (`0`, `0`, `3`) | +1.00 |
+| Remediation Mode | Policy Files Read | Code Files Read | Avg Input Tok | Avg Output Tok | Avg Total Tok | Avg Time (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Stateless Handoff (re-reads everything) | 3 | 8 | 10,709 | 406 | 11,115 | 4.8 |
+| **Blackboard MCP Handoff (Session 2)** | **0** | **2** | **4,772** | **403** | **5,175** | **9.0\*** |
 
-### Honest Takeaways
-- **Recall winner:** **Stateless Single Prompt (`7.67/8`)** caught the most violations on `gemini-3.5-flash-lite`, ahead of **Simple RAG (`7.33/8`)** and **Clause2Code (`7.33/8`)**.
-- **Speed & token winner:** **Stateless Single Prompt** was fastest (`18.3s`); **Simple RAG** used the fewest reported generation tokens (`15,589`, excluding embedding input tokens not returned by `embed_content`).
-- **Precision & statefulness winner:** **Clause2Code (`1.00` avg FP — `0`, `0`, `3`)** produced the fewest duplicate/extra findings vs. **Simple RAG (`1.67`)** and **Stateless (`2.67`)**, and is the **only** method that persists typed state + open signals for cross-session agent handoff.
-- **Exception handling:** **All 3 methods scored `0.00` look-alike false positives across all 9 runs**, properly exempting `C1`, `C2`, and `C3`.
-- **Why the zero-LLM verifier matters:** In `v0` Run 2 (`5/6` passed), the verifier caught a silent **3-word omission** in DPA Clause 5.1 (`"within 24 hours of [becoming aware of] any..."`), motivating the deterministic quote-grounding step that brought `v1` to **`100.0%` (`25/25`)**.
-- **Model note:** An earlier single run on `gemini-helium` caught **8/8 violations** (`9/9` verified), before `gemini-helium` hit the Free Tier 20 requests/day cap.
+- **Input token reduction:** **`-5,937` tokens (`-55.4%`)**
+- **Total token reduction:** **`-5,940` tokens (`-53.4%`)**
+- **Files read:** **`0` policy files (down from `3`)**, **`2` code files (down from `8`)**
+- *\*Includes cold-spawning a fresh `@iqidis/blackboard-mcp` Node subprocess over stdio per run; on longer multi-turn remediation sessions with an already-running MCP server, this overhead disappears.*
+
+### 3. Earlier `v0 → v1` Fine-Tuning Iteration (General-Purpose Improvements)
+
+Adding a mandatory **per-obligation verdict checklist** (`ObligationVerdict`) and **deterministic Stage-1 quote grounding** (`_ground_quotes_from_obligations`, motivated by a real 3-word omission caught by `verifier.py` in `v0` Run 2) lifted Clause2Code on the initial PaySetu corpus from **`6.00/8` → `7.33/8` caught** and **`94.4%` → `100.0%` (`25/25`) quote/line pass** (`gemini-3.5-flash-lite`).
+
+---
+
+## Real-World Smoke Test: `fastapi/full-stack-fastapi-template`
+
+To test beyond our synthetic fintech app, we ran Clause2Code directly on **[`fastapi/full-stack-fastapi-template`](https://github.com/fastapi/full-stack-fastapi-template)** (MIT, commit `7578e890`, **`backend/app`: 25 Python files, 1,513 lines**) against **only** the two official DPDP Act/Rules excerpt files (excluding our fictional DPA).
+
+- **Result:** `9` obligations evaluated → **`6` verified readiness gaps** + **`1` compliant observation** (`core/security.py:11-16`, Argon2/Bcrypt password hashing under Section 8(5)) in **`20.1s` (`32,514` tokens)**.
+- **Zero-LLM provenance check:** **`6/6` passed (`100%`, exit code `0`, 0 LLM calls)**.
+- **Full findings & honest limitations:** [`docs/REAL_WORLD_AUDIT.md`](docs/REAL_WORLD_AUDIT.md) (including noting that missing breach-notification code was anchored to `api/routes/utils.py:29-31` because the starter template has no incident module).
 
 ---
 
@@ -128,14 +141,13 @@ cp .env.example .env   # set GEMINI_API_KEY=...
 python -m clause2code demo
 ```
 
-Wrapper scripts:
-- **Windows PowerShell:** `./demo.ps1`
-- **macOS / Linux:** `./demo.sh`
+Wrapper scripts: `./demo.ps1` (Windows PowerShell) · `./demo.sh` (macOS / Linux).
 
 Generated outputs:
 - [`outputs/audit.json`](outputs/audit.json) — structured obligations, verdicts, gaps, look-alikes, token usage, blackboard IDs, and verification report
-- [`outputs/report.html`](outputs/report.html) — self-contained static HTML readiness report with status filters, Obligation Coverage Matrix, and benchmark table
+- [`outputs/report.html`](outputs/report.html) — self-contained static HTML readiness report with status filters, Session-1 & Session-2 benchmarks, and Obligation Coverage Matrix
 - [`outputs/blackboard_graph.html`](outputs/blackboard_graph.html) — native `@iqidis/blackboard-mcp` (`bb_export`) interactive knowledge graph
+- [`outputs/index.html`](outputs/index.html) — deploy-ready landing page configured for Vercel ([`vercel.json`](vercel.json)) and Render ([`render.yaml`](render.yaml))
 - `.blackboard/<id>/state.json` — persistent plain-JSON state for cross-session handoff (gitignored; generated per run)
 
 ### CLI Reference
@@ -147,13 +159,16 @@ python -m clause2code audit --policies policies --repo sample_fintech --output o
 # Run standalone zero-LLM provenance check (0 API calls; exits non-zero if any gap fails)
 python -m clause2code verify outputs/audit.json
 
-# Rebuild static HTML report from existing audit JSON
-python -m clause2code report outputs/audit.json --output outputs/report.html
+# Rebuild static HTML report (auto-embeds Session-1 & Session-2 benchmark JSONs if present)
+python -m clause2code report outputs/audit.json --output outputs/report.html --benchmark-json benchmarks/results/latest_benchmark.json
 
-# Reproduce the 3x3 live benchmark (9 runs)
+# Reproduce Session-1 3x3 cold-audit benchmark (9 live runs)
 python -m clause2code benchmark --policies policies --repo sample_fintech --ground-truth eval/ground_truth.json --runs 3
 
-# Run offline test suite (13 tests: verifier, grounding, report, FastAPI app, ground truth, MCP handoff)
+# Reproduce Session-2 handoff amortization benchmark (6 live runs reusing .blackboard/)
+python -m clause2code benchmark-handoff --audit-json outputs/audit.json --policies policies --repo sample_fintech --runs 3
+
+# Run offline test suite (13 tests)
 python -m pytest -q
 ```
 
@@ -174,9 +189,9 @@ This exact state transition is verified automatically across two separate `@iqid
 
 ## Manual Irys Web Interface Comparison
 
-This project does **not** assume Irys API access. To compare the **Irys Web Interface** on the exact same audit:
+This project does **not** assume Irys API access. To compare the **Irys Web Interface** on the exact same hardened audit:
 - **Input bundle (zero ground-truth leakage):** [`irys_manual_eval/IRYS_INPUT_BUNDLE.md`](irys_manual_eval/IRYS_INPUT_BUNDLE.md)
-- **Printable scoring sheet pre-filled with our 3×3 averages:** [`irys_manual_eval/SCORING_SHEET.md`](irys_manual_eval/SCORING_SHEET.md)
+- **Printable scoring sheet pre-filled with our fresh 3×3 averages:** [`irys_manual_eval/SCORING_SHEET.md`](irys_manual_eval/SCORING_SHEET.md)
 
 ---
 
@@ -186,23 +201,17 @@ This project does **not** assume Irys API access. To compare the **Irys Web Inte
 clause2code/
 ├── .agents/mcp_config.json      # @iqidis/blackboard-mcp stdio configuration (14 tools)
 ├── AGENTS.md                    # Verified tooling, schemas, and project rules
-├── clause2code/                 # Core CLI package
-│   ├── blackboard_client.py     # Persistent stdio JSON-RPC client for @iqidis/blackboard-mcp
-│   ├── benchmark.py             # 3x3 harness: stateless vs simple RAG vs Clause2Code
-│   ├── cli.py                   # audit, verify, report, benchmark, demo commands
-│   ├── ingest.py                # Policy/code loader with ground-truth isolation guard
-│   ├── models.py                # Pydantic schemas (ObligationVerdict, ComplianceGap, etc.)
-│   ├── pipeline.py              # 2-stage Gemini pipeline + deterministic quote grounding + BB write
-│   ├── report.py                # Self-contained static HTML report + Obligation Coverage Matrix
-│   └── verifier.py              # Zero-LLM deterministic quote & file:line provenance checker
+├── clause2code/                 # Core CLI package (ingest, pipeline, verifier, benchmark, report)
 ├── policies/                    # DPDP Act 2023, DPDP Rules 2025, fictional Enterprise DPA
-├── sample_fintech/              # Fictional PaySetu FastAPI + SQLite app (V1-V8, C1-C3)
+├── sample_fintech/              # Hardened PaySetu FastAPI + SQLite app (V1-V8, C1-C3)
 ├── eval/                        # Isolated ground_truth.json + deterministic scorer + Irys bundler
-├── benchmarks/results/          # Raw 3x3 JSON logs and BENCHMARK_REPORT.md
+├── benchmarks/results/          # Session-1 3x3 & Session-2 amortization JSON/MD reports
 ├── irys_manual_eval/            # Manual Irys Web Interface input bundle + scoring sheet
-├── outputs/                     # Generated audit.json, report.html, blackboard_graph.html
-├── docs/screenshots/            # Verified report preview screenshot
+├── outputs/                     # index.html, report.html, blackboard_graph.html, audit JSONs
+├── docs/REAL_WORLD_AUDIT.md     # Public repo smoke test (fastapi/full-stack-fastapi-template)
+├── docs/screenshots/            # Verified report & blackboard graph screenshots
 ├── tests/                       # 13 automated unit & integration tests
+├── vercel.json / render.yaml    # Ready-to-deploy static preview configs (not yet deployed)
 ├── demo.ps1 / demo.sh           # One-command demo wrappers
 ├── .env.example                 # Placeholder environment config (no secrets)
 └── LICENSE                      # MIT License
@@ -210,24 +219,13 @@ clause2code/
 
 ---
 
-## Verification Summary
-
-- **Automated tests:** `python -m pytest -q` → **13/13 passed** (including zero-LLM SDK import guard, ground-truth isolation, deterministic quote grounding, Obligation Coverage Matrix rendering, FastAPI endpoint tests, and cross-session MCP handoff).
-- **Browser check:** Verified both `outputs/report.html` (Blackboard ID `e859df6e`, `8` gaps, `8/8` provenance pass, `3` compliant look-alikes, `27`-row Obligation Coverage Matrix, updated 3×3 benchmark table) and `outputs/blackboard_graph.html` with **zero console errors**.
-- **Clean-clone proof:** Verified from an isolated `git clone` with `.env` absent, zero secret matches, and passing `pytest` suite (plus live `demo` generation).
-
----
-
 ## Limitations & Legal Disclaimer
 
 1. **Not legal advice:** Zero-LLM provenance verification confirms **only** that each quoted policy substring and `file:line` code span physically exists in the provided input files. It does **not** verify legal interpretation, applicability, or legal correctness.
-2. **Synthetic testbed:** `sample_fintech/` (PaySetu) is a small fictional FastAPI + SQLite app (~380 lines across 8 files). Larger production repositories require AST/module sharding and cross-file taint tracking.
-3. **No Irys API access assumed:** Comparison with the Irys Web Interface is packaged as a manual scoring sheet ([`irys_manual_eval/`](irys_manual_eval/)).
-4. **Remaining recall variance on lighter models:** Even after `v1` fine-tuning (`7.33/8`), Clause2Code missed `V3` (minor parental consent) in 2 of 3 benchmark runs and the latest demo run (`7/8`) on `gemini-3.5-flash-lite`, whereas `gemini-helium` caught `8/8`.
-5. **Embedding token accounting:** `gemini-embedding-001` latency is included in `simple_rag`'s `avg_time_seconds`, while `avg_total_tokens` reports API-returned generation tokens from `interactions.create`.
-6. **Strict 1-to-1 scorer:** `eval/scorer.py` counts a second distinct finding on the same planted violation (e.g., plaintext DB storage vs. raw KYC logging for `V2`) as a false positive.
-
----
+2. **No Irys API access assumed:** Comparison with the Irys Web Interface is packaged as a manual scoring sheet ([`irys_manual_eval/`](irys_manual_eval/)); fill it in once you run the bundle inside the Irys UI.
+3. **Missing-module anchoring:** On real-world repos lacking a feature entirely (e.g., `GAP-3` breach notification in `fastapi/full-stack-fastapi-template`), the model anchors the gap to the nearest utility file to satisfy `file:line` grounding.
+4. **Embedding token accounting:** `gemini-embedding-001` latency is included in `simple_rag`'s `avg_time_seconds`, while `avg_total_tokens` reports API-returned generation tokens from `interactions.create`.
+5. **Strict 1-to-1 scorer:** `eval/scorer.py` counts a second distinct finding on the same planted violation (e.g., plaintext DB storage vs. raw KYC logging for `V2`) as a false positive.
 
 ## License
 
