@@ -1,0 +1,111 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "blackboard_id": "bda2a80b",
+  "runs_per_method": 3,
+  "summary": {
+    "stateless_handoff": {
+      "runs": 3,
+      "policy_files_read": 3,
+      "code_files_read": 8,
+      "avg_input_tokens": 10709,
+      "avg_output_tokens": 406.3,
+      "avg_total_tokens": 11115.3,
+      "avg_time_seconds": 4.81
+    },
+    "blackboard_handoff": {
+      "runs": 3,
+      "policy_files_read": 0,
+      "code_files_read": 2,
+      "avg_input_tokens": 4772,
+      "avg_output_tokens": 403,
+      "avg_total_tokens": 5175,
+      "avg_time_seconds": 9.02
+    },
+    "input_token_reduction_pct": 55.4,
+    "total_token_reduction_pct": 53.4
+  },
+  "runs": {
+    "stateless_handoff": [
+      {
+        "run": 1,
+        "policy_files_read": 3,
+        "code_files_read": 8,
+        "fixes_returned": 2,
+        "usage": {
+          "input_tokens": 10709,
+          "output_tokens": 420,
+          "thought_tokens": 0,
+          "total_tokens": 11129
+        },
+        "elapsed_seconds": 5.82
+      },
+      {
+        "run": 2,
+        "policy_files_read": 3,
+        "code_files_read": 8,
+        "fixes_returned": 2,
+        "usage": {
+          "input_tokens": 10709,
+          "output_tokens": 408,
+          "thought_tokens": 0,
+          "total_tokens": 11117
+        },
+        "elapsed_seconds": 4.41
+      },
+      {
+        "run": 3,
+        "policy_files_read": 3,
+        "code_files_read": 8,
+        "fixes_returned": 2,
+        "usage": {
+          "input_tokens": 10709,
+          "output_tokens": 391,
+          "thought_tokens": 0,
+          "total_tokens": 11100
+        },
+        "elapsed_seconds": 4.21
+      }
+    ],
+    "blackboard_handoff": [
+      {
+        "run": 1,
+        "policy_files_read": 0,
+        "code_files_read": 2,
+        "fixes_returned": 2,
+        "usage": {
+          "input_tokens": 4772,
+          "output_tokens": 416,
+          "thought_tokens": 0,
+          "total_tokens": 5188
+        },
+        "elapsed_seconds": 9.14
+      },
+      {
+        "run": 2,
+        "policy_files_read": 0,
+        "code_files_read": 2,
+        "fixes_returned": 2,
+        "usage": {
+          "input_tokens": 4772,
+          "output_tokens": 382,
+          "thought_tokens": 0,
+          "total_tokens": 5154
+        },
+        "elapsed_seconds": 9.26
+      },
+      {
+        "run": 3,
+        "policy_files_read": 0,
+        "code_files_read": 2,
+        "fixes_returned": 2,
+        "usage": {
+          "input_tokens": 4772,
+          "output_tokens": 411,
+          "thought_tokens": 0,
+          "total_tokens": 5183
+        },
+        "elapsed_seconds": 8.67
+      }
+    ]
+  }
+}

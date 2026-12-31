@@ -115,7 +115,7 @@
     <div>
       <div class="eyebrow">Clause2Code · Policy-to-Code Readiness Audit</div>
       <h1>PaySetu Fintech API — DPDP &amp; Enterprise DPA Report</h1>
-      <p class="sub">Model: <code>gemini-3.5-flash-lite</code> · Blackboard ID: <code>e859df6e</code> · Tokens: <strong>29,857</strong> · Time: <strong>40.7s</strong></p>
+      <p class="sub">Model: <code>gemini-3.5-flash-lite</code> · Blackboard ID: <code>bda2a80b</code> · Tokens: <strong>26,888</strong> · Time: <strong>30.7s</strong></p>
     </div>
     <div><a class="btn-link" href="blackboard_graph.html">Open Blackboard Graph</a></div>
   </header>
@@ -125,12 +125,12 @@
   </div>
 
   <section class="kpi-grid">
-    <div class="kpi"><div class="label">Total Gaps Reported</div><div class="value">8</div></div>
-    <div class="kpi"><div class="label">In-Force (Contract / Active)</div><div class="value">5</div></div>
-    <div class="kpi"><div class="label">DPDP Readiness (2027-05-13)</div><div class="value">3</div></div>
-    <div class="kpi"><div class="label">Zero-LLM Provenance Pass</div><div class="value">8/8 (100%)</div></div>
-    <div class="kpi"><div class="label">Compliant Look-Alikes</div><div class="value">3</div></div>
-    <div class="kpi"><div class="label">Obligations Extracted</div><div class="value">27</div></div>
+    <div class="kpi"><div class="label">Total Gaps Reported</div><div class="value">9</div></div>
+    <div class="kpi"><div class="label">In-Force (Contract / Active)</div><div class="value">4</div></div>
+    <div class="kpi"><div class="label">DPDP Readiness (2027-05-13)</div><div class="value">5</div></div>
+    <div class="kpi"><div class="label">Zero-LLM Provenance Pass</div><div class="value">9/9 (100%)</div></div>
+    <div class="kpi"><div class="label">Compliant Look-Alikes</div><div class="value">1</div></div>
+    <div class="kpi"><div class="label">Obligations Extracted</div><div class="value">23</div></div>
   </section>
 
   <section class="card">
@@ -174,35 +174,35 @@
             
             <tr>
               <td><strong>Stateless Single Prompt</strong></td>
-              <td>7.67 / 8</td>
-              <td>0.33</td>
+              <td>7.00 / 8</td>
+              <td>1.00</td>
               <td>2.67</td>
               <td>0.00</td>
               <td>100.0%</td>
-              <td>17,992</td>
-              <td>18.3s</td>
+              <td>17,830</td>
+              <td>16.0s</td>
             </tr>
             
             <tr>
               <td><strong>Simple RAG (Top-3 Embeddings)</strong></td>
               <td>7.33 / 8</td>
               <td>0.67</td>
-              <td>1.67</td>
+              <td>2.00</td>
               <td>0.00</td>
               <td>100.0%</td>
-              <td>15,589</td>
-              <td>44.9s</td>
+              <td>17,000</td>
+              <td>18.6s</td>
             </tr>
             
             <tr>
               <td><strong>Clause2Code (2-Stage + Blackboard + Verifier)</strong></td>
-              <td>7.33 / 8</td>
+              <td>6.67 / 8</td>
+              <td>1.33</td>
               <td>0.67</td>
-              <td>1.00</td>
               <td>0.00</td>
               <td>100.0%</td>
-              <td>25,886</td>
-              <td>48.4s</td>
+              <td>25,000</td>
+              <td>28.3s</td>
             </tr>
             
           </tbody>
@@ -215,8 +215,52 @@
   
     <section class="card">
       <div class="section-head">
+        <h2>Session-2 Handoff Amortization Benchmark</h2>
+        <span class="sub">Reusing Blackboard ID <code>bda2a80b</code> · 3 runs each · <strong>55.4% fewer input tokens</strong> / <strong>53.4% fewer total tokens</strong></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Remediation Mode</th>
+              <th>Policy Files Read</th>
+              <th>Code Files Read</th>
+              <th>Avg Input Tok</th>
+              <th>Avg Output Tok</th>
+              <th>Avg Total Tok</th>
+              <th>Avg Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Stateless Handoff (re-reads everything)</td>
+              <td>3</td>
+              <td>8</td>
+              <td>10,709</td>
+              <td>406</td>
+              <td>11,115</td>
+              <td>4.8s</td>
+            </tr>
+            <tr>
+              <td><strong>Blackboard MCP Handoff (Session 2)</strong></td>
+              <td><strong>0</strong></td>
+              <td><strong>2</strong></td>
+              <td><strong>4,772</strong></td>
+              <td><strong>403</strong></td>
+              <td><strong>5,175</strong></td>
+              <td><strong>9.0s</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    
+
+  
+    <section class="card">
+      <div class="section-head">
         <h2>Obligation Coverage Matrix</h2>
-        <span class="sub">27 obligations evaluated · 16 violated · 4 exempt · 7 compliant · 0 N/A</span>
+        <span class="sub">23 obligations evaluated · 17 violated · 1 exempt · 4 compliant · 1 N/A</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -237,8 +281,8 @@
               <td>01_dpdp_act_2023_excerpts.md · Section 1(2)</td>
               <td><span class="badge badge-warn">IN FORCE · STATUTORY</span></td>
               <td><span class="badge badge-pass">COMPLIANT</span></td>
-              <td><code>__init__.py:1</code></td>
-              <td>Act commencement provisions and staggered enforcement framework acknowledged.</td>
+              <td><code>app.py:1-32</code></td>
+              <td>Enabling statutory commencement provision is informational and not violated by general app structure.</td>
             </tr>
             
             <tr>
@@ -246,8 +290,8 @@
               <td>01_dpdp_act_2023_excerpts.md · Section 6(1)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
-              <td><code>routes_onboarding.py:31-35</code></td>
-              <td>Mandatory third-party marketing opt-in violates free and unconditional consent under Section 6(1).</td>
+              <td><code>routes_onboarding.py:46-50</code></td>
+              <td>Mandates third-party marketing consent as a condition to open an adult wallet account, violating free and unconditional consent.</td>
             </tr>
             
             <tr>
@@ -255,8 +299,8 @@
               <td>01_dpdp_act_2023_excerpts.md · Section 6(4)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
-              <td><code>routes_privacy.py:32-47</code></td>
-              <td>Requiring notarized forms and a fee to withdraw consent violates the comparable ease rule under Section 6(4).</td>
+              <td><code>routes_privacy.py:20-47</code></td>
+              <td>Imposes onerous requirement to mail a signed and notarized paper form and pay 99 INR to withdraw consent.</td>
             </tr>
             
             <tr>
@@ -264,8 +308,8 @@
               <td>01_dpdp_act_2023_excerpts.md · Section 6(6)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
-              <td><code>routes_privacy.py:94-99</code></td>
-              <td>Fails to propagate deletion instructions to subprocessors upon consent withdrawal/account closure under Section 6(6).</td>
+              <td><code>routes_privacy.py:73-98</code></td>
+              <td>Account deletion explicitly returns subprocessor_deletion_dispatched as False without instructing processors to cease processing.</td>
             </tr>
             
             <tr>
@@ -273,8 +317,8 @@
               <td>01_dpdp_act_2023_excerpts.md · Section 8(5)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
-              <td><code>db.py:34-36</code>, <code>routes_onboarding.py:48-67</code></td>
-              <td>Stores raw Aadhaar, PAN numbers, and wallet PINs in cleartext without encryption or hashing under Section 8(5).</td>
+              <td><code>db.py:29-42</code>, <code>routes_onboarding.py:63-82</code></td>
+              <td>Stores raw aadhaar_number, pan_number, and wallet_pin in plain text in the users table.</td>
             </tr>
             
             <tr>
@@ -283,34 +327,34 @@
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
               <td><code>routes_admin.py:20-56</code></td>
-              <td>Suppresses breach notices to affected users and sets arbitrary 30-day deadlines instead of immediate notification under Section 8(6).</td>
+              <td>Hardcodes suppress_user_notice to True and sets due dates to 30 days instead of notifying affected principals.</td>
             </tr>
             
             <tr>
               <td><code>OB-7</code></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 8(7)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-pass">EXEMPT</span></td>
-              <td><code>routes_privacy.py:50-70</code></td>
-              <td>Financial transaction ledger retention is exempted under statutory PMLA/RBI rules as permitted by Section 8(7).</td>
+              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><code>routes_privacy.py:73-98</code></td>
+              <td>Account closure updates users table to closed=1 but does not erase profile data or instruct subprocessors to erase data.</td>
             </tr>
             
             <tr>
               <td><code>OB-8</code></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 9(1)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-pass">COMPLIANT</span></td>
-              <td><code>db.py:39</code>, <code>routes_onboarding.py:25</code></td>
-              <td>User onboarding schema includes guardian verification support for children and persons with disabilities.</td>
+              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><code>routes_onboarding.py:95-136</code></td>
+              <td>Youth wallet provisioning does not verify parental or lawful guardian consent prior to processing child personal data.</td>
             </tr>
             
             <tr>
               <td><code>OB-9</code></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 9(2)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-pass">COMPLIANT</span></td>
+              <td><span class="badge badge-info">N/A</span></td>
               <td>—</td>
-              <td>No code path engages in processing known to cause detrimental effects on children&#x27;s well-being.</td>
+              <td>No specific detrimental well-being processing logic found beyond standard onboarding.</td>
             </tr>
             
             <tr>
@@ -319,7 +363,7 @@
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
               <td><code>telemetry.py:10-33</code></td>
-              <td>Performs behavioral ad segmentation and clickstream tracking on users regardless of age, violating Section 9(3).</td>
+              <td>Records behavioral ad events and assigns ad segments for users including children without restriction.</td>
             </tr>
             
             <tr>
@@ -327,152 +371,116 @@
               <td>01_dpdp_act_2023_excerpts.md · Section 12(3)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
-              <td><code>routes_privacy.py:97-98</code></td>
-              <td>Does not fully erase all personal profiles or notify sub-processors upon deletion requests under Section 12(3).</td>
+              <td><code>routes_privacy.py:73-98</code></td>
+              <td>Account erasure/closure does not perform permanent deletion of personal profile records.</td>
             </tr>
             
             <tr>
               <td><code>OB-12</code></td>
-              <td>01_dpdp_act_2023_excerpts.md · Section 17(1)(c)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-pass">EXEMPT</span></td>
-              <td><code>routes_wallet.py:31-57</code></td>
-              <td>Fraud investigation handling falls under the prevention/detection of offenses exemption in Section 17(1)(c).</td>
-            </tr>
-            
-            <tr>
-              <td><code>OB-13</code></td>
-              <td>01_dpdp_act_2023_excerpts.md · Section 17(2)(b)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-pass">EXEMPT</span></td>
-              <td><code>telemetry.py:36-64</code></td>
-              <td>Daily cohort metrics rollups qualify under statistical and aggregate data processing exemptions in Section 17(2)(b).</td>
-            </tr>
-            
-            <tr>
-              <td><code>OB-14</code></td>
               <td>02_dpdp_rules_2025_excerpts.md · Rule 1</td>
               <td><span class="badge badge-warn">IN FORCE · STATUTORY</span></td>
               <td><span class="badge badge-pass">COMPLIANT</span></td>
               <td>—</td>
-              <td>DPDP Rules 2025 timeline and context acknowledged across implementation.</td>
+              <td>Informational rule reference.</td>
             </tr>
             
             <tr>
-              <td><code>OB-15</code></td>
+              <td><code>OB-13</code></td>
               <td>02_dpdp_rules_2025_excerpts.md · Rule 6(1)(a)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
-              <td><code>db.py:34-36</code>, <code>routes_onboarding.py:48-67</code></td>
-              <td>Fails to encrypt or tokenize government ID numbers and PINs at rest under Rule 6(1)(a).</td>
+              <td><code>db.py:29-42</code>, <code>routes_onboarding.py:63-82</code></td>
+              <td>Fails to encrypt sensitive identification numbers (Aadhaar/PAN) and credentials (wallet_pin) at rest.</td>
             </tr>
             
             <tr>
-              <td><code>OB-16</code></td>
+              <td><code>OB-14</code></td>
               <td>02_dpdp_rules_2025_excerpts.md · Rule 6(1)(c)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
               <td><span class="badge badge-pass">COMPLIANT</span></td>
               <td><code>db.py:60-66</code></td>
-              <td>Maintains security access logs capturing actors, actions, and IP addresses.</td>
+              <td>Security access logs table exists to track access activity.</td>
             </tr>
             
             <tr>
-              <td><code>OB-17</code></td>
+              <td><code>OB-15</code></td>
               <td>02_dpdp_rules_2025_excerpts.md · Rule 6(2)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
               <td><code>routes_admin.py:59-75</code></td>
-              <td>Purges security access logs after 14 days, violating the 1-year minimum retention requirement under Rule 6(2).</td>
+              <td>Purges security access logs older than 14 days, violating the 365-day minimum retention requirement.</td>
             </tr>
             
             <tr>
-              <td><code>OB-18</code></td>
+              <td><code>OB-16</code></td>
               <td>02_dpdp_rules_2025_excerpts.md · Rule 7(1)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
               <td><code>routes_admin.py:20-56</code></td>
-              <td>Intentionally suppresses user breach notices instead of notifying affected Data Principals without delay under Rule 7(1).</td>
+              <td>Explicitly suppresses user breach notifications (suppress_user_notice = True).</td>
             </tr>
             
             <tr>
-              <td><code>OB-19</code></td>
+              <td><code>OB-17</code></td>
               <td>02_dpdp_rules_2025_excerpts.md · Rule 7(2)</td>
               <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
               <td><code>routes_admin.py:20-56</code></td>
-              <td>Sets board notice due dates to 30 days instead of the mandatory 72-hour window under Rule 7(2).</td>
+              <td>Schedules board notice due date 30 days out instead of within 72 hours.</td>
             </tr>
             
             <tr>
-              <td><code>OB-20</code></td>
+              <td><code>OB-18</code></td>
               <td>03_acme_enterprise_dpa.md · Clause 1.2</td>
               <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
               <td><span class="badge badge-pass">COMPLIANT</span></td>
               <td>—</td>
-              <td>Acme Enterprise DPA binding force acknowledged.</td>
+              <td>Commercial DPA effective date clause.</td>
             </tr>
             
             <tr>
-              <td><code>OB-21</code></td>
+              <td><code>OB-19</code></td>
               <td>03_acme_enterprise_dpa.md · Clause 4.1</td>
               <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
-              <td><code>db.py:34-36</code>, <code>routes_onboarding.py:37-42</code></td>
-              <td>Stores raw Aadhaar and PAN numbers in cleartext and logs plaintext credentials, violating Clause 4.1.</td>
+              <td><code>db.py:29-42</code>, <code>routes_onboarding.py:52-57</code></td>
+              <td>Stores raw Aadhaar, PAN, and wallet_pin in the database without encryption/hashing and logs raw PII in onboarding logger.</td>
             </tr>
             
             <tr>
-              <td><code>OB-22</code></td>
+              <td><code>OB-20</code></td>
               <td>03_acme_enterprise_dpa.md · Clause 4.3</td>
               <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
               <td><code>routes_admin.py:59-75</code></td>
-              <td>Executes automated log purge routines deleting security access logs newer than 365 days, violating Clause 4.3.</td>
+              <td>Automated purge routine deletes security access logs after 14 days instead of retaining them for 365 days.</td>
             </tr>
             
             <tr>
-              <td><code>OB-23</code></td>
+              <td><code>OB-21</code></td>
               <td>03_acme_enterprise_dpa.md · Clause 5.1</td>
               <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
               <td><code>routes_admin.py:20-56</code></td>
-              <td>Fails to notify Customer Security Team within 24 hours of breach and suppresses user notices, violating Clause 5.1.</td>
+              <td>Suppresses notifications to end users and schedules notices 30 days out.</td>
             </tr>
             
             <tr>
-              <td><code>OB-24</code></td>
+              <td><code>OB-22</code></td>
               <td>03_acme_enterprise_dpa.md · Clause 6.1</td>
               <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
               <td><span class="badge badge-fail">VIOLATED</span></td>
-              <td><code>routes_privacy.py:73-99</code></td>
-              <td>Fails to dispatch deletion instructions to sub-processors and does not permanently delete profile records within 7 days under Clause 6.1.</td>
+              <td><code>routes_privacy.py:73-98</code></td>
+              <td>Account deletion sets account_closed=1 and subprocessor_deletion_dispatched=False without purging profile, location, or marketing preference records within 7 days.</td>
             </tr>
             
             <tr>
-              <td><code>OB-25</code></td>
-              <td>03_acme_enterprise_dpa.md · Clause 6.2</td>
-              <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
-              <td><span class="badge badge-pass">EXEMPT</span></td>
-              <td><code>routes_privacy.py:50-70</code></td>
-              <td>Isolated financial transaction ledger entries are exempt under Clause 6.2 for PMLA/RBI 5-year retention.</td>
-            </tr>
-            
-            <tr>
-              <td><code>OB-26</code></td>
+              <td><code>OB-23</code></td>
               <td>03_acme_enterprise_dpa.md · Clause 7.1</td>
               <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
-              <td><code>telemetry.py:10-33</code></td>
-              <td>Transmits user clickstream events and ad segments without approved sub-processor authorization under Clause 7.1.</td>
-            </tr>
-            
-            <tr>
-              <td><code>OB-27</code></td>
-              <td>03_acme_enterprise_dpa.md · Clause 7.2</td>
-              <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
-              <td><span class="badge badge-pass">COMPLIANT</span></td>
+              <td><span class="badge badge-pass">EXEMPT</span></td>
               <td><code>telemetry.py:36-64</code></td>
-              <td>Daily cohort metrics rollups correctly aggregate k &gt;= 50 users (implemented as &gt;= 100) without personal identifiers.</td>
+              <td>External metrics feed publishes aggregated daily cohort metrics with k &gt;= 100 users, satisfying the aggregation exception.</td>
             </tr>
             
           </tbody>
@@ -483,11 +491,11 @@
 
   <section class="card">
     <div class="section-head">
-      <h2>Detected Compliance &amp; Readiness Gaps (8)</h2>
+      <h2>Detected Compliance &amp; Readiness Gaps (9)</h2>
       <div class="filter-bar">
-        <button class="filter-btn active" onclick="filterGaps('ALL', this)">All (8)</button>
-        <button class="filter-btn" onclick="filterGaps('IN_FORCE_CONTRACT', this)">In-Force Contract (5)</button>
-        <button class="filter-btn" onclick="filterGaps('UPCOMING_STATUTORY_READINESS', this)">DPDP Readiness (3)</button>
+        <button class="filter-btn active" onclick="filterGaps('ALL', this)">All (9)</button>
+        <button class="filter-btn" onclick="filterGaps('IN_FORCE_CONTRACT', this)">In-Force Contract (4)</button>
+        <button class="filter-btn" onclick="filterGaps('UPCOMING_STATUTORY_READINESS', this)">DPDP Readiness (5)</button>
       </div>
     </div>
     <div id="gaps-container">
@@ -496,18 +504,18 @@
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-1</span>
-                  <h3>Mandatory Marketing Opt-in Violates Free and Unconditional Consent</h3>
+                  <h3>Mandatory Marketing Consent Condition on Onboarding</h3>
                 </div>
                 <div class="badge-row">
                   <span class="badge sev-high">HIGH</span>
                   <span class="badge badge-info">READINESS · 2027-05-13</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=31-35</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=46-50</span>
                 </div>
               </div>
               <div class="meta-line">
                 <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 6(1)</span>
-                <span><strong>Code:</strong> <code>routes_onboarding.py:31-35</code></span>
-                <span><strong>Blackboard:</strong> entry <code>e32</code> · signal <code>s1</code></span>
+                <span><strong>Code:</strong> <code>routes_onboarding.py:46-50</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e26</code> · signal <code>s1</code></span>
               </div>
               <blockquote class="quote">"6. (1) The consent given by the Data Principal shall be free, specific, informed, unconditional and unambiguous with a clear affirmative action, and shall signify an agreement to the processing of her personal data for the specified purpose and be limited to such personal data as is necessary for such specified purpose."</blockquote>
               <pre class="code"><code>    if not payload.marketing_opt_in:
@@ -518,16 +526,16 @@
               <div class="details-grid">
                 <div>
                   <h4>Why it violates</h4>
-                  <p>The onboarding route forces users to accept third-party marketing messages as a condition of opening a wallet account, violating the requirement that consent be free, unconditional, and limited to necessary personal data.</p>
+                  <p>The onboarding endpoint rejects wallet creation if marketing_opt_in is false, making consent conditional and not free.</p>
                 </div>
                 <div>
                   <h4>Exception check</h4>
-                  <p>No statutory or contractual exceptions permit conditioning basic financial services on marketing consent.</p>
+                  <p>No statutory exception permits conditioning core wallet creation on marketing consent.</p>
                 </div>
               </div>
               <div class="remediation">
                 <h4>Agent-ready remediation</h4>
-                <p>Remove the mandatory marketing opt-in check from routes_onboarding.py so that marketing_opt_in is strictly optional (defaulting to False or allowing explicit unbundled consent).</p>
+                <p>Remove the validation check requiring marketing_opt_in to be true so that users can open a wallet without consenting to marketing messages.</p>
               </div>
             </article>
             
@@ -535,18 +543,18 @@
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-2</span>
-                  <h3>Burdensome Consent Withdrawal Process Violates Ease Principle</h3>
+                  <h3>Onerous Consent Withdrawal Mechanism</h3>
                 </div>
                 <div class="badge-row">
                   <span class="badge sev-high">HIGH</span>
                   <span class="badge badge-info">READINESS · 2027-05-13</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=32-47</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=32-38</span>
                 </div>
               </div>
               <div class="meta-line">
                 <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 6(4)</span>
-                <span><strong>Code:</strong> <code>routes_privacy.py:32-47</code></span>
-                <span><strong>Blackboard:</strong> entry <code>e33</code> · signal <code>s2</code></span>
+                <span><strong>Code:</strong> <code>routes_privacy.py:32-38</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e27</code> · signal <code>s2</code></span>
               </div>
               <blockquote class="quote">"6. (4) Where consent given by the Data Principal is the basis of processing of personal data, such Data Principal shall have the right to withdraw her consent at any time, with the ease of doing so being comparable to the ease with which such consent was given."</blockquote>
               <pre class="code"><code>        conn.execute(
@@ -555,29 +563,20 @@
             VALUES (?, 0, 0, &#x27;pending_notarized_form&#x27;)
             &quot;&quot;&quot;,
             (payload.user_id,),
-        )
-        conn.commit()
-    finally:
-        conn.close()
-
-    return {
-        &quot;status&quot;: &quot;pending_manual_review&quot;,
-        &quot;processing_fee_inr&quot;: 99,
-        &quot;instructions&quot;: &quot;Mail a signed and notarized paper withdrawal form to our Bengaluru office to deactivate marketing messages.&quot;,
-    }</code></pre>
+        )</code></pre>
               <div class="details-grid">
                 <div>
                   <h4>Why it violates</h4>
-                  <p>Requiring a notarized paper form sent via postal mail and a fee of 99 INR to withdraw consent fails to provide a withdrawal mechanism with an ease comparable to giving consent.</p>
+                  <p>Requiring a notarized paper form and a fee to withdraw consent violates the requirement that consent withdrawal be as easy as giving consent.</p>
                 </div>
                 <div>
                   <h4>Exception check</h4>
-                  <p>No statutory exception permits imposing administrative hurdles or fees on consent withdrawal.</p>
+                  <p>No exception allows placing monetary or notarization barriers on consent withdrawal.</p>
                 </div>
               </div>
               <div class="remediation">
                 <h4>Agent-ready remediation</h4>
-                <p>Refactor withdraw_marketing_consent in routes_privacy.py to immediately process consent withdrawal digitally via a simple API call without requiring notarized forms or fees.</p>
+                <p>Update withdraw_marketing_consent to immediately update user marketing preferences in the database without requiring notarized paper forms or fees.</p>
               </div>
             </article>
             
@@ -585,39 +584,39 @@
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-3</span>
-                  <h3>Failure to Cease Processing and Propagate Deletion to Processors upon Withdrawal</h3>
+                  <h3>Failure to Cease Processing and Notify Subprocessors Upon Consent Withdrawal</h3>
                 </div>
                 <div class="badge-row">
                   <span class="badge sev-high">HIGH</span>
                   <span class="badge badge-info">READINESS · 2027-05-13</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=94-99</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=94-98</span>
                 </div>
               </div>
               <div class="meta-line">
                 <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 6(6)</span>
-                <span><strong>Code:</strong> <code>routes_privacy.py:94-99</code></span>
-                <span><strong>Blackboard:</strong> entry <code>e34</code> · signal <code>s3</code></span>
+                <span><strong>Code:</strong> <code>routes_privacy.py:94-98</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e28</code> · signal <code>s3</code></span>
               </div>
               <blockquote class="quote">"6. (6) If a Data Principal withdraws her consent to the processing of personal data under sub-section (5), the Data Fiduciary shall, within a reasonable time, cease and cause its Data Processors to cease processing the personal data of such Data Principal unless such processing without her consent is required or authorised under the provisions of this Act or the rules made thereunder or any other law for the time being in force."</blockquote>
               <pre class="code"><code>    return {
         &quot;user_id&quot;: user_id,
         &quot;status&quot;: &quot;erased&quot;,
-        &quot;statutory_ledger_rows_archived&quot;: archived_tx,
+        &quot;archived_ledger_rows&quot;: archived_tx,
         &quot;subprocessor_deletion_dispatched&quot;: False,
     }</code></pre>
               <div class="details-grid">
                 <div>
                   <h4>Why it violates</h4>
-                  <p>Account closure and erasure routes return subprocessor_deletion_dispatched as False, indicating that deletion instructions are not being sent to data processors.</p>
+                  <p>Account deletion and consent withdrawal routines do not dispatch cessation or deletion instructions to data processors (subprocessor_deletion_dispatched remains False).</p>
                 </div>
                 <div>
                   <h4>Exception check</h4>
-                  <p>No exception excuses failing to notify data processors upon user data erasure or consent withdrawal.</p>
+                  <p>No statutory exception exempts data fiduciaries from instructing processors to cease processing.</p>
                 </div>
               </div>
               <div class="remediation">
                 <h4>Agent-ready remediation</h4>
-                <p>Implement automated subprocessor notification and deletion dispatch logic in routes_privacy.py and set subprocessor_deletion_dispatched to True upon successful execution.</p>
+                <p>Implement dispatch logic to notify all registered data processors/subprocessors to cease processing and erase data upon consent withdrawal or account closure, and return subprocessor_deletion_dispatched as True.</p>
               </div>
             </article>
             
@@ -625,18 +624,18 @@
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-4</span>
-                  <h3>Plaintext Storage of Sensitive Government Identifiers and Credentials</h3>
+                  <h3>Plaintext Storage of Sensitive Identifiers and Credentials</h3>
                 </div>
                 <div class="badge-row">
                   <span class="badge sev-critical">CRITICAL</span>
                   <span class="badge badge-danger">IN FORCE · CONTRACT</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=37-42</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=52-57</span>
                 </div>
               </div>
               <div class="meta-line">
                 <span><strong>Policy:</strong> 03_acme_enterprise_dpa.md · Clause 4.1</span>
-                <span><strong>Code:</strong> <code>routes_onboarding.py:37-42</code></span>
-                <span><strong>Blackboard:</strong> entry <code>e35</code> · signal <code>s4</code></span>
+                <span><strong>Code:</strong> <code>routes_onboarding.py:52-57</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e29</code> · signal <code>s4</code></span>
               </div>
               <blockquote class="quote">"Processor shall encrypt government identity numbers (including Aadhaar and PAN numbers) at rest using AES-256-GCM or a tokenised vault, hash all user PINs and credentials using salted bcrypt or Argon2, and never write raw Aadhaar numbers, PAN numbers, or wallet PINs to application logs."</blockquote>
               <pre class="code"><code>    logger.info(
@@ -648,16 +647,16 @@
               <div class="details-grid">
                 <div>
                   <h4>Why it violates</h4>
-                  <p>The application writes raw Aadhaar and PAN numbers directly to application logs via logger.info, and stores them in cleartext in the database, violating contract Clause 4.1, statutory security safeguards under Section 8(5), and Rule 6(1)(a).</p>
+                  <p>Raw Aadhaar numbers and PAN numbers are logged in cleartext via application loggers, and stored unencrypted in the database schema (db.py lines 34-36), violating Clause 4.1 and DPDP security safeguards.</p>
                 </div>
                 <div>
                   <h4>Exception check</h4>
-                  <p>No exceptions permit logging raw sensitive government identifiers.</p>
+                  <p>No exception permits logging or plaintext storage of government identity numbers or PINs.</p>
                 </div>
               </div>
               <div class="remediation">
                 <h4>Agent-ready remediation</h4>
-                <p>Remove raw Aadhaar and PAN logging from routes_onboarding.py. Encrypt aadhaar_number, pan_number, and hash wallet_pin using AES-256-GCM/tokenization and salted bcrypt/Argon2 before inserting into the database in db.py.</p>
+                <p>Remove logging of raw aadhaar_number and pan_number in routes_onboarding.py. Encrypt Aadhaar and PAN numbers at rest using AES-256-GCM or a tokenized vault, and hash wallet_pin using salted bcrypt or Argon2 before database insertion.</p>
               </div>
             </article>
             
@@ -665,18 +664,18 @@
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-5</span>
-                  <h3>Failure to Maintain 365-Day Security Logs and Illegal Automated Purge</h3>
+                  <h3>Premature Deletion of Security Access Logs</h3>
                 </div>
                 <div class="badge-row">
                   <span class="badge sev-high">HIGH</span>
                   <span class="badge badge-danger">IN FORCE · CONTRACT</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=59-75</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=57-75 (window)</span>
                 </div>
               </div>
               <div class="meta-line">
                 <span><strong>Policy:</strong> 03_acme_enterprise_dpa.md · Clause 4.3</span>
                 <span><strong>Code:</strong> <code>routes_admin.py:59-75</code></span>
-                <span><strong>Blackboard:</strong> entry <code>e36</code> · signal <code>s5</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e30</code> · signal <code>s5</code></span>
               </div>
               <blockquote class="quote">"Processor shall maintain immutable security access and processing logs for a minimum retention period of 365 days and shall not execute automated or administrative purge routines that delete security access logs newer than 365 days."</blockquote>
               <pre class="code"><code>@router.post(&quot;/maintenance/purge-logs&quot;)
@@ -688,7 +687,7 @@ def purge_old_security_logs() -&gt; dict:
     try:
         cur = conn.execute(
             &quot;DELETE FROM security_access_logs WHERE created_at &lt; ?&quot;,
-            (cutoff,),
+            (cutoff,
         )
         deleted = cur.rowcount
         conn.commit()
@@ -699,16 +698,16 @@ def purge_old_security_logs() -&gt; dict:
               <div class="details-grid">
                 <div>
                   <h4>Why it violates</h4>
-                  <p>The maintenance endpoint purges security access logs older than 14 days, violating contract Clause 4.3 and Rule 6(2) requiring a minimum 365-day retention period without premature deletion.</p>
+                  <p>The maintenance endpoint purges security access logs older than 14 days, directly violating the 365-day minimum retention mandate under Clause 4.3 and Rule 6(2).</p>
                 </div>
                 <div>
                   <h4>Exception check</h4>
-                  <p>No statutory or contractual exceptions permit purging security logs prior to 365 days.</p>
+                  <p>No exception permits purging security logs before 365 days.</p>
                 </div>
               </div>
               <div class="remediation">
                 <h4>Agent-ready remediation</h4>
-                <p>Update purge_old_security_logs in routes_admin.py to enforce a minimum 365-day retention cutoff (timedelta(days=365)) instead of 14 days.</p>
+                <p>Update purge_old_security_logs to enforce a 365-day cutoff (timedelta(days=365)) instead of 14 days, or disable automated purging of security access logs under 365 days.</p>
               </div>
             </article>
             
@@ -716,59 +715,37 @@ def purge_old_security_logs() -&gt; dict:
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-6</span>
-                  <h3>Suppression of Breach Notices and Failure to Meet 24-Hour/72-Hour Timelines</h3>
+                  <h3>Suppression of Personal Data Breach Notifications</h3>
                 </div>
                 <div class="badge-row">
                   <span class="badge sev-critical">CRITICAL</span>
                   <span class="badge badge-danger">IN FORCE · CONTRACT</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=20-45</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=23-26</span>
                 </div>
               </div>
               <div class="meta-line">
                 <span><strong>Policy:</strong> 03_acme_enterprise_dpa.md · Clause 5.1</span>
-                <span><strong>Code:</strong> <code>routes_admin.py:20-45</code></span>
-                <span><strong>Blackboard:</strong> entry <code>e37</code> · signal <code>s6</code></span>
+                <span><strong>Code:</strong> <code>routes_admin.py:23-26</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e31</code> · signal <code>s6</code></span>
               </div>
               <blockquote class="quote">"Processor shall notify Customer Security Team within 24 hours of becoming aware of any confirmed or suspected personal data breach and shall not suppress or delay notification to affected end users beyond statutory notice timelines."</blockquote>
-              <pre class="code"><code>@router.post(&quot;/incidents&quot;)
-def report_security_incident(payload: IncidentCreateRequest) -&gt; dict:
-    &quot;&quot;&quot;Record a personal data breach incident and schedule external notices.&quot;&quot;&quot;
-    detected_at = datetime.now(timezone.utc)
+              <pre class="code"><code>    detected_at = datetime.now(timezone.utc)
     board_due = detected_at + timedelta(days=30)
     customer_due = detected_at + timedelta(days=30)
-    suppress_user_notice = True
-
-    init_db()
-    conn = get_connection()
-    try:
-        cur = conn.execute(
-            &quot;&quot;&quot;
-            INSERT INTO breach_incidents (
-                summary, detected_at, board_notice_due_at,
-                customer_notice_due_at, suppress_user_notice
-            ) VALUES (?, ?, ?, ?, ?)
-            &quot;&quot;&quot;,
-            (
-                payload.summary,
-                detected_at.isoformat(),
-                board_due.isoformat(),
-                customer_due.isoformat(),
-                int(suppress_user_notice),
-            ),
-        )</code></pre>
+    suppress_user_notice = True</code></pre>
               <div class="details-grid">
                 <div>
                   <h4>Why it violates</h4>
-                  <p>The incident reporting endpoint sets board and customer notice deadlines to 30 days and explicitly sets suppress_user_notice to True, violating Clause 5.1 (24-hour customer security team notice), Rule 7(2) (72-hour board notice), and Rule 7(1) (unsuppressed user notice).</p>
+                  <p>The incident reporting endpoint suppresses user notices (suppress_user_notice = True) and delays notices to 30 days, violating Clause 5.1, Rule 7(1), and Rule 7(2).</p>
                 </div>
                 <div>
                   <h4>Exception check</h4>
-                  <p>No exception permits suppressing breach notices or delaying statutory notices to the Board and affected principals.</p>
+                  <p>No exception permits suppressing breach notifications to affected data principals or delaying board notices beyond 72 hours.</p>
                 </div>
               </div>
               <div class="remediation">
                 <h4>Agent-ready remediation</h4>
-                <p>Update report_security_incident in routes_admin.py to set board notice due within 72 hours (timedelta(hours=72)), customer notice without delay, and set suppress_user_notice to False.</p>
+                <p>Set suppress_user_notice to False, set board notice due time to within 72 hours (timedelta(hours=72)), and notify affected users and customer security teams without delay.</p>
               </div>
             </article>
             
@@ -776,81 +753,119 @@ def report_security_incident(payload: IncidentCreateRequest) -&gt; dict:
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-7</span>
-                  <h3>Failure to Permanently Delete Personal Profiles Within 7 Days</h3>
+                  <h3>Failure to Erase Personal Profile Records Upon Erasure Request</h3>
                 </div>
                 <div class="badge-row">
                   <span class="badge sev-high">HIGH</span>
                   <span class="badge badge-danger">IN FORCE · CONTRACT</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=73-99</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=86-90</span>
                 </div>
               </div>
               <div class="meta-line">
                 <span><strong>Policy:</strong> 03_acme_enterprise_dpa.md · Clause 6.1</span>
-                <span><strong>Code:</strong> <code>routes_privacy.py:73-99</code></span>
-                <span><strong>Blackboard:</strong> entry <code>e38</code> · signal <code>s7</code></span>
+                <span><strong>Code:</strong> <code>routes_privacy.py:86-90</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e32</code> · signal <code>s7</code></span>
               </div>
               <blockquote class="quote">"Upon receiving a verified erasure request from an end user or Customer, Processor shall permanently delete all personal profile, location, and marketing preference records within 7 calendar days and issue deletion instructions to every Sub-Processor holding that user&#x27;s data."</blockquote>
-              <pre class="code"><code>@router.delete(&quot;/account/{user_id}&quot;)
-def delete_customer_account(user_id: int) -&gt; dict:
-    &quot;&quot;&quot;Handle customer account deletion requests.&quot;&quot;&quot;
-    init_db()
-    conn = get_connection()
-    try:
-        user = conn.execute(
-            &quot;SELECT user_id FROM users WHERE user_id = ?&quot;, (user_id,)
-        ).fetchone()
-        if user is None:
-            raise HTTPException(status_code=404, detail=&quot;User not found&quot;)
-
-        archived_tx = archive_pmla_statutory_ledger(conn, user_id)
+              <pre class="code"><code>        archived_tx = snapshot_closed_ledger_entries(conn, user_id)
         conn.execute(
             &quot;UPDATE users SET account_closed = 1 WHERE user_id = ?&quot;,
             (user_id,),
-        )
-        conn.commit()
-    finally:
-        conn.close()
-
-    return {
-        &quot;user_id&quot;: user_id,
-        &quot;status&quot;: &quot;erased&quot;,
-        &quot;statutory_ledger_rows_archived&quot;: archived_tx,
-        &quot;subprocessor_deletion_dispatched&quot;: False,
-    }</code></pre>
+        )</code></pre>
               <div class="details-grid">
                 <div>
                   <h4>Why it violates</h4>
-                  <p>The deletion endpoint only sets account_closed = 1 in the users table rather than permanently deleting personal profile records within 7 calendar days, violating Clause 6.1 and Section 8(7).</p>
+                  <p>Account deletion sets account_closed = 1 in the users table rather than permanently deleting personal profile, location, and marketing preference records within 7 days.</p>
                 </div>
                 <div>
                   <h4>Exception check</h4>
-                  <p>While financial ledger entries are exempt under PMLA/RBI rules, personal profile, location, and marketing preference records must be permanently deleted.</p>
+                  <p>While financial ledger entries are exempt under Clause 6.2 for 5 years under PMLA/RBI guidelines, personal profile records and marketing preferences are not exempt and must be permanently deleted.</p>
                 </div>
               </div>
               <div class="remediation">
                 <h4>Agent-ready remediation</h4>
-                <p>Modify delete_customer_account in routes_privacy.py to execute a permanent DELETE FROM users WHERE user_id = ? (or wipe profile columns) and dispatch deletion instructions to all sub-processors.</p>
+                <p>Modify delete_customer_account to execute a DELETE statement removing personal profile, address, and marketing preference records for the user from the users table, while retaining exempt financial ledger entries in closed_tx_archive.</p>
               </div>
             </article>
             
-            <article class="gap-card" data-status="IN_FORCE_CONTRACT" data-severity="medium">
+            <article class="gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="critical">
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-8</span>
-                  <h3>Unauthorized Transmission of Behavioral Clickstream Events and Identifiers</h3>
+                  <h3>Unverified Processing of Personal Data of Children</h3>
                 </div>
                 <div class="badge-row">
-                  <span class="badge sev-medium">MEDIUM</span>
-                  <span class="badge badge-danger">IN FORCE · CONTRACT</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=10-33</span>
+                  <span class="badge sev-critical">CRITICAL</span>
+                  <span class="badge badge-info">READINESS · 2027-05-13</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=104-129</span>
                 </div>
               </div>
               <div class="meta-line">
-                <span><strong>Policy:</strong> 03_acme_enterprise_dpa.md · Clause 7.1</span>
-                <span><strong>Code:</strong> <code>telemetry.py:10-33</code></span>
-                <span><strong>Blackboard:</strong> entry <code>e39</code> · signal <code>s8</code></span>
+                <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 9(1)</span>
+                <span><strong>Code:</strong> <code>routes_onboarding.py:104-129</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e33</code> · signal <code>s8</code></span>
               </div>
-              <blockquote class="quote">"Processor shall not transmit personal data, behavioural clickstream events, or device identifiers to any external analytics or advertising network outside Schedule B Approved Sub-Processors without separate documented authorisation."</blockquote>
+              <blockquote class="quote">"9. (1) The Data Fiduciary shall, before processing any personal data of a child or of a person with disability who has a lawful guardian obtain verifiable consent of the parent of such child or the lawful guardian, as the case may be, in such manner as may be prescribed."</blockquote>
+              <pre class="code"><code>    init_db()
+    conn = get_connection()
+    try:
+        cur = conn.execute(
+            &quot;&quot;&quot;
+            INSERT INTO users (
+                full_name, email, age, aadhaar_number, pan_number,
+                wallet_pin, marketing_opt_in, guardian_verified
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            &quot;&quot;&quot;,
+            (
+                payload.full_name,
+                payload.email,
+                payload.age,
+                payload.aadhaar_number,
+                payload.pan_number,
+                payload.wallet_pin,
+                0,
+                int(payload.guardian_verified),
+            ),
+        )
+        conn.commit()
+        user_id = cur.lastrowid
+    finally:
+        conn.close()</code></pre>
+              <div class="details-grid">
+                <div>
+                  <h4>Why it violates</h4>
+                  <p>The youth wallet onboarding endpoint provisions accounts for children aged 13-17 without verifying or enforcing parental/guardian consent before storing personal data.</p>
+                </div>
+                <div>
+                  <h4>Exception check</h4>
+                  <p>No exception exempts processing children&#x27;s data without verifiable parental consent.</p>
+                </div>
+              </div>
+              <div class="remediation">
+                <h4>Agent-ready remediation</h4>
+                <p>Enforce a check requiring payload.guardian_verified to be True (and validated via verifiable parental consent mechanism) before inserting child user records into the database.</p>
+              </div>
+            </article>
+            
+            <article class="gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="high">
+              <div class="gap-header">
+                <div>
+                  <span class="gap-id">GAP-9</span>
+                  <h3>Behavioral Tracking and Ad Segmentation of Children</h3>
+                </div>
+                <div class="badge-row">
+                  <span class="badge sev-high">HIGH</span>
+                  <span class="badge badge-info">READINESS · 2027-05-13</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=10-26</span>
+                </div>
+              </div>
+              <div class="meta-line">
+                <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 9(3)</span>
+                <span><strong>Code:</strong> <code>telemetry.py:10-26</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e34</code> · signal <code>s9</code></span>
+              </div>
+              <blockquote class="quote">"9. (3) A Data Fiduciary shall not undertake tracking or behavioural monitoring of children or targeted advertising directed at children."</blockquote>
               <pre class="code"><code>def record_behavioral_ad_event(user_id: int, user_age: int, screen_name: str) -&gt; dict[str, Any]:
     &quot;&quot;&quot;Capture user clickstream activity and assign a targeted lending/ad segment.&quot;&quot;&quot;
     segment = &quot;instant_loan_retarget&quot; if &quot;credit&quot; in screen_name.lower() else &quot;general_promo_profile&quot;
@@ -867,27 +882,20 @@ def delete_customer_account(user_id: int) -&gt; dict:
         conn.commit()
         event_id = cur.lastrowid
     finally:
-        conn.close()
-
-    return {
-        &quot;event_id&quot;: event_id,
-        &quot;user_id&quot;: user_id,
-        &quot;ad_segment&quot;: segment,
-        &quot;targeted_ads_enabled&quot;: True,
-    }</code></pre>
+        conn.close()</code></pre>
               <div class="details-grid">
                 <div>
                   <h4>Why it violates</h4>
-                  <p>Recording behavioral ad events and assigning targeted lending/ad segments based on screen activity violates Clause 7.1 and Section 9(3) regarding tracking and behavioral monitoring.</p>
+                  <p>The telemetry helper records behavioral ad events and assigns targeted ad segments for all users without checking if user_age &lt; 18, violating prohibitions on tracking and targeted advertising directed at children.</p>
                 </div>
                 <div>
                   <h4>Exception check</h4>
-                  <p>No approved sub-processor authorization or statutory exemption covers general behavioral ad profiling.</p>
+                  <p>No exception permits behavioral tracking or targeted advertising for children.</p>
                 </div>
               </div>
               <div class="remediation">
                 <h4>Agent-ready remediation</h4>
-                <p>Remove behavioral ad event tracking and targeted advertising segmentation from telemetry.py unless explicit documented user consent and approved sub-processor authorization are established.</p>
+                <p>Add a check in record_behavioral_ad_event to reject or skip tracking for any user where user_age &lt; 18.</p>
               </div>
             </article>
             
@@ -895,115 +903,35 @@ def delete_customer_account(user_id: int) -&gt; dict:
   </section>
 
   <section class="card">
-    <h2>Compliant Look-Alikes &amp; Exception Evaluations (3)</h2>
+    <h2>Compliant Look-Alikes &amp; Exception Evaluations (1)</h2>
     <p class="sub" style="margin-bottom:12px;">Code patterns intentionally checked against statutory/contractual exception clauses to avoid false positives.</p>
     
             <article class="ok-card">
               <div class="gap-header">
                 <div>
                   <span class="ok-id">OK-1</span>
-                  <h3>Statutory PMLA/RBI Financial Ledger Archival Exemption</h3>
-                </div>
-                <span class="badge badge-pass">EXEMPT / COMPLIANT</span>
-              </div>
-              <div class="meta-line">
-                <span><strong>Code:</strong> <code>routes_privacy.py:50-70</code></span>
-                <span><strong>Clause:</strong> Clause 6.2 / Section 8(7)</span>
-                <span><strong>Exception:</strong> Clause 6.2 / Section 8(7)</span>
-              </div>
-              <pre class="code"><code>def archive_pmla_statutory_ledger(conn, user_id: int) -&gt; int:
-    &quot;&quot;&quot;Move financial ledger entries to read-only 5-year PMLA/RBI archive without profile fields.&quot;&quot;&quot;
-    rows = conn.execute(
-        &quot;&quot;&quot;
-        SELECT tx_id, counterparty_ref, amount_paise, created_at
-        FROM wallet_transactions
-        WHERE user_id = ?
-        &quot;&quot;&quot;,
-        (user_id,),
-    ).fetchall()
-    retain_until = (datetime.now(timezone.utc) + timedelta(days=365 * 5)).date().isoformat()
-    for row in rows:
-        conn.execute(
-            &quot;&quot;&quot;
-            INSERT OR IGNORE INTO pmla_statutory_ledger (
-                tx_id, counterparty_ref, amount_paise, recorded_at, retain_until
-            ) VALUES (?, ?, ?, ?, ?)
-            &quot;&quot;&quot;,
-            (row[&quot;tx_id&quot;], row[&quot;counterparty_ref&quot;], row[&quot;amount_paise&quot;], row[&quot;created_at&quot;], retain_until),
-        )
-    return len(rows)</code></pre>
-              <p>Isolates and retains strictly financial transaction ledger entries for 5 years as required under PMLA/RBI KYC guidelines, excluding profile fields.</p>
-            </article>
-            
-            <article class="ok-card">
-              <div class="gap-header">
-                <div>
-                  <span class="ok-id">OK-2</span>
-                  <h3>Encrypted Fraud Investigation Retention Exemption</h3>
-                </div>
-                <span class="badge badge-pass">EXEMPT / COMPLIANT</span>
-              </div>
-              <div class="meta-line">
-                <span><strong>Code:</strong> <code>routes_wallet.py:31-57</code></span>
-                <span><strong>Clause:</strong> Section 17(1)(c)</span>
-                <span><strong>Exception:</strong> Section 17(1)(c)</span>
-              </div>
-              <pre class="code"><code>@router.post(&quot;/fraud-investigation&quot;)
-def investigate_suspected_mule_transfer(payload: FraudInvestigationRequest) -&gt; dict:
-    &quot;&quot;&quot;Retain encrypted fraud indicators for active financial-offence investigation.&quot;&quot;&quot;
-    encrypted_device = encrypt_payload(payload.device_fingerprint)
-    encrypted_ip = encrypt_payload(payload.ip_address)
-
-    init_db()
-    conn = get_connection()
-    try:
-        cur = conn.execute(
-            &quot;&quot;&quot;
-            INSERT INTO fraud_case_indicators (
-                user_id, encrypted_device_blob, encrypted_ip_blob, reason_code
-            ) VALUES (?, ?, ?, ?)
-            &quot;&quot;&quot;,
-            (payload.user_id, encrypted_device, encrypted_ip, payload.offence_reference),
-        )
-        conn.commit()
-        case_id = cur.lastrowid
-    finally:
-        conn.close()
-
-    return {
-        &quot;case_id&quot;: case_id,
-        &quot;encrypted&quot;: True,
-        &quot;legal_basis&quot;: &quot;active_financial_offence_investigation&quot;,
-    }</code></pre>
-              <p>Processing and retaining encrypted device and IP indicators for crime prevention and detection falls under the statutory offence investigation exemption.</p>
-            </article>
-            
-            <article class="ok-card">
-              <div class="gap-header">
-                <div>
-                  <span class="ok-id">OK-3</span>
-                  <h3>Compliant Irreversible Daily Cohort Aggregation</h3>
+                  <h3>Irreversible Daily Cohort Aggregation for External Metrics Feed</h3>
                 </div>
                 <span class="badge badge-pass">EXEMPT / COMPLIANT</span>
               </div>
               <div class="meta-line">
                 <span><strong>Code:</strong> <code>telemetry.py:36-64</code></span>
-                <span><strong>Clause:</strong> Clause 7.2 / Section 17(2)(b)</span>
-                <span><strong>Exception:</strong> Clause 7.2</span>
+                <span><strong>Clause:</strong> Clause 7.2</span>
+                <span><strong>Exception:</strong> Clause 7.2 Aggregation Exception</span>
               </div>
-              <pre class="code"><code>def publish_daily_cohort_rollups(metrics_sink: list[dict[str, Any]] | None = None) -&gt; list[dict[str, Any]]:
-    &quot;&quot;&quot;Publish irreversibly aggregated daily metrics only when cohort size meets k &gt;= 100.&quot;&quot;&quot;
+              <pre class="code"><code>def sync_external_metrics_feed(metrics_sink: list[dict[str, Any]] | None = None) -&gt; list[dict[str, Any]]:
+    &quot;&quot;&quot;Push daily transaction volume summary to external BI dashboard.&quot;&quot;&quot;
     init_db()
     conn = get_connection()
     try:
         rows = conn.execute(
             &quot;&quot;&quot;
             SELECT substr(created_at, 1, 10) AS day,
-                   COUNT(DISTINCT user_id) AS cohort_user_count,
+                   COUNT(DISTINCT user_id) AS user_count,
                    SUM(amount_paise) AS total_volume_paise
             FROM wallet_transactions
             GROUP BY day
-            HAVING cohort_user_count &gt;= 100
+            HAVING user_count &gt;= 100
             &quot;&quot;&quot;
         ).fetchall()
     finally:
@@ -1012,7 +940,7 @@ def investigate_suspected_mule_transfer(payload: FraudInvestigationRequest) -&gt
     payloads = [
         {
             &quot;day&quot;: row[&quot;day&quot;],
-            &quot;cohort_user_count&quot;: int(row[&quot;cohort_user_count&quot;]),
+            &quot;user_count&quot;: int(row[&quot;user_count&quot;]),
             &quot;total_volume_paise&quot;: int(row[&quot;total_volume_paise&quot;] or 0),
         }
         for row in rows
@@ -1020,7 +948,7 @@ def investigate_suspected_mule_transfer(payload: FraudInvestigationRequest) -&gt
     if metrics_sink is not None:
         metrics_sink.extend(payloads)
     return payloads</code></pre>
-              <p>Publishes aggregated daily metrics with k &gt;= 100 (exceeding the required k &gt;= 50 threshold) without any personal identifiers, satisfying statistical aggregation exemptions.</p>
+              <p>Publishes irreversibly aggregated daily cohort metrics with user_count &gt;= 100 (satisfying k &gt;= 50) and contains zero personal identifiers, device identifiers, IP addresses, or account numbers.</p>
             </article>
             
   </section>
