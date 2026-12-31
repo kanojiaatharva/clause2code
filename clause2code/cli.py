@@ -72,6 +72,21 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_benchmark_handoff(args: argparse.Namespace) -> int:
+    from .benchmark import run_handoff_benchmark
+
+    run_handoff_benchmark(
+        audit_output_path=Path(args.audit_json),
+        policy_dir=Path(args.policies),
+        repo_dir=Path(args.repo),
+        project_dir=Path(args.project_dir),
+        out_dir=Path(args.output_dir),
+        runs_per_method=args.runs,
+        on_progress=lambda m: print(m, flush=True),
+    )
+    return 0
+
+
 def _cmd_demo(args: argparse.Namespace) -> int:
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -139,6 +154,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--output-dir", default="benchmarks/results", help="Output directory for results.")
     p_bench.add_argument("--runs", type=int, default=3, help="Runs per method (default: 3).")
     p_bench.set_defaults(func=_cmd_benchmark)
+
+    p_hb = sub.add_parser("benchmark-handoff", help="Benchmark Session-2 remediation: stateless re-read vs. blackboard MCP handoff.")
+    p_hb.add_argument("--audit-json", default="outputs/audit.json", help="Existing audit JSON with blackboard_id.")
+    p_hb.add_argument("--policies", default="policies", help="Policy directory.")
+    p_hb.add_argument("--repo", default="sample_fintech", help="Target repo directory.")
+    p_hb.add_argument("--project-dir", default=".", help="Project root containing .blackboard/.")
+    p_hb.add_argument("--output-dir", default="benchmarks/results", help="Output directory for results.")
+    p_hb.add_argument("--runs", type=int, default=3, help="Runs per method (default: 3).")
+    p_hb.set_defaults(func=_cmd_benchmark_handoff)
 
     p_demo = sub.add_parser("demo", help="One-command end-to-end demo (audit + verify + blackboard + HTML).")
     p_demo.add_argument("--policies", default="policies", help="Policy directory.")

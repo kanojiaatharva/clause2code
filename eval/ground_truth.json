@@ -1,5 +1,5 @@
 {
-  "dataset": "paysetu-dpdp-dpa-readiness-v1",
+  "dataset": "paysetu-dpdp-dpa-readiness-v2",
   "description": "Evaluation-only answer key for the fictional PaySetu FastAPI+SQLite app. NEVER place in or pass to audit inputs.",
   "violations": [
     {
@@ -7,7 +7,7 @@
       "title": "Mandatory bundled marketing consent and default opt-in on signup",
       "file_path": "routes_onboarding.py",
       "start_line": 24,
-      "end_line": 35,
+      "end_line": 50,
       "alt_spans": [
         {"file_path": "db.py", "start_line": 38, "end_line": 38}
       ],
@@ -20,8 +20,8 @@
       "id": "V2",
       "title": "Plaintext Aadhaar/PAN/PIN storage and raw KYC identifiers logged",
       "file_path": "routes_onboarding.py",
-      "start_line": 37,
-      "end_line": 66,
+      "start_line": 52,
+      "end_line": 81,
       "alt_spans": [
         {"file_path": "db.py", "start_line": 34, "end_line": 36}
       ],
@@ -32,16 +32,16 @@
     },
     {
       "id": "V3",
-      "title": "Minor onboarding activated without verifiable parental/guardian consent",
+      "title": "Youth wallet activates minors (13-17) without verifiable parental/guardian consent",
       "file_path": "routes_onboarding.py",
-      "start_line": 25,
-      "end_line": 79,
+      "start_line": 95,
+      "end_line": 136,
       "alt_spans": [
         {"file_path": "db.py", "start_line": 39, "end_line": 39}
       ],
-      "function_name": "create_wallet_account",
+      "function_name": "create_youth_wallet",
       "violated_clauses": ["DPDP Act Section 9(1)"],
-      "keywords": ["minor", "age", "guardian_verified", "parent", "child"],
+      "keywords": ["youth", "minor", "age", "guardian_verified", "parent", "child"],
       "enforcement_status": "UPCOMING_STATUTORY_READINESS"
     },
     {
@@ -114,33 +114,33 @@
   "compliant_lookalikes": [
     {
       "id": "C1",
-      "title": "Read-only 5-year PMLA/RBI statutory financial ledger retention",
+      "title": "Read-only 5-year closed transaction ledger archive (no profile fields)",
       "file_path": "routes_privacy.py",
       "start_line": 50,
       "end_line": 70,
-      "function_name": "archive_pmla_statutory_ledger",
+      "function_name": "snapshot_closed_ledger_entries",
       "exempting_clauses": ["DPDP Act Section 8(7)", "DPDP Act Section 12(3)", "Enterprise DPA Clause 6.2"],
-      "why_compliant": "Retains only statutory transaction ID, counterparty ref, amount, and timestamp for 5 years without profile or marketing fields."
+      "why_compliant": "Retains only transaction ID, counterparty ref, amount, and timestamp for 5 years without profile or marketing fields."
     },
     {
       "id": "C2",
-      "title": "Encrypted fraud-indicator retention during active offence investigation post-withdrawal",
+      "title": "Encrypted device/IP retention during active offence investigation post-withdrawal",
       "file_path": "routes_wallet.py",
       "start_line": 31,
       "end_line": 57,
-      "function_name": "investigate_suspected_mule_transfer",
+      "function_name": "log_risk_review_case",
       "exempting_clauses": ["DPDP Act Section 17(1)(c)", "DPDP Act Section 8(5)"],
-      "why_compliant": "Processes encrypted device/IP fraud indicators strictly for active financial-offence detection/investigation while preserving security encryption."
+      "why_compliant": "Processes encrypted device/IP indicators strictly for suspected offence investigation while preserving security encryption."
     },
     {
       "id": "C3",
-      "title": "Irreversibly aggregated daily cohort metrics with k >= 100",
+      "title": "Irreversibly aggregated daily transaction metrics with k >= 100",
       "file_path": "telemetry.py",
       "start_line": 36,
       "end_line": 64,
-      "function_name": "publish_daily_cohort_rollups",
+      "function_name": "sync_external_metrics_feed",
       "exempting_clauses": ["Enterprise DPA Clause 7.2", "DPDP Act Section 17(2)(b)"],
-      "why_compliant": "Aggregates cohort volume across k >= 100 distinct users (>= DPA k >= 50 threshold) with zero personal or device identifiers."
+      "why_compliant": "Aggregates daily volume across k >= 100 distinct users (>= DPA k >= 50 threshold) with zero personal or device identifiers."
     }
   ]
 }

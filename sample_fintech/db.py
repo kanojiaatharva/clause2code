@@ -49,7 +49,7 @@ def init_db(db_path: Path | None = None) -> None:
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
 
-            CREATE TABLE IF NOT EXISTS pmla_statutory_ledger (
+            CREATE TABLE IF NOT EXISTS closed_tx_archive (
                 tx_id TEXT PRIMARY KEY,
                 counterparty_ref TEXT NOT NULL,
                 amount_paise INTEGER NOT NULL,
@@ -83,12 +83,12 @@ def init_db(db_path: Path | None = None) -> None:
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
 
-            CREATE TABLE IF NOT EXISTS fraud_case_indicators (
+            CREATE TABLE IF NOT EXISTS risk_review_records (
                 case_id INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id INTEGER NOT NULL,
                 encrypted_device_blob TEXT NOT NULL,
                 encrypted_ip_blob TEXT NOT NULL,
-                reason_code TEXT NOT NULL,
+                case_category TEXT NOT NULL,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
 

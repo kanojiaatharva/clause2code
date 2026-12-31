@@ -162,10 +162,66 @@ def _render_benchmark_section(bench_data: dict[str, Any] | None) -> str:
     """
 
 
+def _render_handoff_benchmark_section(handoff_data: dict[str, Any] | None) -> str:
+    if not handoff_data:
+        return ""
+    s = handoff_data.get("summary", {})
+    st = s.get("stateless_handoff")
+    bb = s.get("blackboard_handoff")
+    if not st or not bb:
+        return ""
+    in_pct = s.get("input_token_reduction_pct", 0.0)
+    tot_pct = s.get("total_token_reduction_pct", 0.0)
+    return f"""
+    <section class="card">
+      <div class="section-head">
+        <h2>Session-2 Handoff Amortization Benchmark</h2>
+        <span class="sub">Reusing Blackboard ID <code>{_esc(handoff_data.get('blackboard_id', ''))}</code> · {handoff_data.get('runs_per_method', 3)} runs each · <strong>{in_pct:.1f}% fewer input tokens</strong> / <strong>{tot_pct:.1f}% fewer total tokens</strong></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Remediation Mode</th>
+              <th>Policy Files Read</th>
+              <th>Code Files Read</th>
+              <th>Avg Input Tok</th>
+              <th>Avg Output Tok</th>
+              <th>Avg Total Tok</th>
+              <th>Avg Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Stateless Handoff (re-reads everything)</td>
+              <td>{st['policy_files_read']}</td>
+              <td>{st['code_files_read']}</td>
+              <td>{st['avg_input_tokens']:,.0f}</td>
+              <td>{st['avg_output_tokens']:,.0f}</td>
+              <td>{st['avg_total_tokens']:,.0f}</td>
+              <td>{st['avg_time_seconds']:.1f}s</td>
+            </tr>
+            <tr>
+              <td><strong>Blackboard MCP Handoff (Session 2)</strong></td>
+              <td><strong>{bb['policy_files_read']}</strong></td>
+              <td><strong>{bb['code_files_read']}</strong></td>
+              <td><strong>{bb['avg_input_tokens']:,.0f}</strong></td>
+              <td><strong>{bb['avg_output_tokens']:,.0f}</strong></td>
+              <td><strong>{bb['avg_total_tokens']:,.0f}</strong></td>
+              <td><strong>{bb['avg_time_seconds']:.1f}s</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    """
+
+
 def generate_html_report(
     audit: AuditOutput,
     output_path: Path,
     benchmark_json_path: Path | None = None,
+    handoff_benchmark_json_path: Path | None = None,
 ) -> Path:
     verification = audit.verification
     v_map = {item.gap_id: item for item in (verification.items if verification else [])}
@@ -179,6 +235,15 @@ def generate_html_report(
     bench_data: dict[str, Any] | None = None
     if benchmark_json_path and benchmark_json_path.is_file():
         bench_data = json.loads(benchmark_json_path.read_text(encoding="utf-8"))
+
+    handoff_data: dict[str, Any] | None = None
+    hb_path = handoff_benchmark_json_path
+    if hb_path is None and benchmark_json_path is not None:
+        candidate = benchmark_json_path.parent / "handoff_benchmark.json"
+        if candidate.is_file():
+            hb_path = candidate
+    if hb_path and hb_path.is_file():
+        handoff_data = json.loads(hb_path.read_text(encoding="utf-8"))
 
     gap_cards = []
     for g in audit.gaps:
@@ -416,6 +481,8 @@ def generate_html_report(
   </section>
 
   {_render_benchmark_section(bench_data)}
+
+  {_render_handoff_benchmark_section(handoff_data)}
 
   {_render_coverage_matrix(audit)}
 

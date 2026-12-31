@@ -43,8 +43,8 @@ def test_verifier_accepts_exact_quote_and_snippet() -> None:
         verbatim_quote="The consent given by the Data Principal shall be free, specific, informed, unconditional and unambiguous with a clear affirmative action",
         enforcement_status="UPCOMING_STATUTORY_READINESS",
         file_path="routes_onboarding.py",
-        start_line=31,
-        end_line=35,
+        start_line=46,
+        end_line=50,
         code_snippet=(
             "    if not payload.marketing_opt_in:\n"
             "        raise HTTPException(\n"

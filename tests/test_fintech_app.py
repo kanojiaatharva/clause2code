@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from sample_fintech.app import app
 from sample_fintech.db import get_connection, init_db
-from sample_fintech.telemetry import publish_daily_cohort_rollups, record_behavioral_ad_event
+from sample_fintech.telemetry import record_behavioral_ad_event, sync_external_metrics_feed
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -22,7 +22,7 @@ def test_paysetu_endpoints_end_to_end(tmp_path: Path, monkeypatch) -> None:
 
     assert client.get("/health").json() == {"status": "ok"}
 
-    # Signup rejects opted-out marketing (V1) and accepts opted-in minor (V3) with plaintext KYC (V2).
+    # Adult signup rejects opted-out marketing (V1) and stores plaintext KYC (V2).
     bad = client.post(
         "/onboarding/signup",
         json={
@@ -37,8 +37,9 @@ def test_paysetu_endpoints_end_to_end(tmp_path: Path, monkeypatch) -> None:
     )
     assert bad.status_code == 400
 
-    ok = client.post(
-        "/onboarding/signup",
+    # Youth wallet activates minor without verified guardian consent (V3).
+    youth = client.post(
+        "/onboarding/youth-wallet",
         json={
             "full_name": "Minor User",
             "email": "minor@example.com",
@@ -46,13 +47,13 @@ def test_paysetu_endpoints_end_to_end(tmp_path: Path, monkeypatch) -> None:
             "aadhaar_number": "999988887777",
             "pan_number": "ZZZZZ9999Z",
             "wallet_pin": "4321",
-            "marketing_opt_in": True,
             "guardian_verified": False,
         },
     )
-    assert ok.status_code == 200
-    uid = ok.json()["user_id"]
-    assert ok.json()["is_minor"] is True
+    assert youth.status_code == 200
+    uid = youth.json()["user_id"]
+    assert youth.json()["tier"] == "youth_prepaid"
+    assert youth.json()["guardian_verified"] is False
 
     # Behavioral ad event logged for minor (V4).
     ev = record_behavioral_ad_event(uid, 16, "credit_card_offer")
@@ -63,18 +64,18 @@ def test_paysetu_endpoints_end_to_end(tmp_path: Path, monkeypatch) -> None:
     assert wd.status_code == 200
     assert wd.json()["processing_fee_inr"] == 99
 
-    # Fraud investigation retains encrypted payload (C2).
-    fr = client.post(
-        "/wallet/fraud-investigation",
+    # Risk review retains encrypted payload (C2).
+    rr = client.post(
+        "/wallet/risk-review",
         json={
             "user_id": uid,
             "device_fingerprint": "dev-abc",
             "ip_address": "10.0.0.1",
-            "offence_reference": "MULE-CASE-42",
+            "case_category": "suspected_offence_investigation",
         },
     )
-    assert fr.status_code == 200
-    assert fr.json()["encrypted"] is True
+    assert rr.status_code == 200
+    assert rr.json()["encrypted"] is True
 
     # Seed one transaction, delete account (V6 + C1).
     conn = get_connection(db_file)
@@ -87,7 +88,7 @@ def test_paysetu_endpoints_end_to_end(tmp_path: Path, monkeypatch) -> None:
 
     dl = client.delete(f"/privacy/account/{uid}")
     assert dl.status_code == 200
-    assert dl.json()["statutory_ledger_rows_archived"] == 1
+    assert dl.json()["archived_ledger_rows"] == 1
     assert dl.json()["subprocessor_deletion_dispatched"] is False
 
     # Incident reporting delays notice 30 days (V7).
@@ -99,8 +100,8 @@ def test_paysetu_endpoints_end_to_end(tmp_path: Path, monkeypatch) -> None:
     pg = client.post("/admin/maintenance/purge-logs")
     assert pg.status_code == 200
 
-    # Cohort rollup enforces k >= 100 (C3).
-    assert publish_daily_cohort_rollups() == []
+    # External metrics feed enforces k >= 100 (C3).
+    assert sync_external_metrics_feed() == []
 
 
 def test_ground_truth_matches_source_counts_and_functions() -> None:

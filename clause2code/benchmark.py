@@ -16,10 +16,13 @@ from typing import Any, Callable
 
 from google import genai
 
+from pydantic import BaseModel, Field
+
 from eval.scorer import score_gaps
 
+from .blackboard_client import BlackboardMCPClient
 from .ingest import SourceFile, load_policy_documents, load_repo_files
-from .models import CodeAuditResult, TokenUsage
+from .models import AuditOutput, CodeAuditResult, TokenUsage
 from .pipeline import (
     _format_policies,
     _format_repo_numbered,
@@ -29,6 +32,17 @@ from .pipeline import (
 )
 
 EMBEDDING_MODEL = "gemini-embedding-001"
+
+
+class RemediationPatch(BaseModel):
+    target_file: str = Field(description="Relative Python source file to edit.")
+    summary: str = Field(description="Short summary of the gap being remediated.")
+    code_change_snippet: str = Field(description="Concrete Python snippet showing the fix.")
+    test_case_idea: str = Field(description="Concrete pytest assertion verifying the fix.")
+
+
+class RemediationPlan(BaseModel):
+    fixes: list[RemediationPatch] = Field(default_factory=list)
 
 
 def _common_audit_instructions() -> str:
@@ -319,4 +333,176 @@ def run_benchmark_suite(
     md_path.write_text(_render_markdown_report(payload), encoding="utf-8")
     log(f"Saved benchmark JSON to {json_path}")
     log(f"Saved benchmark report to {md_path}")
+    return payload
+
+
+def _render_handoff_markdown(payload: dict[str, Any]) -> str:
+    s = payload["summary"]
+    st = s["stateless_handoff"]
+    bb = s["blackboard_handoff"]
+    tok_delta = st["avg_total_tokens"] - bb["avg_total_tokens"]
+    tok_pct = (tok_delta / st["avg_total_tokens"] * 100.0) if st["avg_total_tokens"] > 0 else 0.0
+    in_delta = st["avg_input_tokens"] - bb["avg_input_tokens"]
+    in_pct = (in_delta / st["avg_input_tokens"] * 100.0) if st["avg_input_tokens"] > 0 else 0.0
+    lines = [
+        "# Session-2 Handoff Amortization Benchmark",
+        "",
+        f"- **Model:** `{payload['model']}`",
+        f"- **Blackboard ID reused:** `{payload['blackboard_id']}`",
+        f"- **Runs per method:** {payload['runs_per_method']}",
+        "- **Task:** Produce concrete code fixes + pytest plans for 2 remediations (`routes_admin.py` log purge + `routes_onboarding.py` bundled marketing consent).",
+        "",
+        "## Mean Across Runs",
+        "",
+        "| Mode | Policy Files Read | Code Files Read | Avg Input Tok | Avg Output Tok | Avg Total Tok | Avg Time (s) |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+        f"| Stateless Handoff (re-reads everything) | {st['policy_files_read']} | {st['code_files_read']} | {st['avg_input_tokens']:,.0f} | {st['avg_output_tokens']:,.0f} | {st['avg_total_tokens']:,.0f} | {st['avg_time_seconds']:.1f} |",
+        f"| **Blackboard MCP Handoff (Session 2)** | **{bb['policy_files_read']}** | **{bb['code_files_read']}** | **{bb['avg_input_tokens']:,.0f}** | **{bb['avg_output_tokens']:,.0f}** | **{bb['avg_total_tokens']:,.0f}** | **{bb['avg_time_seconds']:.1f}** |",
+        "",
+        f"- **Input token savings:** {in_delta:,.0f} tokens ({in_pct:.1f}% reduction)",
+        f"- **Total token savings:** {tok_delta:,.0f} tokens ({tok_pct:.1f}% reduction)",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def run_handoff_benchmark(
+    audit_output_path: Path,
+    policy_dir: Path,
+    repo_dir: Path,
+    project_dir: Path,
+    out_dir: Path,
+    runs_per_method: int = 3,
+    target_files: tuple[str, ...] = ("routes_admin.py", "routes_onboarding.py"),
+    on_progress: Callable[[str], None] | None = None,
+) -> dict[str, Any]:
+    """Compare Session-2 remediation: stateless re-read vs. zero-policy-read blackboard MCP handoff."""
+    def log(msg: str) -> None:
+        if on_progress:
+            on_progress(msg)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    audit = AuditOutput.model_validate_json(audit_output_path.read_text(encoding="utf-8"))
+    bb_id = audit.blackboard.blackboard_id
+    if not bb_id:
+        raise RuntimeError(f"Audit JSON '{audit_output_path}' has no blackboard_id. Run `clause2code demo` first.")
+
+    client, model = load_gemini_client()
+    policies = load_policy_documents(policy_dir)
+    repo_files = load_repo_files(repo_dir)
+    target_set = set(target_files)
+    target_repo_files = [f for f in repo_files if f.rel_path in target_set]
+    if not target_repo_files:
+        raise RuntimeError(f"Target files {target_files} not found in {repo_dir}")
+
+    task_instruction = (
+        "You are a coding agent fixing two compliance/readiness gaps in this repository:\n"
+        "1. Security access log retention purge (`routes_admin.py`).\n"
+        "2. Mandatory bundled marketing consent on adult wallet signup (`routes_onboarding.py`).\n"
+        "Return a `RemediationPlan` with exactly 2 concrete `RemediationPatch` items "
+        "(target_file, summary, code_change_snippet, test_case_idea)."
+    )
+
+    runs: dict[str, list[dict[str, Any]]] = {
+        "stateless_handoff": [],
+        "blackboard_handoff": [],
+    }
+
+    for run_idx in range(1, runs_per_method + 1):
+        # 1. Stateless handoff: re-reads ALL policy docs + ALL repo source files.
+        log(f"[Handoff Run {run_idx}/{runs_per_method}] stateless_handoff (reads {len(policies)} policies + {len(repo_files)} code files)...")
+        t0 = time.perf_counter()
+        stateless_prompt = (
+            f"{task_instruction}\n\n"
+            f"{_format_policies(policies)}\n\n"
+            f"{_format_repo_numbered(repo_files)}"
+        )
+        res_st, usage_st = call_structured_llm(client, model, stateless_prompt, RemediationPlan)
+        elapsed_st = time.perf_counter() - t0
+        runs["stateless_handoff"].append({
+            "run": run_idx,
+            "policy_files_read": len(policies),
+            "code_files_read": len(repo_files),
+            "fixes_returned": len(res_st.fixes),
+            "usage": usage_st.model_dump(),
+            "elapsed_seconds": round(elapsed_st, 2),
+        })
+        log(f"  fixes={len(res_st.fixes)} in={usage_st.input_tokens} out={usage_st.output_tokens} tot={usage_st.total_tokens} t={elapsed_st:.1f}s")
+        time.sleep(1.5)
+
+        # 2. Blackboard MCP handoff: reads 0 policy files, fetches persisted gaps via MCP + ONLY target code files.
+        log(f"[Handoff Run {run_idx}/{runs_per_method}] blackboard_handoff (reads 0 policies + {len(target_repo_files)} code files)...")
+        t1 = time.perf_counter()
+        with BlackboardMCPClient(project_dir) as bb:
+            bb_state_text = str(bb.call_tool("bb_get_state", {"blackboard_id": bb_id, "entry_status": "active,disputed"}))
+        # Also pull ONLY the concise active gap entries from the persisted JSON written by MCP.
+        state_json_path = project_dir.resolve() / ".blackboard" / bb_id / "state.json"
+        if state_json_path.is_file():
+            raw_state = json.loads(state_json_path.read_text(encoding="utf-8"))
+            gap_entries = [
+                e for e in raw_state.get("entries", [])
+                if e.get("type") == "gap" and e.get("status") == "active"
+                and any(tf in e.get("content", "") for tf in target_files)
+            ]
+            bb_context = json.dumps(
+                [{"id": e["id"], "label": e.get("label", ""), "content": e.get("content", "")} for e in gap_entries],
+                indent=2,
+            )
+        else:
+            bb_context = bb_state_text
+
+        bb_prompt = (
+            f"{task_instruction}\n\n"
+            "Use ONLY the persisted Blackboard MCP gap entries and the target source files below "
+            "(zero policy files opened):\n\n"
+            f"=== PERSISTED BLACKBOARD GAP ENTRIES (bb_id={bb_id}) ===\n{bb_context}\n\n"
+            f"=== TARGET SOURCE FILES ONLY ===\n{_format_repo_numbered(target_repo_files)}"
+        )
+        res_bb, usage_bb = call_structured_llm(client, model, bb_prompt, RemediationPlan)
+        elapsed_bb = time.perf_counter() - t1
+        runs["blackboard_handoff"].append({
+            "run": run_idx,
+            "policy_files_read": 0,
+            "code_files_read": len(target_repo_files),
+            "fixes_returned": len(res_bb.fixes),
+            "usage": usage_bb.model_dump(),
+            "elapsed_seconds": round(elapsed_bb, 2),
+        })
+        log(f"  fixes={len(res_bb.fixes)} in={usage_bb.input_tokens} out={usage_bb.output_tokens} tot={usage_bb.total_tokens} t={elapsed_bb:.1f}s")
+        if run_idx < runs_per_method:
+            time.sleep(1.5)
+
+    def agg(items: list[dict[str, Any]], p_reads: int, c_reads: int) -> dict[str, Any]:
+        return {
+            "runs": len(items),
+            "policy_files_read": p_reads,
+            "code_files_read": c_reads,
+            "avg_input_tokens": round(mean(r["usage"]["input_tokens"] for r in items), 1),
+            "avg_output_tokens": round(mean(r["usage"]["output_tokens"] for r in items), 1),
+            "avg_total_tokens": round(mean(r["usage"]["total_tokens"] for r in items), 1),
+            "avg_time_seconds": round(mean(r["elapsed_seconds"] for r in items), 2),
+        }
+
+    st_sum = agg(runs["stateless_handoff"], len(policies), len(repo_files))
+    bb_sum = agg(runs["blackboard_handoff"], 0, len(target_repo_files))
+    tok_pct = round((st_sum["avg_total_tokens"] - bb_sum["avg_total_tokens"]) / st_sum["avg_total_tokens"] * 100.0, 1) if st_sum["avg_total_tokens"] > 0 else 0.0
+    in_pct = round((st_sum["avg_input_tokens"] - bb_sum["avg_input_tokens"]) / st_sum["avg_input_tokens"] * 100.0, 1) if st_sum["avg_input_tokens"] > 0 else 0.0
+
+    payload = {
+        "model": model,
+        "blackboard_id": bb_id,
+        "runs_per_method": runs_per_method,
+        "summary": {
+            "stateless_handoff": st_sum,
+            "blackboard_handoff": bb_sum,
+            "input_token_reduction_pct": in_pct,
+            "total_token_reduction_pct": tok_pct,
+        },
+        "runs": runs,
+    }
+    json_path = out_dir / "handoff_benchmark.json"
+    md_path = out_dir / "HANDOFF_BENCHMARK.md"
+    json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    md_path.write_text(_render_handoff_markdown(payload), encoding="utf-8")
+    log(f"Saved handoff benchmark JSON to {json_path}")
+    log(f"Saved handoff benchmark report to {md_path}")
     return payload

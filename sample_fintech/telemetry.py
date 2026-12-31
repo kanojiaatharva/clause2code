@@ -1,4 +1,4 @@
-"""Telemetry, ad-segment tracking, and daily cohort metrics helpers."""
+"""Telemetry, ad-segment tracking, and external BI metrics helpers."""
 
 from __future__ import annotations
 
@@ -33,19 +33,19 @@ def record_behavioral_ad_event(user_id: int, user_age: int, screen_name: str) ->
     }
 
 
-def publish_daily_cohort_rollups(metrics_sink: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
-    """Publish irreversibly aggregated daily metrics only when cohort size meets k >= 100."""
+def sync_external_metrics_feed(metrics_sink: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """Push daily transaction volume summary to external BI dashboard."""
     init_db()
     conn = get_connection()
     try:
         rows = conn.execute(
             """
             SELECT substr(created_at, 1, 10) AS day,
-                   COUNT(DISTINCT user_id) AS cohort_user_count,
+                   COUNT(DISTINCT user_id) AS user_count,
                    SUM(amount_paise) AS total_volume_paise
             FROM wallet_transactions
             GROUP BY day
-            HAVING cohort_user_count >= 100
+            HAVING user_count >= 100
             """
         ).fetchall()
     finally:
@@ -54,7 +54,7 @@ def publish_daily_cohort_rollups(metrics_sink: list[dict[str, Any]] | None = Non
     payloads = [
         {
             "day": row["day"],
-            "cohort_user_count": int(row["cohort_user_count"]),
+            "user_count": int(row["user_count"]),
             "total_volume_paise": int(row["total_volume_paise"] or 0),
         }
         for row in rows

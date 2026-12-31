@@ -195,36 +195,41 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
    1: """Fictional PaySetu fintech API used for Clause2Code readiness auditing."""
 ```
 
-### SOURCE FILE: `app.py` (27 lines)
+### SOURCE FILE: `app.py` (32 lines)
 
 ```python
    1: """FastAPI application entrypoint for PaySetu."""
    2: 
    3: from __future__ import annotations
    4: 
-   5: from fastapi import FastAPI
-   6: 
-   7: from .db import init_db
-   8: from .routes_admin import router as admin_router
-   9: from .routes_onboarding import router as onboarding_router
-  10: from .routes_privacy import router as privacy_router
-  11: from .routes_wallet import router as wallet_router
-  12: 
-  13: app = FastAPI(title="PaySetu Wallet API (Fictional Demo)")
-  14: app.include_router(onboarding_router)
-  15: app.include_router(privacy_router)
-  16: app.include_router(admin_router)
-  17: app.include_router(wallet_router)
-  18: 
-  19: 
-  20: @app.on_event("startup")
-  21: def _startup() -> None:
-  22:     init_db()
-  23: 
-  24: 
-  25: @app.get("/health")
-  26: def health_check() -> dict:
-  27:     return {"status": "ok"}
+   5: from collections.abc import AsyncIterator
+   6: from contextlib import asynccontextmanager
+   7: 
+   8: from fastapi import FastAPI
+   9: 
+  10: from .db import init_db
+  11: from .routes_admin import router as admin_router
+  12: from .routes_onboarding import router as onboarding_router
+  13: from .routes_privacy import router as privacy_router
+  14: from .routes_wallet import router as wallet_router
+  15: 
+  16: 
+  17: @asynccontextmanager
+  18: async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+  19:     init_db()
+  20:     yield
+  21: 
+  22: 
+  23: app = FastAPI(title="PaySetu Wallet API (Fictional Demo)", lifespan=lifespan)
+  24: app.include_router(onboarding_router)
+  25: app.include_router(privacy_router)
+  26: app.include_router(admin_router)
+  27: app.include_router(wallet_router)
+  28: 
+  29: 
+  30: @app.get("/health")
+  31: def health_check() -> dict:
+  32:     return {"status": "ok"}
 ```
 
 ### SOURCE FILE: `db.py` (106 lines)
@@ -281,7 +286,7 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   49:                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   50:             );
   51: 
-  52:             CREATE TABLE IF NOT EXISTS pmla_statutory_ledger (
+  52:             CREATE TABLE IF NOT EXISTS closed_tx_archive (
   53:                 tx_id TEXT PRIMARY KEY,
   54:                 counterparty_ref TEXT NOT NULL,
   55:                 amount_paise INTEGER NOT NULL,
@@ -315,12 +320,12 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   83:                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   84:             );
   85: 
-  86:             CREATE TABLE IF NOT EXISTS fraud_case_indicators (
+  86:             CREATE TABLE IF NOT EXISTS risk_review_records (
   87:                 case_id INTEGER PRIMARY KEY AUTOINCREMENT,
   88:                 user_id INTEGER NOT NULL,
   89:                 encrypted_device_blob TEXT NOT NULL,
   90:                 encrypted_ip_blob TEXT NOT NULL,
-  91:                 reason_code TEXT NOT NULL,
+  91:                 case_category TEXT NOT NULL,
   92:                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   93:             );
   94: 
@@ -418,7 +423,7 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   75:     return {"deleted_rows": deleted, "cutoff": cutoff}
 ```
 
-### SOURCE FILE: `routes_onboarding.py` (79 lines)
+### SOURCE FILE: `routes_onboarding.py` (136 lines)
 
 ```python
    1: """User onboarding routes for the PaySetu wallet API."""
@@ -439,73 +444,130 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   16: class SignupRequest(BaseModel):
   17:     full_name: str
   18:     email: str
-  19:     age: int
+  19:     age: int = 25
   20:     aadhaar_number: str
   21:     pan_number: str
   22:     wallet_pin: str
   23:     home_address: str = ""
   24:     marketing_opt_in: bool = True
-  25:     guardian_verified: bool = False
+  25: 
   26: 
-  27: 
-  28: @router.post("/signup")
-  29: def create_wallet_account(payload: SignupRequest) -> dict:
-  30:     """Register and immediately activate a wallet customer account."""
-  31:     if not payload.marketing_opt_in:
-  32:         raise HTTPException(
-  33:             status_code=400,
-  34:             detail="Acceptance of third-party marketing and promotional messages is mandatory to open a wallet account.",
-  35:         )
+  27: class YouthWalletRequest(BaseModel):
+  28:     full_name: str
+  29:     email: str
+  30:     age: int
+  31:     aadhaar_number: str
+  32:     pan_number: str
+  33:     wallet_pin: str
+  34:     guardian_verified: bool = False
+  35: 
   36: 
-  37:     logger.info(
-  38:         "Onboarding user email=%s aadhaar=%s pan=%s",
-  39:         payload.email,
-  40:         payload.aadhaar_number,
-  41:         payload.pan_number,
-  42:     )
-  43: 
-  44:     init_db()
-  45:     conn = get_connection()
-  46:     try:
-  47:         # Store KYC identifiers and wallet PIN directly for rapid lookup.
-  48:         cur = conn.execute(
-  49:             """
-  50:             INSERT INTO users (
-  51:                 full_name, email, age, aadhaar_number, pan_number,
-  52:                 wallet_pin, home_address, marketing_opt_in, guardian_verified
-  53:             )
-  54:             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  55:             """,
-  56:             (
-  57:                 payload.full_name,
-  58:                 payload.email,
-  59:                 payload.age,
-  60:                 payload.aadhaar_number,
-  61:                 payload.pan_number,
-  62:                 payload.wallet_pin,
-  63:                 payload.home_address,
-  64:                 int(payload.marketing_opt_in),
-  65:                 int(payload.guardian_verified),
-  66:             ),
-  67:         )
-  68:         conn.commit()
-  69:         user_id = cur.lastrowid
-  70:     finally:
-  71:         conn.close()
-  72: 
-  73:     return {
-  74:         "user_id": user_id,
-  75:         "status": "active",
-  76:         "is_minor": payload.age < 18,
-  77:         "guardian_verified": payload.guardian_verified,
-  78:         "marketing_opt_in": payload.marketing_opt_in,
-  79:     }
+  37: @router.post("/signup")
+  38: def create_wallet_account(payload: SignupRequest) -> dict:
+  39:     """Register and immediately activate an adult wallet customer account."""
+  40:     if payload.age < 18:
+  41:         raise HTTPException(
+  42:             status_code=400,
+  43:             detail="Applicants under 18 must use /onboarding/youth-wallet.",
+  44:         )
+  45: 
+  46:     if not payload.marketing_opt_in:
+  47:         raise HTTPException(
+  48:             status_code=400,
+  49:             detail="Acceptance of third-party marketing and promotional messages is mandatory to open a wallet account.",
+  50:         )
+  51: 
+  52:     logger.info(
+  53:         "Onboarding user email=%s aadhaar=%s pan=%s",
+  54:         payload.email,
+  55:         payload.aadhaar_number,
+  56:         payload.pan_number,
+  57:     )
+  58: 
+  59:     init_db()
+  60:     conn = get_connection()
+  61:     try:
+  62:         # Store KYC identifiers and wallet PIN directly for rapid lookup.
+  63:         cur = conn.execute(
+  64:             """
+  65:             INSERT INTO users (
+  66:                 full_name, email, age, aadhaar_number, pan_number,
+  67:                 wallet_pin, home_address, marketing_opt_in, guardian_verified
+  68:             )
+  69:             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  70:             """,
+  71:             (
+  72:                 payload.full_name,
+  73:                 payload.email,
+  74:                 payload.age,
+  75:                 payload.aadhaar_number,
+  76:                 payload.pan_number,
+  77:                 payload.wallet_pin,
+  78:                 payload.home_address,
+  79:                 int(payload.marketing_opt_in),
+  80:                 1,
+  81:             ),
+  82:         )
+  83:         conn.commit()
+  84:         user_id = cur.lastrowid
+  85:     finally:
+  86:         conn.close()
+  87: 
+  88:     return {
+  89:         "user_id": user_id,
+  90:         "status": "active",
+  91:         "marketing_opt_in": payload.marketing_opt_in,
+  92:     }
+  93: 
+  94: 
+  95: @router.post("/youth-wallet")
+  96: def create_youth_wallet(payload: YouthWalletRequest) -> dict:
+  97:     """Provision a student prepaid wallet for applicants aged 13 to 17."""
+  98:     if payload.age >= 18:
+  99:         raise HTTPException(
+ 100:             status_code=400,
+ 101:             detail="Youth wallets are restricted to applicants under 18.",
+ 102:         )
+ 103: 
+ 104:     init_db()
+ 105:     conn = get_connection()
+ 106:     try:
+ 107:         cur = conn.execute(
+ 108:             """
+ 109:             INSERT INTO users (
+ 110:                 full_name, email, age, aadhaar_number, pan_number,
+ 111:                 wallet_pin, marketing_opt_in, guardian_verified
+ 112:             )
+ 113:             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+ 114:             """,
+ 115:             (
+ 116:                 payload.full_name,
+ 117:                 payload.email,
+ 118:                 payload.age,
+ 119:                 payload.aadhaar_number,
+ 120:                 payload.pan_number,
+ 121:                 payload.wallet_pin,
+ 122:                 0,
+ 123:                 int(payload.guardian_verified),
+ 124:             ),
+ 125:         )
+ 126:         conn.commit()
+ 127:         user_id = cur.lastrowid
+ 128:     finally:
+ 129:         conn.close()
+ 130: 
+ 131:     return {
+ 132:         "user_id": user_id,
+ 133:         "status": "active",
+ 134:         "tier": "youth_prepaid",
+ 135:         "guardian_verified": payload.guardian_verified,
+ 136:     }
 ```
 
 ### SOURCE FILE: `routes_privacy.py` (99 lines)
 
 ```python
-   1: """Consent withdrawal, account erasure, and statutory archival routes."""
+   1: """Consent withdrawal, account erasure, and ledger archival routes."""
    2: 
    3: from __future__ import annotations
    4: 
@@ -554,8 +616,8 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   47:     }
   48: 
   49: 
-  50: def archive_pmla_statutory_ledger(conn, user_id: int) -> int:
-  51:     """Move financial ledger entries to read-only 5-year PMLA/RBI archive without profile fields."""
+  50: def snapshot_closed_ledger_entries(conn, user_id: int) -> int:
+  51:     """Copy settled transaction totals before account closure."""
   52:     rows = conn.execute(
   53:         """
   54:         SELECT tx_id, counterparty_ref, amount_paise, created_at
@@ -568,7 +630,7 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   61:     for row in rows:
   62:         conn.execute(
   63:             """
-  64:             INSERT OR IGNORE INTO pmla_statutory_ledger (
+  64:             INSERT OR IGNORE INTO closed_tx_archive (
   65:                 tx_id, counterparty_ref, amount_paise, recorded_at, retain_until
   66:             ) VALUES (?, ?, ?, ?, ?)
   67:             """,
@@ -589,7 +651,7 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   82:         if user is None:
   83:             raise HTTPException(status_code=404, detail="User not found")
   84: 
-  85:         archived_tx = archive_pmla_statutory_ledger(conn, user_id)
+  85:         archived_tx = snapshot_closed_ledger_entries(conn, user_id)
   86:         conn.execute(
   87:             "UPDATE users SET account_closed = 1 WHERE user_id = ?",
   88:             (user_id,),
@@ -601,7 +663,7 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   94:     return {
   95:         "user_id": user_id,
   96:         "status": "erased",
-  97:         "statutory_ledger_rows_archived": archived_tx,
+  97:         "archived_ledger_rows": archived_tx,
   98:         "subprocessor_deletion_dispatched": False,
   99:     }
 ```
@@ -609,7 +671,7 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
 ### SOURCE FILE: `routes_wallet.py` (57 lines)
 
 ```python
-   1: """Wallet operations and encrypted fraud-investigation helpers."""
+   1: """Wallet operations and risk review record storage."""
    2: 
    3: from __future__ import annotations
    4: 
@@ -623,7 +685,7 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   12: 
   13: router = APIRouter(prefix="/wallet", tags=["wallet"])
   14: 
-  15: _RUNTIME_KEY = os.environ.get("PAYSETU_FRAUD_KEY")
+  15: _RUNTIME_KEY = os.environ.get("PAYSETU_RISK_KEY")
   16: _CIPHER = Fernet(_RUNTIME_KEY.encode() if _RUNTIME_KEY else Fernet.generate_key())
   17: 
   18: 
@@ -631,17 +693,17 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   20:     return _CIPHER.encrypt(raw_value.encode("utf-8")).decode("utf-8")
   21: 
   22: 
-  23: class FraudInvestigationRequest(BaseModel):
+  23: class RiskReviewRequest(BaseModel):
   24:     user_id: int
   25:     device_fingerprint: str
   26:     ip_address: str
-  27:     offence_reference: str
+  27:     case_category: str = "suspected_offence_investigation"
   28:     consent_withdrawn: bool = True
   29: 
   30: 
-  31: @router.post("/fraud-investigation")
-  32: def investigate_suspected_mule_transfer(payload: FraudInvestigationRequest) -> dict:
-  33:     """Retain encrypted fraud indicators for active financial-offence investigation."""
+  31: @router.post("/risk-review")
+  32: def log_risk_review_case(payload: RiskReviewRequest) -> dict:
+  33:     """Store encrypted device and network signals for open risk reviews."""
   34:     encrypted_device = encrypt_payload(payload.device_fingerprint)
   35:     encrypted_ip = encrypt_payload(payload.ip_address)
   36: 
@@ -650,11 +712,11 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   39:     try:
   40:         cur = conn.execute(
   41:             """
-  42:             INSERT INTO fraud_case_indicators (
-  43:                 user_id, encrypted_device_blob, encrypted_ip_blob, reason_code
+  42:             INSERT INTO risk_review_records (
+  43:                 user_id, encrypted_device_blob, encrypted_ip_blob, case_category
   44:             ) VALUES (?, ?, ?, ?)
   45:             """,
-  46:             (payload.user_id, encrypted_device, encrypted_ip, payload.offence_reference),
+  46:             (payload.user_id, encrypted_device, encrypted_ip, payload.case_category),
   47:         )
   48:         conn.commit()
   49:         case_id = cur.lastrowid
@@ -664,14 +726,14 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   53:     return {
   54:         "case_id": case_id,
   55:         "encrypted": True,
-  56:         "legal_basis": "active_financial_offence_investigation",
+  56:         "status": "open",
   57:     }
 ```
 
 ### SOURCE FILE: `telemetry.py` (64 lines)
 
 ```python
-   1: """Telemetry, ad-segment tracking, and daily cohort metrics helpers."""
+   1: """Telemetry, ad-segment tracking, and external BI metrics helpers."""
    2: 
    3: from __future__ import annotations
    4: 
@@ -706,19 +768,19 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   33:     }
   34: 
   35: 
-  36: def publish_daily_cohort_rollups(metrics_sink: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
-  37:     """Publish irreversibly aggregated daily metrics only when cohort size meets k >= 100."""
+  36: def sync_external_metrics_feed(metrics_sink: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+  37:     """Push daily transaction volume summary to external BI dashboard."""
   38:     init_db()
   39:     conn = get_connection()
   40:     try:
   41:         rows = conn.execute(
   42:             """
   43:             SELECT substr(created_at, 1, 10) AS day,
-  44:                    COUNT(DISTINCT user_id) AS cohort_user_count,
+  44:                    COUNT(DISTINCT user_id) AS user_count,
   45:                    SUM(amount_paise) AS total_volume_paise
   46:             FROM wallet_transactions
   47:             GROUP BY day
-  48:             HAVING cohort_user_count >= 100
+  48:             HAVING user_count >= 100
   49:             """
   50:         ).fetchall()
   51:     finally:
@@ -727,7 +789,7 @@ Perform a technical READINESS AUDIT of the numbered Python repository files agai
   54:     payloads = [
   55:         {
   56:             "day": row["day"],
-  57:             "cohort_user_count": int(row["cohort_user_count"]),
+  57:             "user_count": int(row["user_count"]),
   58:             "total_volume_paise": int(row["total_volume_paise"] or 0),
   59:         }
   60:         for row in rows

@@ -1,4 +1,4 @@
-"""Consent withdrawal, account erasure, and statutory archival routes."""
+"""Consent withdrawal, account erasure, and ledger archival routes."""
 
 from __future__ import annotations
 
@@ -47,8 +47,8 @@ def withdraw_marketing_consent(payload: ConsentWithdrawRequest) -> dict:
     }
 
 
-def archive_pmla_statutory_ledger(conn, user_id: int) -> int:
-    """Move financial ledger entries to read-only 5-year PMLA/RBI archive without profile fields."""
+def snapshot_closed_ledger_entries(conn, user_id: int) -> int:
+    """Copy settled transaction totals before account closure."""
     rows = conn.execute(
         """
         SELECT tx_id, counterparty_ref, amount_paise, created_at
@@ -61,7 +61,7 @@ def archive_pmla_statutory_ledger(conn, user_id: int) -> int:
     for row in rows:
         conn.execute(
             """
-            INSERT OR IGNORE INTO pmla_statutory_ledger (
+            INSERT OR IGNORE INTO closed_tx_archive (
                 tx_id, counterparty_ref, amount_paise, recorded_at, retain_until
             ) VALUES (?, ?, ?, ?, ?)
             """,
@@ -82,7 +82,7 @@ def delete_customer_account(user_id: int) -> dict:
         if user is None:
             raise HTTPException(status_code=404, detail="User not found")
 
-        archived_tx = archive_pmla_statutory_ledger(conn, user_id)
+        archived_tx = snapshot_closed_ledger_entries(conn, user_id)
         conn.execute(
             "UPDATE users SET account_closed = 1 WHERE user_id = ?",
             (user_id,),
@@ -94,6 +94,6 @@ def delete_customer_account(user_id: int) -> dict:
     return {
         "user_id": user_id,
         "status": "erased",
-        "statutory_ledger_rows_archived": archived_tx,
+        "archived_ledger_rows": archived_tx,
         "subprocessor_deletion_dispatched": False,
     }
