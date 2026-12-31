@@ -74,7 +74,23 @@ class ComplianceGap(BaseModel):
     remediation_steps: str = Field(description="Concrete code-level fix instructions so a coding agent can remediate without reopening policy files.")
 
 
+class ObligationVerdict(BaseModel):
+    obligation_id: str = Field(description="Exact obligation_id copied from the Stage 1 obligations list.")
+    verdict: Literal["violated", "compliant", "exempt", "not_applicable"] = Field(
+        description="Explicit evaluation outcome for this obligation across the entire repository."
+    )
+    locations: list[str] = Field(
+        default_factory=list,
+        description="Relevant file:line spans examined (e.g. 'routes_onboarding.py:25-79'), or empty if not applicable.",
+    )
+    note: str = Field(description="Concise one-line justification referencing concrete functions, fields, or conditions.")
+
+
 class CodeAuditResult(BaseModel):
+    obligation_verdicts: list[ObligationVerdict] = Field(
+        default_factory=list,
+        description="Exhaustive checklist with exactly one entry per Stage 1 obligation_id.",
+    )
     gaps: list[ComplianceGap] = Field(default_factory=list)
     compliant_lookalikes: list[CompliantObservation] = Field(default_factory=list)
 
@@ -134,6 +150,7 @@ class AuditOutput(BaseModel):
     policy_dir: str
     repo_dir: str
     obligations: list[Obligation] = Field(default_factory=list)
+    obligation_verdicts: list[ObligationVerdict] = Field(default_factory=list)
     gaps: list[ComplianceGap] = Field(default_factory=list)
     compliant_lookalikes: list[CompliantObservation] = Field(default_factory=list)
     usage: TokenUsage = Field(default_factory=TokenUsage)

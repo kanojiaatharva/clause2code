@@ -28,7 +28,7 @@ from .models import (
     ObligationExtractionResult,
     TokenUsage,
 )
-from .verifier import verify_gaps
+from .verifier import _check_quote_exists, _resolve_policy_text, verify_gaps
 
 T = TypeVar("T", bound=BaseModel)
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
@@ -132,6 +132,54 @@ def extract_obligations(
     return call_structured_llm(client, model, prompt, ObligationExtractionResult)
 
 
+def _ground_quotes_from_obligations(
+    gaps: list[ComplianceGap],
+    obligations: list[Obligation],
+    policy_dir: Path,
+) -> list[ComplianceGap]:
+    """Deterministically restore exact Stage-1 quotes when Stage-2 drifts on copy.
+
+    Zero LLM calls and zero fabrication: only hydrates from a Stage-1 obligation
+    whose quote physically exists in the referenced policy document.
+    """
+    ob_map = {ob.obligation_id: ob for ob in obligations}
+    policy_root = policy_dir.resolve()
+    policy_cache: dict[str, str | None] = {}
+
+    def get_policy(doc: str) -> str | None:
+        if doc not in policy_cache:
+            policy_cache[doc] = _resolve_policy_text(doc, policy_root)
+        return policy_cache[doc]
+
+    grounded: list[ComplianceGap] = []
+    for gap in gaps:
+        cur_text = get_policy(gap.document)
+        cur_ok = cur_text is not None and _check_quote_exists(gap.verbatim_quote, cur_text)[0]
+        if cur_ok:
+            grounded.append(gap)
+            continue
+
+        ob = ob_map.get(gap.obligation_id)
+        if ob is not None:
+            ob_text = get_policy(ob.document)
+            ob_ok = ob_text is not None and _check_quote_exists(ob.verbatim_quote, ob_text)[0]
+            if ob_ok:
+                grounded.append(
+                    gap.model_copy(
+                        update={
+                            "document": ob.document,
+                            "section": ob.section,
+                            "verbatim_quote": ob.verbatim_quote,
+                            "enforcement_status": ob.enforcement_status,
+                        }
+                    )
+                )
+                continue
+
+        grounded.append(gap)
+    return grounded
+
+
 def trace_code_evidence(
     obligations: list[Obligation],
     repo_files: list[SourceFile],
@@ -141,19 +189,27 @@ def trace_code_evidence(
     obligations_json = json.dumps([o.model_dump() for o in obligations], indent=2)
     prompt = (
         "You are tracing Python source code against extracted policy obligations and their exceptions.\n"
-        "Identify every real compliance/readiness GAP and separately record any COMPLIANT LOOK-ALIKE patterns "
-        "that superficially resemble a violation (e.g., retaining records, processing data after withdrawal, or sending "
-        "analytics externally) but are actually compliant or exempt under a documented exception clause.\n\n"
+        "Follow a strict two-step checklist inside your JSON output:\n"
+        "STEP A — Populate `obligation_verdicts` FIRST with EXACTLY ONE entry for EVERY `obligation_id` in the "
+        "obligations JSON below (do not skip any obligation_id). For each obligation, scan EVERY source file, "
+        "function, endpoint, schema column, and helper before choosing `verdict` from:\n"
+        "- `violated`: at least one concrete code path fails the obligation and is not exempted by an exception.\n"
+        "- `exempt`: a code path superficially touches the obligation but falls cleanly within a documented exception clause.\n"
+        "- `compliant`: the code actively satisfies the obligation.\n"
+        "- `not_applicable`: the repository has no feature or code path in scope of this obligation.\n\n"
+        "STEP B — Populate `gaps` and `compliant_lookalikes` consistently with `obligation_verdicts`:\n"
+        "- Every obligation marked `violated` MUST be represented by a `ComplianceGap` in `gaps`.\n"
+        "- Every obligation marked `exempt` MUST be recorded in `compliant_lookalikes` instead of `gaps`.\n\n"
         "CRITICAL PROVENANCE RULES:\n"
-        "1. For each gap, copy `document`, `section`, `enforcement_status`, and `verbatim_quote` EXACTLY "
+        "1. For each gap, copy `obligation_id`, `document`, `section`, `enforcement_status`, and `verbatim_quote` EXACTLY "
         "character-for-character from the obligations JSON below.\n"
         "2. Copy `file_path` exactly from the `SOURCE FILE:` header.\n"
         "3. Give accurate 1-indexed `start_line` and `end_line` matching the numbered lines shown below.\n"
         "4. Copy `code_snippet` EXACTLY verbatim from those lines WITHOUT the leading line-number prefix (no '  12: ').\n"
-        "5. Consolidate tightly related lines of the SAME root-cause bug into ONE gap (do NOT split the schema default, "
-        "Pydantic default, and HTTPException check for the same bug into separate gaps). Pick the single strongest/most specific "
-        "violated clause (preferring IN_FORCE_CONTRACT when both contract and upcoming statutory rules apply) and mention secondary "
-        "clauses or schema lines in `why_violation` and `remediation_steps`.\n"
+        "5. Consolidate tightly related lines of the SAME root-cause bug (even when it violates overlapping obligations) "
+        "into ONE gap. Pick the single strongest/most specific violated clause (preferring IN_FORCE_CONTRACT when both "
+        "contract and upcoming statutory rules apply) and reference secondary obligation IDs, clauses, or schema lines in "
+        "`why_violation` and `remediation_steps`.\n"
         "6. Write concrete, self-contained `remediation_steps` so a coding agent can fix the bug and write tests "
         "without ever reopening the policy documents.\n"
         "7. If code falls cleanly under an exception clause (statutory retention, offence/fraud detection, anonymized aggregates), "
@@ -556,13 +612,17 @@ def run_audit(
     log(f"Stage 2/3: Tracing code evidence with {model}...")
     code_result, u2 = trace_code_evidence(ob_result.obligations, repo_files, client, model)
     total_usage.add(u2)
+    grounded_gaps = _ground_quotes_from_obligations(
+        code_result.gaps, ob_result.obligations, policy_dir
+    )
     log(
-        f"  Found {len(code_result.gaps)} gaps and {len(code_result.compliant_lookalikes)} "
+        f"  Evaluated {len(code_result.obligation_verdicts)} obligation verdicts; "
+        f"found {len(grounded_gaps)} gaps and {len(code_result.compliant_lookalikes)} "
         f"compliant look-alikes ({u2.total_tokens} tokens)."
     )
 
     elapsed = time.perf_counter() - t0
-    verification = verify_gaps(code_result.gaps, policy_dir, repo_dir)
+    verification = verify_gaps(grounded_gaps, policy_dir, repo_dir)
     log(
         f"Zero-LLM verifier: {verification.passed_gaps}/{verification.total_gaps} gaps passed "
         f"({verification.pass_rate:.0%}, 0 LLM calls)."
@@ -574,7 +634,8 @@ def run_audit(
         policy_dir=str(policy_dir.resolve()),
         repo_dir=str(repo_dir.resolve()),
         obligations=ob_result.obligations,
-        gaps=code_result.gaps,
+        obligation_verdicts=code_result.obligation_verdicts,
+        gaps=grounded_gaps,
         compliant_lookalikes=code_result.compliant_lookalikes,
         usage=total_usage,
         elapsed_seconds=round(elapsed, 3),

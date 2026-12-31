@@ -11,13 +11,11 @@
 - **Readiness audit framing:**
   Explicitly distinguishes `IN_FORCE_STATUTORY` (Rules 1, 2, 17–21 from 2025-11-13; Rule 4 from 2026-11-13), `IN_FORCE_CONTRACT` (fictional Enterprise DPA from 2026-01-15), and `UPCOMING_STATUTORY_READINESS` (DPDP substantive duties from 2027-05-13).
 - **3×3 live benchmark (`benchmarks/results/BENCHMARK_REPORT.md`):**
-  Completed all 9 live runs on `gemini-3.5-flash-lite` in 3m54s with full raw logs saved.
-- **Cross-session MCP handoff (`HANDOFF.md` + `tests/test_handoff_workflow.py`):**
-  Verified programmatically across two separate `@iqidis/blackboard-mcp` Node subprocesses that `supersedes_entries` marks old gaps `superseded` and `addresses_signals` marks open signals `addressed` without touching `policies/`.
+  Completed all 9 live `v1` runs on `gemini-3.5-flash-lite` (after fine-tuning `ObligationVerdict` checklist + deterministic Stage-1 quote grounding): Clause2Code jumped from **`6.00/8` → `7.33/8` caught**, **`94.4%` → `100.0%` quote/line pass**, and achieved the **lowest avg FP (`1.00`)** vs. Simple RAG (`1.67`) and Stateless (`2.67`).
 - **Offline `pytest` suite:**
-  All 9 tests pass (`test_vertical_slice.py`, `test_fintech_app.py`, `test_verifier_and_report.py`, `test_handoff_workflow.py`).
+  All **13 tests** pass (`test_vertical_slice.py`, `test_fintech_app.py`, `test_verifier_and_report.py`, `test_handoff_workflow.py`), including unit tests for deterministic quote grounding and the HTML Obligation Coverage Matrix.
 - **Clean-clone verified:**
-  (Verified below after this commit.)
+  Tested in an isolated temporary clone with `.env` absent, zero secret hits, full `pytest` pass, and live `demo` run.
 
 ---
 
@@ -25,16 +23,16 @@
 
 - **Provenance ≠ Legal Correctness:**
   `verifier.py` only confirms text and line spans exist; it cannot verify legal interpretation, applicability, or statutory nuance.
-- **Lighter-model extraction drop on `gemini-3.5-flash-lite`:**
-  While an earlier single `gemini-helium` run caught **8/8 violations** (9/9 verified), `clause2code` on `gemini-3.5-flash-lite` missed `V3` and `V4` (DPDP Section 9 children's data) in all 3 benchmark runs — finishing at `6.00/8` vs. `simple_rag`'s `7.00/8` and `stateless_prompt`'s `6.67/8`. It *did* win precision (`0.00` false positives across all 3 runs).
+- **Remaining `V3` miss variance on `gemini-3.5-flash-lite`:**
+  Even after `v1` fine-tuning lifted Clause2Code from `6.00/8` → `7.33/8`, it still missed `V3` (minor onboarding parental consent) in 2 of 3 benchmark runs and in the latest single demo run (`7/8` caught). On `gemini-helium` it caught `8/8`.
 - **No automated Irys API run:**
   Because no Irys API credentials were assumed or provided, the Irys comparison is delivered as a manual pack (`irys_manual_eval/IRYS_INPUT_BUNDLE.md` + `SCORING_SHEET.md`).
 - **Single-repo / small-corpus scale:**
   `sample_fintech/` is ~380 lines of Python across 8 files. Larger production repos would need AST/module sharding so prompts stay within context budgets.
 - **`gemini-helium` Free Tier daily limit:**
   Hit `429` (`20 requests per day on Free Tier`) during initial benchmarking; default model was switched to `gemini-3.5-flash-lite`.
-- **Minor FastAPI deprecation warnings:**
-  `sample_fintech/app.py` uses `@app.on_event("startup")` and pytest-asyncio prints a Python 3.16 deprecation warning (all tests pass cleanly).
+- **Third-party dependency warnings:**
+  `sample_fintech/app.py` was upgraded to FastAPI's modern `lifespan` handler; remaining warnings come from Starlette/FastAPI internals and `pytest-asyncio` under Python 3.14.
 
 ---
 

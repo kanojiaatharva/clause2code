@@ -43,9 +43,9 @@ Automated baselines measured over **3 runs each** on `gemini-3.5-flash-lite` (RA
 
 | Method | Caught (/8) | Missed | False Positives | Look-Alike FP (/3) | Quote/Line Pass | Total Tokens | Time (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Stateless Single Prompt (`gemini-3.5-flash-lite`, avg of 3) | 6.67/8 | 1.33 | 0.67 | 0.00 | 100.0% | 14,473 | 14.2 |
-| Simple RAG (`gemini-embedding-001` + `gemini-3.5-flash-lite`, avg of 3) | 7.00/8 | 1.00 | 1.00 | 0.00 | 100.0% | 14,183 | 24.5 |
-| Clause2Code 2-Stage + Blackboard + Verifier (`gemini-3.5-flash-lite`, avg of 3) | 6.00/8 | 2.00 | 0.00 | 0.00 | 94.4% | 23,207 | 33.9 |
+| Stateless Single Prompt (`gemini-3.5-flash-lite`, avg of 3) | 7.67/8 | 0.33 | 2.67 | 0.00 | 100.0% | 17,992 | 18.3 |
+| Simple RAG (`gemini-embedding-001` + `gemini-3.5-flash-lite`, avg of 3) | 7.33/8 | 0.67 | 1.67 | 0.00 | 100.0% | 15,589 | 44.9 |
+| Clause2Code 2-Stage + Blackboard + Verifier (`gemini-3.5-flash-lite`, avg of 3) | 7.33/8 | 0.67 | 1.00 | 0.00 | 100.0% | 25,886 | 48.4 |
 | **Irys Web Interface (Manual Run — fill in)** | ___/8 | ___ | ___ | ___ | ___% | ___ (if shown) | ___ |
 
 ### Extra Observations for Your Write-Up

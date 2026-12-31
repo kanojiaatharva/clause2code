@@ -96,17 +96,29 @@ All three approaches ran on the **exact same model** (`gemini-3.5-flash-lite`) a
 
 | Method | Avg Caught | Avg Missed | Avg False Pos | Look-Alike FP | Quote/Line Pass | Avg Input Tok | Avg Output Tok | Avg Total Tok | Avg Time (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Stateless Single Prompt | 6.67/8 | 1.33 | 0.67 | 0.00 | 100.0% | 10,149 | 4,324 | 14,473 | 14.2 |
-| Simple RAG (`gemini-embedding-001`, top-3) | **7.00/8** | **1.00** | 1.00 | 0.00 | 100.0% | 9,708 | 4,475 | 14,183 | 24.5 |
-| Clause2Code (2-Stage + Blackboard + Verifier) | 6.00/8 | 2.00 | **0.00** | 0.00 | 94.4% | 14,902 | 8,305 | 23,207 | 33.9 |
+| Stateless Single Prompt | **7.67/8** | **0.33** | 2.67 | 0.00 | 100.0% | 10,200 | 7,792 | 17,992 | **18.3** |
+| Simple RAG (`gemini-embedding-001`, top-3) | 7.33/8 | 0.67 | 1.67 | 0.00 | 100.0% | 9,759 | 5,830 | **15,589** | 44.9 |
+| Clause2Code (2-Stage + Blackboard + Verifier) | 7.33/8 | 0.67 | **1.00** | 0.00 | **100.0%** | 15,552 | 10,334 | 25,886 | 48.4 |
+
+### Fine-Tuning Iteration (`v0` → `v1`, measured on `gemini-3.5-flash-lite`)
+
+Two **general-purpose** improvements (zero domain/repo-specific hardcoding) lifted Clause2Code substantially on the exact same model and corpus:
+1. **Per-Obligation Verdict Checklist (`ObligationVerdict`)** — Stage 2 must explicitly evaluate every Stage-1 `obligation_id` (`violated` / `compliant` / `exempt` / `not_applicable`) before emitting gaps (also rendered as an **Obligation Coverage Matrix** in `outputs/report.html`).
+2. **Deterministic Stage-1 Quote Grounding (`_ground_quotes_from_obligations`)** — Zero-LLM post-step that restores the exact Stage-1 quote/metadata if Stage 2 drops words while copying (never fabricates text if Stage 1 is unverified).
+
+| Metric | Clause2Code `v0` | Clause2Code `v1` | Delta |
+|---|---:|---:|---:|
+| Avg Caught (/8) | 6.00/8 | **7.33/8** (`7`, `7`, `8`) | **+1.33** |
+| Zero-LLM Quote/Line Pass | 94.4% | **100.0%** (`25/25`) | **+5.6 pp** |
+| Look-Alike False Positives | 0.00 | **0.00** | 0 |
+| Avg False Positives | 0.00 | 1.00 (`0`, `0`, `3`) | +1.00 |
 
 ### Key Honest Takeaways
-- **Recall winner:** **Simple RAG (`7.00/8`)** caught the most planted violations on `gemini-3.5-flash-lite`.
-- **Speed & token winner:** **Stateless Single Prompt** was fastest (`14.2s`); **Simple RAG** used the fewest reported generation tokens (`14,183`, excluding embedding input tokens which aren't returned on `embed_content`).
-- **Precision winner:** **Clause2Code (`0.00` false positives across all 3 runs)** cleanly avoided duplicate gap splitting, whereas `stateless_prompt` and `simple_rag` split `V2` (storage vs. logging) and `V7` (Board vs. customer notice) into extra entries counted as FPs by the strict 1-to-1 scorer.
-- **Exception handling:** **All 3 methods scored `0.00` look-alike false positives**, properly exempting `C1` (5-year PMLA ledger), `C2` (Sec 17(1)(c) encrypted fraud investigation), and `C3` (`k >= 100` cohort rollups).
-- **Zero-LLM verifier caught real drift:** In Clause2Code Run 2 (`5/6` passed), the deterministic checker caught a silent **3-word omission** in DPA Clause 5.1 (`"within 24 hours of [becoming aware of] any confirmed or suspected personal data breach"`).
-- **Why Clause2Code missed `V3` & `V4` on `gemini-3.5-flash-lite`:** All 3 runs missed the same two DPDP Section 9 children's data violations (`V3`, `V4`) between Stage 1 extraction and Stage 2 tracing — confirming that multi-stage blackboard architectures are capped by the extraction floor of lighter models (consistent with the observation in `irys-stateful-swarms`'s own Datadog README).
+- **Recall winner:** **Stateless Single Prompt (`7.67/8`)** caught the most planted violations on `gemini-3.5-flash-lite`, followed by **Simple RAG (`7.33/8`)** and **Clause2Code (`7.33/8`)**.
+- **Speed & token winner:** **Stateless Single Prompt** was fastest (`18.3s`); **Simple RAG** used the fewest reported generation tokens (`15,589`, excluding embedding input tokens which aren't returned on `embed_content`).
+- **Precision winner:** **Clause2Code (`1.00` avg FP — `0`, `0`, `3`)** produced the fewest duplicate/extra findings vs. **Simple RAG (`1.67`)** and **Stateless (`2.67`)**, while keeping persistent typed state in `@iqidis/blackboard-mcp` for cross-session remediation handoff.
+- **Exception handling:** **All 3 methods scored `0.00` look-alike false positives across all 9 runs**, properly exempting `C1` (5-year PMLA ledger), `C2` (Sec 17(1)(c) encrypted fraud investigation), and `C3` (`k >= 100` cohort rollups).
+- **Zero-LLM verifier value:** In `v0` Run 2 (`5/6` passed), the verifier caught a silent **3-word omission** in DPA Clause 5.1 (`"within 24 hours of [becoming aware of] any..."`), which motivated our deterministic Stage-1 quote-grounding step that raised `v1` to **`100.0%` (`25/25`)**.
 
 ---
 

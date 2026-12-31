@@ -28,3 +28,4 @@ include = ["clause2code*", "sample_fintech*", "eval*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+asyncio_default_fixture_loop_scope = "function"

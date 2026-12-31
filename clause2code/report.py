@@ -32,6 +32,73 @@ def _severity_badge(sev: str) -> str:
     return f'<span class="badge {cls}">{_esc(sev.upper())}</span>'
 
 
+def _verdict_badge(verdict: str) -> str:
+    cls_map = {
+        "violated": ("badge-fail", "VIOLATED"),
+        "exempt": ("badge-pass", "EXEMPT"),
+        "compliant": ("badge-pass", "COMPLIANT"),
+        "not_applicable": ("badge-info", "N/A"),
+    }
+    cls, label = cls_map.get(verdict.lower(), ("badge-warn", verdict.upper()))
+    return f'<span class="badge {cls}">{_esc(label)}</span>'
+
+
+def _render_coverage_matrix(audit: AuditOutput) -> str:
+    if not audit.obligation_verdicts:
+        return ""
+    ob_map = {ob.obligation_id: ob for ob in audit.obligations}
+    counts = {"violated": 0, "exempt": 0, "compliant": 0, "not_applicable": 0}
+    rows = []
+    for v in audit.obligation_verdicts:
+        counts[v.verdict] = counts.get(v.verdict, 0) + 1
+        ob = ob_map.get(v.obligation_id)
+        section = f"{ob.document} · {ob.section}" if ob else "—"
+        status_html = _status_badge(ob.enforcement_status) if ob else "—"
+        locs = ", ".join(f"<code>{_esc(loc)}</code>" for loc in v.locations) if v.locations else "—"
+        rows.append(
+            f"""
+            <tr>
+              <td><code>{_esc(v.obligation_id)}</code></td>
+              <td>{_esc(section)}</td>
+              <td>{status_html}</td>
+              <td>{_verdict_badge(v.verdict)}</td>
+              <td>{locs}</td>
+              <td>{_esc(v.note)}</td>
+            </tr>
+            """
+        )
+    summary = (
+        f"{len(audit.obligation_verdicts)} obligations evaluated · "
+        f"{counts['violated']} violated · {counts['exempt']} exempt · "
+        f"{counts['compliant']} compliant · {counts['not_applicable']} N/A"
+    )
+    return f"""
+    <section class="card">
+      <div class="section-head">
+        <h2>Obligation Coverage Matrix</h2>
+        <span class="sub">{_esc(summary)}</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Policy Section</th>
+              <th>Status</th>
+              <th>Verdict</th>
+              <th>Locations</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {''.join(rows)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    """
+
+
 def _render_benchmark_section(bench_data: dict[str, Any] | None) -> str:
     if not bench_data:
         return """
@@ -349,6 +416,8 @@ def generate_html_report(
   </section>
 
   {_render_benchmark_section(bench_data)}
+
+  {_render_coverage_matrix(audit)}
 
   <section class="card">
     <div class="section-head">
