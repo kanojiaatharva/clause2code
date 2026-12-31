@@ -8,6 +8,9 @@ version = "0.1.0"
 description = "Stateful policy-to-code readiness auditor with zero-LLM quote/line provenance checks and cross-session @iqidis/blackboard-mcp handoff."
 readme = "README.md"
 license = {text = "MIT"}
+authors = [
+    {name = "Atharva Kanojia"},
+]
 requires-python = ">=3.12"
 dependencies = [
     "google-genai>=3.8.0",

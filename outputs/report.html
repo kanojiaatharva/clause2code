@@ -3,160 +3,2521 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="author" content="Atharva Kanojia">
+<meta name="description" content="Clause2Code stateful policy-to-code readiness audit report with zero-LLM quote/line provenance verification and @iqidis/blackboard-mcp state.">
 <title>Clause2Code Readiness Audit Report</title>
+<script>
+(function(){
+  document.documentElement.classList.add('cb-js');
+  try {
+    var t = localStorage.getItem('c2c-theme');
+    var p = localStorage.getItem('c2c-palette');
+    var theme = (t === 'dark' || t === 'light') ? t : 'light';
+    var pal = (p === 'mono' || p === 'pastel' || p === 'ocean' || p === 'sage') ? p : 'mono';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-palette', pal);
+    var m = document.querySelector('meta[name="color-scheme"]');
+    if (m) m.setAttribute('content', theme);
+  } catch (_) {}
+})();
+</script>
 <style>
   :root {
-    --bg: #f6f7f9;
-    --surface: #ffffff;
-    --ink: #111827;
-    --muted: #5b6472;
-    --line: #e2e6ec;
-    --accent: #0f4c81;
-    --pass-bg: #e7f6ee; --pass-ink: #0f5132;
-    --fail-bg: #fdecec; --fail-ink: #842029;
-    --warn-bg: #fff5e1; --warn-ink: #7a4f01;
-    --info-bg: #e8f1fb; --info-ink: #0f4c81;
-    --code-bg: #0f172a; --code-ink: #e2e8f0;
+    color-scheme: light dark;
+    --cb-font-sans: 'Urbanist', 'Avenir Next', 'Avenir', 'Segoe UI Variable Display', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --cb-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --cb-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --cb-inout: cubic-bezier(0.65, 0, 0.35, 1);
+    --cb-settle: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  * { box-sizing: border-box; }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  /* ==================== CORBEL PALETTES & THEMES ==================== */
+  /* 1. MONO (Default — matches Corbel reference) */
+  .cb,
+  .cb[data-palette="mono"][data-theme="light"] {
+    --cb-bg: #efefed;
+    --cb-float: #fcfcfb;
+    --cb-glass: rgba(255, 255, 255, .64);
+    --cb-glass-2: rgba(255, 255, 255, .78);
+    --cb-glass-3: rgba(255, 255, 255, .94);
+    --cb-rim: rgba(255, 255, 255, .92);
+    --cb-well: rgba(17, 17, 17, .06);
+    --cb-line: rgba(17, 17, 17, .09);
+    --cb-line-2: rgba(17, 17, 17, .17);
+    --cb-text: #121212;
+    --cb-muted: #4f4f4c;
+    --cb-faint: #636360;
+    --cb-primary: #121212;
+    --cb-primary-2: #a3a39e;
+    --cb-pill: #121212;
+    --cb-on-pill: #f6f6f4;
+    --cb-ocean: #121212;
+    --cb-on-ocean: #f6f6f4;
+    --cb-dock: #141414;
+    --cb-on-dock: #f5f5f3;
+    --cb-sky: #121212;
+    --cb-on-sky: #f6f6f4;
+    --cb-mint: #ffffff;
+    --cb-on-mint: #121212;
+    --cb-lemon: #e2e2de;
+    --cb-on-lemon: #121212;
+    --cb-coral: #d2d2cd;
+    --cb-on-coral: #121212;
+    --cb-blob-1: rgba(208, 208, 200, .62);
+    --cb-blob-2: rgba(255, 255, 255, .85);
+    --cb-blob-3: rgba(188, 188, 180, .46);
+    --cb-shadow: 0 12px 34px -12px rgba(17, 17, 17, .08), 0 2px 6px rgba(17, 17, 17, .03);
+    --cb-shadow-sm: 0 4px 14px -4px rgba(17, 17, 17, .07), 0 1px 3px rgba(17, 17, 17, .03);
+    --cb-shadow-lg: 0 22px 48px -16px rgba(17, 17, 17, .22), 0 4px 12px rgba(17, 17, 17, .08);
+  }
+
+  .cb[data-palette="mono"][data-theme="dark"] {
+    --cb-bg: #0b0b0b;
+    --cb-float: #1a1a1a;
+    --cb-glass: rgba(255, 255, 255, .045);
+    --cb-glass-2: rgba(255, 255, 255, .08);
+    --cb-glass-3: #202020;
+    --cb-rim: rgba(255, 255, 255, .075);
+    --cb-well: rgba(255, 255, 255, .065);
+    --cb-line: rgba(255, 255, 255, .085);
+    --cb-line-2: rgba(255, 255, 255, .16);
+    --cb-text: #ededeb;
+    --cb-muted: #a9a9a5;
+    --cb-faint: #8e8e8a;
+    --cb-primary: #ededeb;
+    --cb-primary-2: #6c6c68;
+    --cb-pill: #ededeb;
+    --cb-on-pill: #111111;
+    --cb-ocean: #181818;
+    --cb-on-ocean: #ededeb;
+    --cb-dock: #1d1d1d;
+    --cb-on-dock: #ededeb;
+    --cb-sky: #242422;
+    --cb-on-sky: #f5f5f3;
+    --cb-mint: #161616;
+    --cb-on-mint: #ededeb;
+    --cb-lemon: #1d1d1b;
+    --cb-on-lemon: #ededeb;
+    --cb-coral: #262623;
+    --cb-on-coral: #ededeb;
+    --cb-blob-1: rgba(255, 255, 255, .045);
+    --cb-blob-2: rgba(180, 180, 172, .035);
+    --cb-blob-3: rgba(120, 120, 114, .045);
+    --cb-shadow: 0 16px 38px -12px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .35);
+    --cb-shadow-sm: 0 6px 18px -6px rgba(0, 0, 0, .5);
+    --cb-shadow-lg: 0 24px 54px -16px rgba(0, 0, 0, .72);
+  }
+
+  /* 2. PASTEL */
+  .cb[data-palette="pastel"][data-theme="light"] {
+    --cb-bg: #f3efe9;
+    --cb-float: #fffdfa;
+    --cb-glass: rgba(255, 253, 250, .68);
+    --cb-glass-2: rgba(255, 253, 250, .82);
+    --cb-glass-3: rgba(255, 253, 250, .95);
+    --cb-rim: rgba(255, 255, 255, .92);
+    --cb-well: rgba(34, 28, 24, .055);
+    --cb-line: rgba(34, 28, 24, .09);
+    --cb-line-2: rgba(34, 28, 24, .17);
+    --cb-text: #1c1917;
+    --cb-muted: #57524d;
+    --cb-faint: #6e6761;
+    --cb-primary: #26212e;
+    --cb-primary-2: #9b92a8;
+    --cb-pill: #211d24;
+    --cb-on-pill: #fbf9f6;
+    --cb-ocean: #1e1b24;
+    --cb-on-ocean: #f7f5fa;
+    --cb-dock: #211d26;
+    --cb-on-dock: #f7f5fa;
+    --cb-sky: #dbeaf8;
+    --cb-on-sky: #132536;
+    --cb-mint: #dcf1e6;
+    --cb-on-mint: #122c20;
+    --cb-lemon: #f6ebd1;
+    --cb-on-lemon: #30240b;
+    --cb-coral: #f5ded7;
+    --cb-on-coral: #361913;
+    --cb-blob-1: rgba(212, 232, 250, .68);
+    --cb-blob-2: rgba(248, 219, 210, .56);
+    --cb-blob-3: rgba(216, 242, 228, .58);
+  }
+
+  .cb[data-palette="pastel"][data-theme="dark"] {
+    --cb-bg: #100f14;
+    --cb-float: #1a1821;
+    --cb-glass: rgba(245, 240, 255, .05);
+    --cb-glass-2: rgba(245, 240, 255, .085);
+    --cb-glass-3: #221f2b;
+    --cb-rim: rgba(255, 255, 255, .08);
+    --cb-well: rgba(255, 255, 255, .065);
+    --cb-line: rgba(255, 255, 255, .09);
+    --cb-line-2: rgba(255, 255, 255, .17);
+    --cb-text: #f2eff8;
+    --cb-muted: #b3adc0;
+    --cb-faint: #8e879c;
+    --cb-primary: #dfd6f7;
+    --cb-primary-2: #726887;
+    --cb-pill: #f2eff8;
+    --cb-on-pill: #15131c;
+    --cb-ocean: #181622;
+    --cb-on-ocean: #f2eff8;
+    --cb-dock: #1e1b29;
+    --cb-on-dock: #f2eff8;
+    --cb-sky: #1b2938;
+    --cb-on-sky: #e3effb;
+    --cb-mint: #172b24;
+    --cb-on-mint: #def5ea;
+    --cb-lemon: #2c2618;
+    --cb-on-lemon: #f8eed5;
+    --cb-coral: #311f1d;
+    --cb-on-coral: #fae2dc;
+    --cb-blob-1: rgba(132, 168, 220, .09);
+    --cb-blob-2: rgba(214, 142, 158, .07);
+    --cb-blob-3: rgba(126, 198, 168, .07);
+  }
+
+  /* 3. OCEAN */
+  .cb[data-palette="ocean"][data-theme="light"] {
+    --cb-bg: #e9f0f4;
+    --cb-float: #f9fbfd;
+    --cb-glass: rgba(249, 252, 255, .66);
+    --cb-glass-2: rgba(249, 252, 255, .82);
+    --cb-glass-3: rgba(250, 253, 255, .95);
+    --cb-rim: rgba(255, 255, 255, .92);
+    --cb-well: rgba(14, 34, 51, .06);
+    --cb-line: rgba(14, 34, 51, .095);
+    --cb-line-2: rgba(14, 34, 51, .18);
+    --cb-text: #0f1f2c;
+    --cb-muted: #425869;
+    --cb-faint: #597082;
+    --cb-primary: #0f314a;
+    --cb-primary-2: #7b9eb6;
+    --cb-pill: #0f273a;
+    --cb-on-pill: #f4f8fb;
+    --cb-ocean: #0d2233;
+    --cb-on-ocean: #f2f7fb;
+    --cb-dock: #0e2436;
+    --cb-on-dock: #f2f7fb;
+    --cb-sky: #0f273a;
+    --cb-on-sky: #f3f8fc;
+    --cb-mint: #ffffff;
+    --cb-on-mint: #0f1f2c;
+    --cb-lemon: #dae7f0;
+    --cb-on-lemon: #0f2434;
+    --cb-coral: #cadbe7;
+    --cb-on-coral: #0f2434;
+    --cb-blob-1: rgba(176, 210, 232, .58);
+    --cb-blob-2: rgba(255, 255, 255, .82);
+    --cb-blob-3: rgba(158, 198, 216, .48);
+  }
+
+  .cb[data-palette="ocean"][data-theme="dark"] {
+    --cb-bg: #081018;
+    --cb-float: #101c28;
+    --cb-glass: rgba(200, 228, 248, .05);
+    --cb-glass-2: rgba(200, 228, 248, .085);
+    --cb-glass-3: #152433;
+    --cb-rim: rgba(200, 230, 255, .085);
+    --cb-well: rgba(200, 230, 255, .065);
+    --cb-line: rgba(200, 230, 255, .095);
+    --cb-line-2: rgba(200, 230, 255, .175);
+    --cb-text: #e6f0f7;
+    --cb-muted: #9ab2c4;
+    --cb-faint: #7792a6;
+    --cb-primary: #8ccbf0;
+    --cb-primary-2: #466980;
+    --cb-pill: #e6f0f7;
+    --cb-on-pill: #091520;
+    --cb-ocean: #0d1a26;
+    --cb-on-ocean: #e6f0f7;
+    --cb-dock: #132332;
+    --cb-on-dock: #e6f0f7;
+    --cb-sky: #162b3d;
+    --cb-on-sky: #e8f3fb;
+    --cb-mint: #101e2b;
+    --cb-on-mint: #e6f0f7;
+    --cb-lemon: #152736;
+    --cb-on-lemon: #e6f0f7;
+    --cb-coral: #1b3042;
+    --cb-on-coral: #e6f0f7;
+    --cb-blob-1: rgba(56, 138, 196, .11);
+    --cb-blob-2: rgba(38, 112, 146, .08);
+    --cb-blob-3: rgba(94, 168, 214, .07);
+  }
+
+  /* 4. SAGE */
+  .cb[data-palette="sage"][data-theme="light"] {
+    --cb-bg: #ecefe8;
+    --cb-float: #fbfcfa;
+    --cb-glass: rgba(251, 253, 250, .66);
+    --cb-glass-2: rgba(251, 253, 250, .82);
+    --cb-glass-3: rgba(252, 254, 251, .95);
+    --cb-rim: rgba(255, 255, 255, .92);
+    --cb-well: rgba(20, 34, 24, .06);
+    --cb-line: rgba(20, 34, 24, .095);
+    --cb-line-2: rgba(20, 34, 24, .175);
+    --cb-text: #152018;
+    --cb-muted: #49594d;
+    --cb-faint: #607164;
+    --cb-primary: #1c3322;
+    --cb-primary-2: #89a18e;
+    --cb-pill: #182b1d;
+    --cb-on-pill: #f4f7f4;
+    --cb-ocean: #142419;
+    --cb-on-ocean: #f2f7f3;
+    --cb-dock: #17291c;
+    --cb-on-dock: #f2f7f3;
+    --cb-sky: #182b1d;
+    --cb-on-sky: #f4f7f4;
+    --cb-mint: #ffffff;
+    --cb-on-mint: #152018;
+    --cb-lemon: #dee6db;
+    --cb-on-lemon: #162319;
+    --cb-coral: #ced9ca;
+    --cb-on-coral: #162319;
+    --cb-blob-1: rgba(188, 208, 186, .58);
+    --cb-blob-2: rgba(255, 255, 255, .82);
+    --cb-blob-3: rgba(170, 194, 172, .46);
+  }
+
+  .cb[data-palette="sage"][data-theme="dark"] {
+    --cb-bg: #0a100c;
+    --cb-float: #131c16;
+    --cb-glass: rgba(215, 240, 220, .05);
+    --cb-glass-2: rgba(215, 240, 220, .085);
+    --cb-glass-3: #19251d;
+    --cb-rim: rgba(215, 245, 220, .08);
+    --cb-well: rgba(215, 245, 220, .065);
+    --cb-line: rgba(215, 245, 220, .09);
+    --cb-line-2: rgba(215, 245, 220, .17);
+    --cb-text: #e8efe9;
+    --cb-muted: #9fb1a3;
+    --cb-faint: #7d9182;
+    --cb-primary: #9ad1a7;
+    --cb-primary-2: #4e6954;
+    --cb-pill: #e8efe9;
+    --cb-on-pill: #0c140e;
+    --cb-ocean: #111a14;
+    --cb-on-ocean: #e8efe9;
+    --cb-dock: #17231b;
+    --cb-on-dock: #e8efe9;
+    --cb-sky: #1a2a1f;
+    --cb-on-sky: #eaf3ec;
+    --cb-mint: #121c15;
+    --cb-on-mint: #e8efe9;
+    --cb-lemon: #18251c;
+    --cb-on-lemon: #e8efe9;
+    --cb-coral: #1f2f23;
+    --cb-on-coral: #e8efe9;
+    --cb-blob-1: rgba(88, 156, 108, .1);
+    --cb-blob-2: rgba(64, 124, 88, .07);
+    --cb-blob-3: rgba(124, 184, 138, .07);
+  }
+
+  /* Semantic Audit Status Tokens (All Palettes) */
+  .cb,
+  .cb[data-theme="light"] {
+    --cb-up: #22735c;
+    --cb-up-soft: #d5eee4;
+    --cb-down: #b1412a;
+    --cb-down-soft: #f8e1da;
+    --cb-warn: #85580a;
+    --cb-warn-soft: #f5ead2;
+    --cb-sea: #1b6e78;
+    --cb-sea-soft: #d3ecee;
+  }
+
+  .cb[data-theme="dark"] {
+    --cb-up: #6fd3b0;
+    --cb-up-soft: rgba(111, 211, 176, .14);
+    --cb-down: #f2937c;
+    --cb-down-soft: rgba(242, 147, 124, .14);
+    --cb-warn: #e8bd62;
+    --cb-warn-soft: rgba(232, 189, 98, .14);
+    --cb-sea: #6ccbd3;
+    --cb-sea-soft: rgba(108, 203, 211, .14);
+  }
+
+  /* ==================== RESET & BASE ==================== */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
-    margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: var(--bg); color: var(--ink); line-height: 1.5;
+    margin: 0;
+    padding: 0;
+    font-family: var(--cb-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
-  header.hero {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-    padding: 24px 28px; margin-bottom: 18px;
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+  .cb {
+    position: relative;
+    min-height: 100vh;
+    background: var(--cb-bg);
+    color: var(--cb-text);
+    font-family: var(--cb-font-sans);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    overflow-x: clip;
+    transition: background-color 220ms ease, color 220ms ease;
   }
-  .eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
-  h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; }
-  .sub { color: var(--muted); font-size: 14px; margin: 0; }
-  .btn-link {
-    display: inline-block; padding: 9px 14px; background: var(--accent); color: #fff;
-    text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+  code, pre {
+    font-family: var(--cb-font-mono);
   }
-  .disclaimer {
-    background: #fffbeb; border: 1px solid #f6d57a; color: #713f12;
-    border-radius: 10px; padding: 12px 16px; font-size: 13.5px; margin-bottom: 18px;
+  code {
+    font-size: 0.9em;
   }
-  .kpi-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 12px; margin-bottom: 18px;
+  :focus-visible {
+    outline: 2px solid var(--cb-primary);
+    outline-offset: 2px;
   }
-  .kpi {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px;
+
+  /* View Transition Circular Wipe */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
   }
-  .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  .kpi .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  ::view-transition-old(root) { z-index: 1; }
+  ::view-transition-new(root) { z-index: 9999; }
+
+  /* ==================== AMBIENT 3-BLOB MESH ==================== */
+  .cb-mesh {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .cb-blob {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(78px);
+    opacity: 0.82;
+    will-change: transform;
+  }
+  .cb-blob-1 {
+    width: 540px;
+    height: 540px;
+    top: -140px;
+    left: -100px;
+    background: var(--cb-blob-1);
+  }
+  .cb-blob-2 {
+    width: 620px;
+    height: 620px;
+    top: 12%;
+    right: -160px;
+    background: var(--cb-blob-2);
+  }
+  .cb-blob-3 {
+    width: 500px;
+    height: 500px;
+    bottom: -140px;
+    left: 28%;
+    background: var(--cb-blob-3);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cb-blob-1 { animation: cbDriftA 26s var(--cb-inout) infinite alternate; }
+    .cb-blob-2 { animation: cbDriftB 32s var(--cb-inout) infinite alternate; }
+    .cb-blob-3 { animation: cbDriftC 29s var(--cb-inout) infinite alternate; }
+  }
+  @keyframes cbDriftA {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(70px, 48px, 0) scale(1.08); }
+  }
+  @keyframes cbDriftB {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(-64px, 56px, 0) scale(1.06); }
+  }
+  @keyframes cbDriftC {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(52px, -44px, 0) scale(1.09); }
+  }
+
+  /* ==================== SHELL & TOP BAR ==================== */
+  .cb-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 18px 28px 80px 88px;
+  }
+  @media (max-width: 1023px) {
+    .cb-shell {
+      padding: 16px 16px 104px 16px;
+    }
+  }
+
+  .cb-topbar {
+    position: sticky;
+    top: 12px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    padding: 8px 12px;
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--cb-bg) 82%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--cb-line);
+    box-shadow: var(--cb-shadow-sm);
+  }
+
+  .cb-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--cb-text);
+  }
+  .cb-logo-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--cb-pill);
+    color: var(--cb-on-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--cb-shadow-sm);
+    flex-shrink: 0;
+  }
+  .cb-brand-text {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cb-brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--cb-text);
+  }
+  .cb-brand-tag {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cb-muted);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--cb-well);
+    border: 1px solid var(--cb-line);
+  }
+
+  .cb-topnav-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .cb-topnav-wrap::-webkit-scrollbar { display: none; }
+
+  .cb-topbar-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Palette Pill Selector */
+  .cb-palette-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--cb-glass-3);
+    box-shadow: inset 0 0 0 1px var(--cb-line), var(--cb-shadow-sm);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .cb-pal-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--cb-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 150ms var(--cb-expo), background-color 180ms ease, color 180ms ease;
+  }
+  .cb-pal-btn:active { transform: scale(0.96); }
+  .cb-pal-btn.is-active,
+  .cb-pal-btn[aria-pressed="true"] {
+    background: var(--cb-pill);
+    color: var(--cb-on-pill);
+  }
+  .cb-pal-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18);
+  }
+  .cb-pal-dot-mono { background: linear-gradient(135deg, #181818 50%, #dcdcd6 50%); }
+  .cb-pal-dot-pastel { background: linear-gradient(135deg, #8ec5fc 50%, #f7c6b8 50%); }
+  .cb-pal-dot-ocean { background: linear-gradient(135deg, #0f3550 50%, #8ccbf0 50%); }
+  .cb-pal-dot-sage { background: linear-gradient(135deg, #1d3825 50%, #a5cfa8 50%); }
+
+  @media (max-width: 720px) {
+    .cb-pal-label { display: none; }
+    .cb-pal-btn { padding: 6px 8px; }
+    .cb-pal-dot { width: 10px; height: 10px; }
+  }
+
+  /* Theme Toggle Capsule (Corbel Sun / Moon Pill) */
+  .cb-theme-btn {
+    appearance: none;
+    border: 0;
+    background: var(--cb-glass-3);
+    color: var(--cb-text);
+    box-shadow: inset 0 0 0 1px var(--cb-line), var(--cb-shadow-sm);
+    border-radius: 999px;
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: transform 160ms var(--cb-expo), background-color 180ms ease;
+  }
+  .cb-theme-btn:active { transform: scale(0.96); }
+  .cb-theme-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cb-muted);
+    transition: background-color 200ms var(--cb-expo), color 200ms ease;
+  }
+  .cb[data-theme="light"] .cb-theme-icon-sun,
+  .cb[data-theme="dark"] .cb-theme-icon-moon {
+    background: var(--cb-pill);
+    color: var(--cb-on-pill);
+  }
+
+  /* ==================== FLOATING LEFT DOCK ==================== */
+  .cb-dock {
+    position: fixed;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 8px;
+    border-radius: 999px;
+    background: var(--cb-dock);
+    color: var(--cb-on-dock);
+    box-shadow: 0 20px 44px -12px rgba(0, 0, 0, .34), inset 0 0 0 1px rgba(255, 255, 255, .09);
+  }
+  .cb-dock-sep {
+    width: 20px;
+    height: 1px;
+    background: rgba(255, 255, 255, .14);
+    margin: 2px 0;
+  }
+  .cb-dock-btn {
+    position: relative;
+    appearance: none;
+    border: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(245, 245, 243, .72);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 160ms var(--cb-expo), background-color 180ms ease, color 180ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cb-dock-btn:hover {
+      background: rgba(255, 255, 255, .11);
+      color: #ffffff;
+    }
+  }
+  .cb-dock-btn:active { transform: scale(0.94); }
+  .cb-dock-btn.is-active {
+    background: rgba(255, 255, 255, .18);
+    color: #ffffff;
+  }
+  .cb-dock-dot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #f2937c;
+  }
+  .cb-tipr {
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%) scale(0.95);
+    transform-origin: left center;
+    background: var(--cb-dock);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 5px 11px;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .26), inset 0 0 0 1px rgba(255, 255, 255, .1);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms var(--cb-expo) 90ms, transform 140ms var(--cb-expo) 90ms;
+  }
+  .cb-dock[data-warm="1"] .cb-tipr {
+    transition-delay: 0ms;
+    transition-duration: 80ms;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cb-dock-btn:hover .cb-tipr {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+  }
+  .cb-dock-btn:focus-visible .cb-tipr {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+
+  @media (max-width: 1023px) {
+    .cb-dock {
+      left: 50%;
+      top: auto;
+      bottom: 14px;
+      transform: translateX(-50%);
+      flex-direction: row;
+      padding: 7px 10px;
+    }
+    .cb-dock-sep {
+      width: 1px;
+      height: 20px;
+      margin: 0 2px;
+    }
+    .cb-tipr {
+      left: 50%;
+      top: auto;
+      bottom: calc(100% + 10px);
+      transform: translateX(-50%) scale(0.95);
+      transform-origin: bottom center;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .cb-dock-btn:hover .cb-tipr {
+        transform: translateX(-50%) scale(1);
+      }
+    }
+    .cb-dock-btn:focus-visible .cb-tipr {
+      transform: translateX(-50%) scale(1);
+    }
+  }
+
+  /* ==================== SEGMENTED PILL CONTROLS ==================== */
+  .cb-segmented {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--cb-well);
+    border: 1px solid var(--cb-line);
+    isolation: isolate;
+  }
+  .cb-segmented.is-nav {
+    background: var(--cb-glass-3);
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--cb-line), var(--cb-shadow-sm);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .cb-segmented.is-float {
+    background: var(--cb-well);
+  }
+  .cb-seg-pill {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: 0;
+    border-radius: 999px;
+    background: var(--cb-pill);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .14);
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: transform 320ms var(--cb-expo), width 320ms var(--cb-expo), opacity 160ms ease;
+  }
+  .cb-seg-pill.is-ready { opacity: 1; }
+  .cb-segmented.is-float .cb-seg-pill {
+    background: var(--cb-float);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08), inset 0 0 0 1px var(--cb-line);
+  }
+  .cb-seg-btn {
+    position: relative;
+    z-index: 1;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--cb-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 7px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 180ms ease, transform 150ms var(--cb-expo);
+  }
+  .cb-seg-btn:active { transform: scale(0.97); }
+  .cb-seg-btn.is-active,
+  .cb-seg-btn[aria-pressed="true"] {
+    color: var(--cb-on-pill);
+  }
+  .cb-segmented:not([data-pill-ready="1"]) .cb-seg-btn.is-active,
+  .cb-segmented:not([data-pill-ready="1"]) .cb-seg-btn[aria-pressed="true"] {
+    background: var(--cb-pill);
+  }
+  .cb-segmented.is-float .cb-seg-btn.is-active,
+  .cb-segmented.is-float .cb-seg-btn[aria-pressed="true"] {
+    color: var(--cb-text);
+  }
+  .cb-segmented.is-float:not([data-pill-ready="1"]) .cb-seg-btn.is-active,
+  .cb-segmented.is-float:not([data-pill-ready="1"]) .cb-seg-btn[aria-pressed="true"] {
+    background: var(--cb-float);
+  }
+  .cb-nav-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--cb-well);
+    color: currentColor;
+  }
+  .cb-seg-btn.is-active .cb-nav-count,
+  .cb-seg-btn[aria-pressed="true"] .cb-nav-count {
+    background: rgba(255, 255, 255, .18);
+  }
+  .cb[data-theme="dark"] .cb-seg-btn.is-active .cb-nav-count,
+  .cb[data-theme="dark"] .cb-seg-btn[aria-pressed="true"] .cb-nav-count {
+    background: rgba(0, 0, 0, .16);
+  }
+
+  /* ==================== OVERVIEW HEADER STRIP ==================== */
+  .cb-hero {
+    margin-bottom: 18px;
+  }
+  .cb-eyebrow {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cb-muted);
+    margin-bottom: 6px;
+  }
+  .cb-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .cb-title {
+    margin: 0;
+    font-size: clamp(23px, 2.6vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
+    color: var(--cb-text);
+  }
+  .cb-word {
+    display: inline-block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cb-word {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: cbWordRise 680ms var(--cb-expo) forwards;
+      animation-delay: calc(var(--w, 0) * 38ms);
+    }
+  }
+  @keyframes cbWordRise {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .cb-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: var(--cb-float);
+    border: 1px solid var(--cb-line);
+    box-shadow: var(--cb-shadow-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--cb-text);
+    white-space: nowrap;
+  }
+  .cb-live-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--cb-up);
+    flex-shrink: 0;
+  }
+  .cb-live-dot.is-warn {
+    background: var(--cb-warn);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cb-live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 999px;
+      background: inherit;
+      opacity: 0.32;
+      animation: cbPulse 2.4s var(--cb-inout) infinite;
+    }
+  }
+  @keyframes cbPulse {
+    0%, 100% { transform: scale(0.85); opacity: 0.36; }
+    50% { transform: scale(1.45); opacity: 0; }
+  }
+
+  .cb-subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .cb-telemetry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--cb-glass-2);
+    border: 1px solid var(--cb-line);
+    font-size: 12.5px;
+    color: var(--cb-muted);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .cb-chip strong,
+  .cb-chip code {
+    color: var(--cb-text);
+    font-weight: 600;
+  }
+  .cb-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ==================== BUTTONS & INPUTS ==================== */
+  .cb-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--cb-line-2);
+    background: var(--cb-float);
+    color: var(--cb-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: var(--cb-shadow-sm);
+    transition: transform 150ms var(--cb-expo), background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .cb-btn:active { transform: scale(0.97); }
+  .cb-btn-ink {
+    background: var(--cb-pill);
+    color: var(--cb-on-pill);
+    border-color: transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cb-btn-ink:hover { opacity: 0.92; }
+    .cb-btn-ghost:hover { background: var(--cb-glass-3); border-color: var(--cb-line-2); }
+  }
+  .cb-btn-ghost {
+    background: var(--cb-float);
+    color: var(--cb-text);
+    border-color: var(--cb-line);
+  }
+  .cb-btn-sm {
+    padding: 5px 11px;
+    font-size: 12px;
+  }
+
+  .cb-input {
+    appearance: none;
+    border: 1px solid var(--cb-line-2);
+    background: var(--cb-float);
+    color: var(--cb-text);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    min-width: 220px;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .cb-input::placeholder { color: var(--cb-faint); }
+  .cb-input:focus {
+    outline: none;
+    border-color: var(--cb-primary);
+    box-shadow: 0 0 0 3px var(--cb-well);
+  }
+
+  /* ==================== DISCLAIMER BANNER ==================== */
+  .cb-disclaimer {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 18px;
+    margin-bottom: 20px;
+    border-radius: 18px;
+    background: var(--cb-warn-soft);
+    border: 1px solid rgba(133, 88, 10, .24);
+    color: var(--cb-text);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .cb[data-theme="dark"] .cb-disclaimer {
+    border-color: rgba(232, 189, 98, .26);
+  }
+  .cb-disclaimer-icon {
+    color: var(--cb-warn);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .cb-disclaimer strong {
+    color: var(--cb-warn);
+  }
+
+  /* ==================== CORBEL SURFACES, TILES & DATA-VIS ==================== */
+  .cb-pane,
   .card {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-    padding: 20px 24px; margin-bottom: 18px;
+    background: var(--cb-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 22px;
+    box-shadow: inset 0 0 0 1px var(--cb-rim), var(--cb-shadow);
+    padding: 24px 26px;
+    margin-bottom: 20px;
   }
-  .section-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  h2 { margin: 0 0 12px; font-size: 20px; }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
-  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #fafbfc; }
-  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  .filter-btn {
-    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-    padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600;
+  .cb-float {
+    background: var(--cb-float);
+    border: 1px solid var(--cb-line);
+    border-radius: 18px;
+    box-shadow: var(--cb-shadow-sm);
   }
-  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .gap-card, .ok-card {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-    padding: 18px 22px; margin-bottom: 14px;
+  .cb-well {
+    background: var(--cb-well);
+    border: 1px solid var(--cb-line);
+    border-radius: 14px;
   }
-  .ok-card { border-left: 4px solid #16a34a; }
-  .gap-card { border-left: 4px solid var(--accent); }
-  .gap-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-  .gap-header h3 { margin: 2px 0 0; font-size: 17px; }
-  .gap-id, .ok-id { font-size: 12px; font-weight: 700; color: var(--accent); font-family: ui-monospace, Consolas, monospace; }
-  .ok-id { color: #15803d; }
-  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cb-ocean {
+    background: var(--cb-ocean);
+    color: var(--cb-on-ocean);
+    border-radius: 24px;
+    padding: 26px 30px;
+    margin-bottom: 20px;
+    box-shadow: var(--cb-shadow-lg), inset 0 0 0 1px rgba(255, 255, 255, .07);
+  }
+
+  /* 4-Tone KPI Bento Grid & Tiles */
+  .cb-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 960px) {
+    .cb-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 520px) {
+    .cb-kpi-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .cb-tile {
+    --tile-fg: var(--cb-text);
+    --tile-muted: var(--cb-muted);
+    --tile-line: var(--cb-line-2);
+    --tile-chip: var(--cb-well);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 22px;
+    border-radius: 22px;
+    background: var(--cb-float);
+    color: var(--tile-fg);
+    box-shadow: inset 0 0 0 1px var(--cb-line), var(--cb-shadow-sm);
+    transition: transform 240ms var(--cb-settle), box-shadow 240ms var(--cb-settle);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cb-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 0 0 1px var(--cb-line-2), var(--cb-shadow);
+    }
+  }
+  .cb-tile.cb-sky {
+    background: var(--cb-sky);
+    --tile-fg: var(--cb-on-sky);
+    --tile-muted: color-mix(in srgb, var(--cb-on-sky) 70%, transparent);
+    --tile-line: color-mix(in srgb, var(--cb-on-sky) 22%, transparent);
+    --tile-chip: color-mix(in srgb, var(--cb-on-sky) 12%, transparent);
+  }
+  .cb-tile.cb-mint {
+    background: var(--cb-mint);
+    --tile-fg: var(--cb-on-mint);
+    --tile-muted: color-mix(in srgb, var(--cb-on-mint) 68%, transparent);
+    --tile-line: color-mix(in srgb, var(--cb-on-mint) 18%, transparent);
+    --tile-chip: color-mix(in srgb, var(--cb-on-mint) 8%, transparent);
+  }
+  .cb-tile.cb-lemon {
+    background: var(--cb-lemon);
+    --tile-fg: var(--cb-on-lemon);
+    --tile-muted: color-mix(in srgb, var(--cb-on-lemon) 68%, transparent);
+    --tile-line: color-mix(in srgb, var(--cb-on-lemon) 18%, transparent);
+    --tile-chip: color-mix(in srgb, var(--cb-on-lemon) 9%, transparent);
+  }
+  .cb-tile.cb-coral {
+    background: var(--cb-coral);
+    --tile-fg: var(--cb-on-coral);
+    --tile-muted: color-mix(in srgb, var(--cb-on-coral) 68%, transparent);
+    --tile-line: color-mix(in srgb, var(--cb-on-coral) 18%, transparent);
+    --tile-chip: color-mix(in srgb, var(--cb-on-coral) 9%, transparent);
+  }
+  .cb-tile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tile-muted);
+  }
+  .cb-tile-value {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    color: var(--tile-fg);
+  }
+  .cb-tile-foot {
+    padding-top: 10px;
+    border-top: 1px dashed var(--tile-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .cb-tile-link {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--tile-fg);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--tile-line);
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .cb-info-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    border: 1px solid var(--tile-line);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--tile-muted);
+    cursor: help;
+    flex-shrink: 0;
+  }
+
+  /* Corbel Hatched & Gradient Lens Fills */
+  .cb-hatch {
+    background-color: var(--cb-well);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--cb-line-2) 0px,
+      var(--cb-line-2) 2.5px,
+      transparent 2.5px,
+      transparent 7.5px
+    );
+  }
+  .cb-hatch-fc {
+    background-color: var(--cb-glass);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--cb-line) 0px,
+      var(--cb-line) 2px,
+      transparent 2px,
+      transparent 9px
+    );
+    border: 1px dashed var(--cb-line-2);
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .cb-lens {
+    background: linear-gradient(90deg, var(--cb-primary-2) 0%, var(--cb-primary) 100%);
+  }
+
+  /* ==================== BADGES & DELTAS ==================== */
+  .cb-badge,
   .badge {
-    display: inline-block; padding: 3px 8px; border-radius: 999px;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .14);
   }
-  .badge-pass { background: var(--pass-bg); color: var(--pass-ink); }
-  .badge-fail { background: var(--fail-bg); color: var(--fail-ink); }
-  .badge-danger { background: var(--fail-bg); color: var(--fail-ink); }
-  .badge-warn { background: var(--warn-bg); color: var(--warn-ink); }
-  .badge-info { background: var(--info-bg); color: var(--info-ink); }
-  .sev-critical { background: #7f1d1d; color: #fff; }
-  .sev-high { background: #fee2e2; color: #991b1b; }
-  .sev-medium { background: #fef3c7; color: #92400e; }
-  .sev-low { background: #e5e7eb; color: #374151; }
+  .cb-badge-up,
+  .badge-pass {
+    background: var(--cb-up-soft);
+    color: var(--cb-up);
+  }
+  .cb-badge-down,
+  .badge-fail,
+  .badge-danger,
+  .sev-high {
+    background: var(--cb-down-soft);
+    color: var(--cb-down);
+  }
+  .cb-badge-warn,
+  .badge-warn,
+  .sev-medium {
+    background: var(--cb-warn-soft);
+    color: var(--cb-warn);
+  }
+  .cb-badge-sea,
+  .badge-info {
+    background: var(--cb-sea-soft);
+    color: var(--cb-sea);
+  }
+  .cb-badge-ink,
+  .sev-critical {
+    background: var(--cb-pill);
+    color: var(--cb-on-pill);
+  }
+  .cb-badge-neutral,
+  .sev-low {
+    background: var(--cb-well);
+    color: var(--cb-muted);
+  }
+
+  .cb-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--cb-up-soft);
+    color: var(--cb-up);
+  }
+  .cb-delta.is-down {
+    background: var(--cb-down-soft);
+    color: var(--cb-down);
+  }
+
+  /* ==================== SECTION HEADERS & TABLES ==================== */
+  .cb-section-head,
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .cb-pane h2,
+  .card h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--cb-text);
+  }
+  .cb-sub,
+  .sub {
+    color: var(--cb-muted);
+    font-size: 13.5px;
+    margin: 0;
+  }
+  .cb-footnote,
+  .footnote {
+    font-size: 12.5px;
+    color: var(--cb-muted);
+    margin: 12px 0 0;
+  }
+
+  .cb-table-wrap,
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 16px;
+    background: var(--cb-float);
+    border: 1px solid var(--cb-line);
+  }
+  .cb-table-wrap table,
+  .table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .cb-table-wrap th,
+  .cb-table-wrap td,
+  .table-wrap th,
+  .table-wrap td {
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--cb-line);
+    vertical-align: top;
+  }
+  .cb-table-wrap tbody tr:last-child td,
+  .table-wrap tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .cb-table-wrap th,
+  .table-wrap th {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cb-muted);
+    background: var(--cb-well);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cb-row:hover,
+    .cb-table-wrap tbody tr:hover,
+    .table-wrap tbody tr:hover {
+      background: var(--cb-well);
+    }
+  }
+
+  /* ==================== GAP & LOOK-ALIKE CARDS ==================== */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    appearance: none;
+    border: 1px solid var(--cb-line);
+    background: var(--cb-float);
+    color: var(--cb-muted);
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: transform 150ms var(--cb-expo), background-color 180ms ease, color 180ms ease;
+  }
+  .filter-btn:active { transform: scale(0.97); }
+  .filter-btn.active {
+    background: var(--cb-pill);
+    color: var(--cb-on-pill);
+    border-color: transparent;
+  }
+
+  .cb-gap-card,
+  .gap-card,
+  .cb-ok-card,
+  .ok-card {
+    background: var(--cb-float);
+    border: 1px solid var(--cb-line);
+    border-radius: 18px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    box-shadow: var(--cb-shadow-sm);
+    transition: transform 220ms var(--cb-settle), box-shadow 220ms var(--cb-settle);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cb-gap-card:hover,
+    .gap-card:hover,
+    .cb-ok-card:hover,
+    .ok-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--cb-shadow);
+    }
+  }
+  .gap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .gap-header h3 {
+    margin: 4px 0 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--cb-text);
+  }
+  .gap-id,
+  .ok-id {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: var(--cb-font-mono);
+    background: var(--cb-pill);
+    color: var(--cb-on-pill);
+  }
+  .ok-id {
+    background: var(--cb-up-soft);
+    color: var(--cb-up);
+  }
+  .badge-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
   .meta-line {
-    display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted);
-    margin: 10px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--cb-muted);
+    margin: 12px 0;
+  }
+  .meta-line > span {
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--cb-well);
+    border: 1px solid var(--cb-line);
   }
   blockquote.quote {
-    margin: 10px 0; padding: 10px 14px; background: #f8fafc;
-    border-left: 3px solid var(--accent); font-size: 13.5px; color: #1e293b;
+    margin: 10px 0;
+    padding: 12px 15px;
+    border-radius: 14px;
+    background: var(--cb-well);
+    border: 1px solid var(--cb-line);
+    font-size: 13.5px;
+    color: var(--cb-text);
   }
   pre.code {
-    margin: 10px 0; padding: 12px 14px; background: var(--code-bg); color: var(--code-ink);
-    border-radius: 8px; overflow-x: auto; font-size: 12.5px; line-height: 1.45;
+    color-scheme: dark;
+    margin: 10px 0;
+    padding: 14px 16px;
+    background: #111317;
+    color: #e6edf3;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.5;
   }
-  .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 10px; }
-  .details-grid h4, .remediation h4 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-  .details-grid p, .remediation p { margin: 0; font-size: 13.5px; }
-  .remediation { margin-top: 10px; padding: 10px 14px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; }
-  .footnote { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
-  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.92em; }
+  .details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .details-grid > div {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--cb-well);
+    border: 1px solid var(--cb-line);
+  }
+  .details-grid h4,
+  .remediation h4 {
+    margin: 0 0 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cb-muted);
+  }
+  .details-grid p,
+  .remediation p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--cb-text);
+  }
+  .remediation {
+    margin-top: 12px;
+    padding: 12px 15px;
+    border-radius: 14px;
+    background: var(--cb-glass-2);
+    border: 1px solid var(--cb-line-2);
+  }
+
+  /* ==================== SECTION REVEAL ([data-land]) ==================== */
+  @media (prefers-reduced-motion: no-preference) {
+    html.cb-js [data-land] {
+      opacity: 0;
+      transform: translateY(24px) scale(0.985);
+      transition: opacity 850ms var(--cb-expo), transform 850ms var(--cb-expo);
+    }
+    html.cb-js [data-land].is-landed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    html.cb-js [data-land][data-land-delay="1"] { transition-delay: 55ms; }
+    html.cb-js [data-land][data-land-delay="2"] { transition-delay: 110ms; }
+    html.cb-js [data-land][data-land-delay="3"] { transition-delay: 165ms; }
+    html.cb-js [data-land][data-land-delay="4"] { transition-delay: 220ms; }
+    html.cb-js [data-land][data-land-delay="5"] { transition-delay: 275ms; }
+    html.cb-js [data-land][data-land-delay="6"] { transition-delay: 330ms; }
+  }
+
+  /* ==================== REDUCED MOTION & PRINT ==================== */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+    .cb-blob,
+    .cb-word,
+    .cb-live-dot::after {
+      animation: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+    .cb-seg-pill,
+    .cb-tile,
+    .cb-gap-card,
+    .gap-card,
+    .cb-ok-card,
+    .ok-card {
+      transition-duration: 0ms !important;
+    }
+  }
+
+  @media print {
+    :root, .cb {
+      --cb-bg: #ffffff !important;
+      --cb-float: #ffffff !important;
+      --cb-glass: #ffffff !important;
+      --cb-text: #111111 !important;
+      --cb-muted: #444444 !important;
+      --cb-line: #d4d4d4 !important;
+      background: #ffffff !important;
+      color: #111111 !important;
+    }
+    .cb-mesh,
+    .cb-dock,
+    .cb-topbar-controls,
+    .cb-topnav-wrap,
+    .cb-actions,
+    .cb-no-print {
+      display: none !important;
+    }
+    .cb-shell {
+      max-width: 100% !important;
+      padding: 0 !important;
+    }
+    .cb-topbar {
+      position: static !important;
+      margin-bottom: 12px !important;
+    }
+    [data-land] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .cb-pane,
+    .card,
+    .cb-tile,
+    .cb-ocean,
+    .cb-gap-card,
+    .gap-card,
+    .cb-ok-card,
+    .ok-card {
+      box-shadow: none !important;
+      border: 1px solid #d4d4d4 !important;
+      backdrop-filter: none !important;
+      break-inside: avoid;
+    }
+  }
+
+  /* ==================== WORKER 2: KPI MICRO-SVGS & 31-TICK GAUGE ==================== */
+  .cb-tile-main {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .cb-tile-left {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .cb-tile-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--tile-chip);
+    color: var(--tile-fg);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .cb-tile-svg {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    width: 78px;
+    height: 46px;
+    flex: none;
+  }
+  .cb-tile-link:hover {
+    text-decoration-color: var(--tile-fg);
+  }
+  .cb-ocean-grid {
+    display: grid;
+    grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+    align-items: center;
+    gap: 28px;
+  }
+  @media (max-width: 780px) {
+    .cb-ocean-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+  }
+  .cb-gauge-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+  .cb-gauge-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .cb-gauge-arc {
+    transition: stroke-dashoffset 1200ms var(--cb-inout);
+  }
+  .cb-gauge-center {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 4px;
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    text-align: center;
+  }
+  .cb-gauge-pct {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--cb-on-ocean);
+  }
+  .cb-gauge-sub {
+    font-size: 12px;
+    color: color-mix(in srgb, var(--cb-on-ocean) 72%, transparent);
+    font-weight: 500;
+  }
+  .cb-ocean-body {
+    display: grid;
+    gap: 12px;
+  }
+  .cb-ocean-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--cb-on-ocean);
+  }
+  .cb-ocean-desc {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: color-mix(in srgb, var(--cb-on-ocean) 78%, transparent);
+  }
+  .cb-ocean-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cb-ocean-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--cb-on-ocean) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cb-on-ocean) 16%, transparent);
+    color: var(--cb-on-ocean);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .cb-ocean-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    color: var(--cb-on-ocean);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--cb-on-ocean) 35%, transparent);
+    text-underline-offset: 4px;
+  }
+  .cb-ocean-cta:hover {
+    text-decoration-color: var(--cb-on-ocean);
+  }
+
+  /* ==================== WORKER 3: BENCHMARK VISUALS ==================== */
+  .cb-bench-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 860px) {
+    .cb-bench-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .cb-bench-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: var(--cb-float);
+    border: 1px solid var(--cb-line);
+    box-shadow: var(--cb-shadow-sm);
+  }
+  .cb-bench-card.is-ours {
+    border-color: var(--cb-line-2);
+    box-shadow: inset 0 0 0 1px var(--cb-line-2), var(--cb-shadow);
+  }
+  .cb-bench-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cb-bench-name {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cb-text);
+    line-height: 1.3;
+  }
+  .cb-bench-metric-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cb-bench-big {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--cb-text);
+  }
+  .cb-bench-sub {
+    font-size: 12px;
+    color: var(--cb-muted);
+    font-weight: 600;
+  }
+  .cb-bar-track {
+    position: relative;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--cb-well);
+    overflow: hidden;
+  }
+  .cb-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transform-origin: left center;
+    transition: transform 900ms var(--cb-expo);
+  }
+  .cb-bench-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cb-row-ours {
+    background: var(--cb-well);
+  }
+  .cb-handoff-banner {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 1.35fr);
+    gap: 18px;
+    align-items: center;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    border-radius: 18px;
+    background: var(--cb-float);
+    border: 1px solid var(--cb-line);
+    box-shadow: var(--cb-shadow-sm);
+  }
+  @media (max-width: 820px) {
+    .cb-handoff-banner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .cb-handoff-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: baseline;
+  }
+  .cb-handoff-stat {
+    display: grid;
+    gap: 2px;
+  }
+  .cb-handoff-pct {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: var(--cb-up);
+  }
+  .cb-handoff-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cb-muted);
+  }
+  .cb-handoff-bars {
+    display: grid;
+    gap: 12px;
+  }
+  .cb-hbar-item {
+    display: grid;
+    gap: 5px;
+  }
+  .cb-hbar-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--cb-text);
+  }
+
+  /* ==================== WORKER 4: GAPS TOOLBAR, CARDS & CODE WINDOW ==================== */
+  .cb-gaps-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .cb-search-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 1 1 230px;
+    max-width: 340px;
+  }
+  .cb-search-icon {
+    position: absolute;
+    left: 13px;
+    color: var(--cb-faint);
+    pointer-events: none;
+  }
+  .cb-search-wrap .cb-input {
+    width: 100%;
+    padding-left: 36px;
+  }
+  .cb-gaps-count {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--cb-muted);
+    white-space: nowrap;
+  }
+  .cb-gap-card,
+  .gap-card,
+  .cb-ok-card,
+  .ok-card {
+    background: var(--cb-float);
+    border: 1px solid var(--cb-line);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--cb-shadow-sm);
+    transition: transform 220ms var(--cb-settle), box-shadow 220ms var(--cb-settle), border-color 220ms ease;
+  }
+  .cb-gap-card[data-severity="critical"] { border-left: 4px solid var(--cb-pill); }
+  .cb-gap-card[data-severity="high"] { border-left: 4px solid var(--cb-down); }
+  .cb-gap-card[data-severity="medium"] { border-left: 4px solid var(--cb-warn); }
+  .cb-gap-card[data-severity="low"] { border-left: 4px solid var(--cb-faint); }
+  .cb-ok-card { border-left: 4px solid var(--cb-up); }
+  @media (hover: hover) and (pointer: fine) {
+    .cb-gap-card:hover,
+    .cb-ok-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--cb-line-2);
+      box-shadow: var(--cb-shadow);
+    }
+  }
+  .cb-meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--cb-muted);
+    margin: 12px 0;
+  }
+  .cb-meta-pills > span {
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--cb-well);
+    border: 1px solid var(--cb-line);
+  }
+  .cb-quote-box {
+    position: relative;
+    margin: 10px 0;
+    padding: 12px 16px 12px 34px;
+    border-radius: 14px;
+    background: var(--cb-well);
+    border: 1px solid var(--cb-line);
+    font-size: 13.5px;
+    color: var(--cb-text);
+  }
+  .cb-quote-box::before {
+    content: "\201C";
+    position: absolute;
+    left: 12px;
+    top: 6px;
+    font-size: 26px;
+    line-height: 1;
+    font-family: Georgia, serif;
+    color: var(--cb-faint);
+  }
+  .cb-code-win {
+    color-scheme: dark;
+    margin: 10px 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #111317;
+    border: 1px solid rgba(255, 255, 255, .09);
+  }
+  .cb-code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, .04);
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    font-size: 12px;
+    color: #9da7b3;
+    font-family: var(--cb-font-mono);
+  }
+  .cb-copy-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, .06);
+    color: #e6edf3;
+    font-family: var(--cb-font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .cb-copy-btn:hover { background: rgba(255, 255, 255, .14); }
+  .cb-code-win pre.code {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 13px 15px;
+  }
+  .cb-analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .cb-analysis-grid > div {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--cb-well);
+    border: 1px solid var(--cb-line);
+  }
+  .cb-analysis-grid h4,
+  .cb-remediation-box h4 {
+    margin: 0 0 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cb-muted);
+  }
+  .cb-analysis-grid p,
+  .cb-remediation-box p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--cb-text);
+  }
+  .cb-remediation-box {
+    margin-top: 12px;
+    padding: 12px 15px;
+    border-radius: 14px;
+    background: var(--cb-glass-2);
+    border: 1px solid var(--cb-line-2);
+  }
+  .cb-empty-filter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 28px 18px;
+    border-radius: 16px;
+    text-align: center;
+    color: var(--cb-muted);
+  }
+
+  /* ==================== WORKER 5: READINESS TIMELINE & COVERAGE MATRIX ==================== */
+  .cb-timeline-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 900px) {
+    .cb-timeline-track {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 520px) {
+    .cb-timeline-track {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .cb-tl-node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--cb-float);
+    border: 1px solid var(--cb-line);
+    box-shadow: var(--cb-shadow-sm);
+  }
+  .cb-tl-node.is-target {
+    border-style: dashed;
+    border-color: var(--cb-line-2);
+    background: var(--cb-well);
+  }
+  .cb-tl-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cb-tl-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    flex: none;
+    background: var(--cb-warn);
+  }
+  .cb-tl-dot.is-contract { background: var(--cb-down); }
+  .cb-tl-dot.is-target { background: var(--cb-sea); }
+  .cb-tl-date {
+    font-family: var(--cb-font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cb-text);
+  }
+  .cb-tl-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cb-text);
+    line-height: 1.3;
+  }
+  .cb-tl-meta {
+    font-size: 12px;
+    color: var(--cb-muted);
+  }
+  .cb-cov-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .cb-cov-bar {
+    display: flex;
+    width: 100%;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    gap: 2px;
+    background: var(--cb-well);
+    margin-bottom: 14px;
+  }
+  .cb-cov-seg {
+    height: 100%;
+    transition: width 700ms var(--cb-expo);
+  }
+  .cb-cov-seg.is-violated { background: var(--cb-down); }
+  .cb-cov-seg.is-exempt { background: var(--cb-up); }
+  .cb-cov-seg.is-compliant { background: color-mix(in srgb, var(--cb-up) 68%, var(--cb-sea)); }
+  .cb-cov-seg.is-na { background: var(--cb-faint); }
+  .cb-ob-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--cb-well);
+    border: 1px solid var(--cb-line);
+    font-family: var(--cb-font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--cb-text);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cb-gauge-arc,
+    .cb-bar-fill,
+    .cb-cov-seg {
+      transition-duration: 0ms !important;
+    }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="hero">
-    <div>
-      <div class="eyebrow">Clause2Code · Policy-to-Code Readiness Audit</div>
-      <h1>PaySetu Fintech API — DPDP &amp; Enterprise DPA Report</h1>
-      <p class="sub">Model: <code>gemini-3.5-flash-lite</code> · Blackboard ID: <code>bda2a80b</code> · Tokens: <strong>26,888</strong> · Time: <strong>30.7s</strong></p>
-    </div>
-    <div><a class="btn-link" href="blackboard_graph.html">Open Blackboard Graph</a></div>
-  </header>
+<div class="cb" data-palette="mono" data-theme="light">
+  <script>
+  (function(){
+    var el = document.currentScript.parentElement;
+    var t = document.documentElement.getAttribute('data-theme') || 'light';
+    var p = document.documentElement.getAttribute('data-palette') || 'mono';
+    el.setAttribute('data-theme', t);
+    el.setAttribute('data-palette', p);
+  })();
+  </script>
 
-  <div class="disclaimer">
-    <strong>Provenance &amp; Legal Disclaimer:</strong> Zero-LLM provenance verification confirms only that each quoted policy substring and referenced file:line code span physically exists in the provided input files. It does NOT verify legal interpretation, applicability, or legal correctness. This output is a technical readiness audit, not legal advice.
+  <div class="cb-mesh" aria-hidden="true">
+    <span class="cb-blob cb-blob-1"></span>
+    <span class="cb-blob cb-blob-2"></span>
+    <span class="cb-blob cb-blob-3"></span>
   </div>
 
-  <section class="kpi-grid">
-    <div class="kpi"><div class="label">Total Gaps Reported</div><div class="value">9</div></div>
-    <div class="kpi"><div class="label">In-Force (Contract / Active)</div><div class="value">4</div></div>
-    <div class="kpi"><div class="label">DPDP Readiness (2027-05-13)</div><div class="value">5</div></div>
-    <div class="kpi"><div class="label">Zero-LLM Provenance Pass</div><div class="value">9/9 (100%)</div></div>
-    <div class="kpi"><div class="label">Compliant Look-Alikes</div><div class="value">1</div></div>
-    <div class="kpi"><div class="label">Obligations Extracted</div><div class="value">23</div></div>
-  </section>
+  <nav class="cb-dock" aria-label="Audit section dock">
+    <a class="cb-dock-btn is-active" href="#overview" data-dock-target="overview" aria-label="Overview">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/>
+        <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>
+      </svg>
+      <span class="cb-tipr">Overview</span>
+    </a>
+    <a class="cb-dock-btn" href="#benchmarks" data-dock-target="benchmarks" aria-label="Benchmarks"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="cb-tipr">Benchmarks</span></a>
+    <a class="cb-dock-btn" href="#coverage" data-dock-target="coverage" aria-label="Coverage Matrix"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 4v16"/></svg><span class="cb-tipr">Coverage Matrix</span></a>
+    <a class="cb-dock-btn" href="#gaps" data-dock-target="gaps" aria-label="Compliance Gaps">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3 2.8 19a1.5 1.5 0 0 0 1.3 2.2h15.8a1.5 1.5 0 0 0 1.3-2.2L12 3Z"/>
+        <path d="M12 9v4.5M12 17h.01"/>
+      </svg>
+      <span class="cb-dock-dot" aria-hidden="true"></span>
+      <span class="cb-tipr">Compliance Gaps</span>
+    </a>
+    <a class="cb-dock-btn" href="blackboard_graph.html" aria-label="Open Blackboard Graph"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="12" cy="18" r="2.6"/><path d="M8.3 7.4 10.7 15.5M15.7 7.4l-2.4 8.1M8.6 6h6.8"/></svg><span class="cb-tipr">Blackboard Graph</span></a>
+    <span class="cb-dock-sep" aria-hidden="true"></span>
+    <button type="button" class="cb-dock-btn" data-theme-toggle onclick="window.c2cToggleTheme(event)" aria-label="Switch theme" aria-pressed="false">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+      </svg>
+      <span class="cb-tipr">Toggle Theme</span>
+    </button>
+  </nav>
 
-  <section class="card">
-    <h2>In-Force Status &amp; Readiness Framing</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Instrument</th><th>Provisions</th><th>Effective Date</th><th>Audit Status</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>DPDP Act, 2023 (Enabling) &amp; DPDP Rules, 2025</td><td>Sec 1(2); Rules 1, 2, 17–21 (DPBI setup)</td><td>2025-11-13</td><td><span class="badge badge-warn">IN FORCE · STATUTORY</span></td></tr>
-          <tr><td>DPDP Rules, 2025 (Consent Managers)</td><td>Rule 4 &amp; Sec 6(9)</td><td>2026-11-13</td><td><span class="badge badge-warn">IN FORCE · STATUTORY</span></td></tr>
-          <tr><td>DPDP Act &amp; Rules (Substantive Fiduciary Duties)</td><td>Sec 6(1)–(6), 8, 9, 12, 17; Rules 6 &amp; 7</td><td>2027-05-13</td><td><span class="badge badge-info">READINESS · 2027-05-13</span></td></tr>
-          <tr><td>Acme–PaySetu Enterprise DPA (Fictional)</td><td>Clauses 4.1, 4.3, 5.1, 6.1–6.2, 7.1–7.2</td><td>2026-01-15</td><td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <div class="cb-shell">
+    <div class="cb-topbar">
+      <a class="cb-brand" href="#overview">
+        <span class="cb-logo-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M6 5h12v4h-8v3h6v4h-6v3H6V5Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="cb-brand-text">
+          <span class="cb-brand-name">Clause2Code</span>
+          <span class="cb-brand-tag">Readiness Auditor</span>
+        </span>
+      </a>
 
-  
-    <section class="card">
-      <div class="section-head">
-        <h2>3×3 Benchmark Results</h2>
-        <span class="sub">Model: <code>gemini-3.5-flash-lite</code> · Embedding: <code>gemini-embedding-001</code> · 3 runs each</span>
+      <div class="cb-topnav-wrap">
+        <nav class="cb-segmented is-nav" data-topnav aria-label="Report sections">
+          <span class="cb-seg-pill" aria-hidden="true"></span>
+          <a class="cb-seg-btn is-active" href="#overview" data-nav-target="overview">Overview</a><a class="cb-seg-btn" href="#timeline" data-nav-target="timeline">Timeline</a><a class="cb-seg-btn" href="#benchmarks" data-nav-target="benchmarks">Benchmarks</a><a class="cb-seg-btn" href="#coverage" data-nav-target="coverage">Coverage <span class="cb-nav-count">23</span></a><a class="cb-seg-btn" href="#gaps" data-nav-target="gaps">Gaps <span class="cb-nav-count">9</span></a><a class="cb-seg-btn" href="#exemptions" data-nav-target="exemptions">Exemptions <span class="cb-nav-count">1</span></a>
+        </nav>
       </div>
-      <div class="table-wrap">
+
+      <div class="cb-topbar-controls">
+        <div class="cb-palette-bar" role="group" aria-label="Color palette">
+          <button type="button" class="cb-pal-btn is-active" data-palette-btn="mono" aria-pressed="true" onclick="window.c2cSetPalette('mono')">
+            <span class="cb-pal-dot cb-pal-dot-mono" aria-hidden="true"></span><span class="cb-pal-label">Mono</span>
+          </button>
+          <button type="button" class="cb-pal-btn" data-palette-btn="pastel" aria-pressed="false" onclick="window.c2cSetPalette('pastel')">
+            <span class="cb-pal-dot cb-pal-dot-pastel" aria-hidden="true"></span><span class="cb-pal-label">Pastel</span>
+          </button>
+          <button type="button" class="cb-pal-btn" data-palette-btn="ocean" aria-pressed="false" onclick="window.c2cSetPalette('ocean')">
+            <span class="cb-pal-dot cb-pal-dot-ocean" aria-hidden="true"></span><span class="cb-pal-label">Ocean</span>
+          </button>
+          <button type="button" class="cb-pal-btn" data-palette-btn="sage" aria-pressed="false" onclick="window.c2cSetPalette('sage')">
+            <span class="cb-pal-dot cb-pal-dot-sage" aria-hidden="true"></span><span class="cb-pal-label">Sage</span>
+          </button>
+        </div>
+
+        <button type="button" class="cb-theme-btn" data-theme-toggle onclick="window.c2cToggleTheme(event)" aria-label="Switch theme" aria-pressed="false">
+          <span class="cb-theme-icon cb-theme-icon-sun" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </span>
+          <span class="cb-theme-icon cb-theme-icon-moon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <header id="overview" class="cb-hero">
+      <div class="cb-eyebrow">Clause2Code · Policy-to-Code Readiness Audit</div>
+      <div class="cb-hero-top">
+        <h1 class="cb-title"><span class="cb-word" style="--w:0">PaySetu</span> <span class="cb-word" style="--w:1">Fintech</span> <span class="cb-word" style="--w:2">API</span> <span class="cb-word" style="--w:3">—</span> <span class="cb-word" style="--w:4">DPDP</span> <span class="cb-word" style="--w:5">&amp;</span> <span class="cb-word" style="--w:6">Enterprise</span> <span class="cb-word" style="--w:7">DPA</span> <span class="cb-word" style="--w:8">Report</span></h1>
+        <div class="cb-live-pill">
+          <span class="cb-live-dot" aria-hidden="true"></span>
+          <span>Blackboard bda2a80b · 100% provenance</span>
+        </div>
+      </div>
+
+      <div class="cb-subbar">
+        <div class="cb-telemetry">
+          <span class="cb-chip">Model: <code>gemini-3.5-flash-lite</code></span>
+          <span class="cb-chip">Blackboard: <code>bda2a80b</code></span>
+          <span class="cb-chip">Tokens: <strong>26,888</strong></span>
+          <span class="cb-chip">Time: <strong>30.7s</strong></span>
+        </div>
+        <div class="cb-actions">
+          <button type="button" class="cb-btn cb-btn-ghost" onclick="window.print()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            </svg>
+            <span>Print / Save PDF</span>
+          </button>
+          <a class="cb-btn cb-btn-ink" href="blackboard_graph.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8.6 7.5 10.8 15.3M15.4 7.5l-2.2 7.8M9 6h6"/></svg><span>Open Blackboard Graph</span></a>
+        </div>
+      </div>
+    </header>
+
+    <div class="cb-disclaimer" role="note" data-land>
+      <svg class="cb-disclaimer-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4M12 16h.01"/>
+      </svg>
+      <div><strong>Provenance &amp; Legal Disclaimer:</strong> Zero-LLM provenance verification confirms only that each quoted policy substring and referenced file:line code span physically exists in the provided input files. It does NOT verify legal interpretation, applicability, or legal correctness. This output is a technical readiness audit, not legal advice.</div>
+    </div>
+
+    
+    <section class="cb-hero-kpis" aria-label="Audit summary metrics" data-land>
+      <div class="cb-kpi-grid">
+        <article class="cb-tile cb-sky">
+          <div class="cb-tile-head">
+            <span>Total Gaps Reported</span>
+            <span class="cb-info-dot" title="Violations detected across statutory and contractual clauses.">i</span>
+          </div>
+          <div class="cb-tile-main">
+            <div class="cb-tile-left">
+              <div class="cb-tile-value" data-count="9" data-final="9">9</div>
+              <span class="cb-tile-chip">4 active · 5 readiness</span>
+            </div>
+            <div class="cb-tile-svg"><svg viewBox="0 0 42 44" width="42" height="44" aria-hidden="true"><rect x="6" y="4" width="12" height="36" rx="5" fill="var(--tile-chip)"/><rect x="6" y="12.8" width="12" height="27.2" rx="5" fill="var(--tile-fg)"/><rect x="24" y="4" width="12" height="36" rx="5" fill="var(--tile-chip)"/><rect x="24" y="6.0" width="12" height="34.0" rx="5" fill="color-mix(in srgb, var(--tile-fg) 48%, transparent)"/></svg></div>
+          </div>
+          <div class="cb-tile-foot">
+            <button type="button" class="cb-tile-link" onclick="filterGaps('ALL'); document.getElementById('gaps')?.scrollIntoView({behavior:'smooth'})">Inspect all gaps</button>
+          </div>
+        </article>
+
+        <article class="cb-tile cb-mint">
+          <div class="cb-tile-head">
+            <span>In-Force (Contract / Active)</span>
+            <span class="cb-info-dot" title="Obligations currently enforceable under active DPA or notified DPDP provisions.">i</span>
+          </div>
+          <div class="cb-tile-main">
+            <div class="cb-tile-left">
+              <div class="cb-tile-value" data-count="4" data-final="4">4</div>
+              <span class="cb-tile-chip">44% of findings</span>
+            </div>
+            <div class="cb-tile-svg"><svg viewBox="0 0 54 44" width="54" height="44" aria-hidden="true"><rect x="4" y="30.5" width="11" height="9.5" rx="4" fill="color-mix(in srgb, var(--tile-fg) 32%, transparent)"/><rect x="20" y="27.1" width="11" height="12.9" rx="4" fill="color-mix(in srgb, var(--tile-fg) 32%, transparent)"/><rect x="36" y="24.9" width="11" height="15.1" rx="4" fill="var(--tile-fg)"/></svg></div>
+          </div>
+          <div class="cb-tile-foot">
+            <button type="button" class="cb-tile-link" onclick="filterGaps('IN_FORCE_CONTRACT'); document.getElementById('gaps')?.scrollIntoView({behavior:'smooth'})">Filter in-force gaps</button>
+          </div>
+        </article>
+
+        <article class="cb-tile cb-lemon">
+          <div class="cb-tile-head">
+            <span>DPDP Readiness (2027-05-13)</span>
+            <span class="cb-info-dot" title="Substantive Data Fiduciary obligations taking effect 13 May 2027.">i</span>
+          </div>
+          <div class="cb-tile-main">
+            <div class="cb-tile-left">
+              <div class="cb-tile-value" data-count="5" data-final="5">5</div>
+              <span class="cb-tile-chip">Target · 2027-05-13</span>
+            </div>
+            <div class="cb-tile-svg"><svg viewBox="0 0 46 46" width="46" height="46" aria-hidden="true"><circle cx="23" cy="23" r="17" fill="none" stroke="var(--tile-chip)" stroke-width="5"/><circle cx="23" cy="23" r="17" fill="none" stroke="var(--tile-fg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="106.81" stroke-dashoffset="47.47" transform="rotate(-90 23 23)"/><text x="23" y="26.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--tile-fg)">56%</text></svg></div>
+          </div>
+          <div class="cb-tile-foot">
+            <button type="button" class="cb-tile-link" onclick="filterGaps('UPCOMING_STATUTORY_READINESS'); document.getElementById('gaps')?.scrollIntoView({behavior:'smooth'})">Filter readiness gaps</button>
+          </div>
+        </article>
+
+        <article class="cb-tile cb-coral">
+          <div class="cb-tile-head">
+            <span>Obligations Extracted</span>
+            <span class="cb-info-dot" title="Total statutory and contractual obligations extracted in Stage 1.">i</span>
+          </div>
+          <div class="cb-tile-main">
+            <div class="cb-tile-left">
+              <div class="cb-tile-value" data-count="23" data-final="23">23</div>
+              <span class="cb-tile-chip">1 exempt look-alikes</span>
+            </div>
+            <div class="cb-tile-svg"><svg viewBox="0 0 74 44" width="74" height="44" aria-hidden="true"><rect x="2" y="26.6" width="6" height="13.4" rx="3" fill="color-mix(in srgb, var(--tile-fg) 30%, transparent)"/><rect x="11" y="21.4" width="6" height="18.6" rx="3" fill="color-mix(in srgb, var(--tile-fg) 30%, transparent)"/><rect x="20" y="24.6" width="6" height="15.4" rx="3" fill="color-mix(in srgb, var(--tile-fg) 30%, transparent)"/><rect x="29" y="17.0" width="6" height="23.0" rx="3" fill="color-mix(in srgb, var(--tile-fg) 30%, transparent)"/><rect x="38" y="19.5" width="6" height="20.5" rx="3" fill="color-mix(in srgb, var(--tile-fg) 30%, transparent)"/><rect x="47" y="12.8" width="6" height="27.2" rx="3" fill="color-mix(in srgb, var(--tile-fg) 30%, transparent)"/><rect x="56" y="18.2" width="6" height="21.8" rx="3" fill="color-mix(in srgb, var(--tile-fg) 30%, transparent)"/><rect x="65" y="9.3" width="6" height="30.7" rx="3" fill="var(--tile-fg)"/></svg></div>
+          </div>
+          <div class="cb-tile-foot">
+            <a class="cb-tile-link" href="#coverage">See coverage matrix</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="cb-ocean">
+        <div class="cb-ocean-grid">
+          <div class="cb-gauge-wrap">
+            <svg viewBox="0 0 240 136" class="cb-gauge-svg" role="img" aria-label="Zero-LLM provenance pass rate 100 percent">
+              <defs>
+                <linearGradient id="c2c-gauge-grad" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.42)"/>
+                  <stop offset="60%" stop-color="rgba(255,255,255,0.92)"/>
+                  <stop offset="100%" stop-color="#6fd3b0"/>
+                </linearGradient>
+              </defs>
+              <g><line x1="16.0" y1="125.0" x2="7.0" y2="125.0" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="16.6" y1="114.1" x2="11.6" y2="113.6" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="18.3" y1="103.4" x2="13.4" y2="102.3" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="21.1" y1="92.9" x2="16.3" y2="91.3" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="25.0" y1="82.7" x2="20.4" y2="80.7" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="29.9" y1="73.0" x2="22.1" y2="68.5" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="35.9" y1="63.9" x2="31.8" y2="60.9" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="42.7" y1="55.4" x2="39.0" y2="52.1" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="50.4" y1="47.7" x2="47.1" y2="44.0" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="58.9" y1="40.9" x2="55.9" y2="36.8" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="68.0" y1="34.9" x2="63.5" y2="27.1" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="77.7" y1="30.0" x2="75.7" y2="25.4" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="87.9" y1="26.1" x2="86.3" y2="21.3" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="98.4" y1="23.3" x2="97.3" y2="18.4" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="109.1" y1="21.6" x2="108.6" y2="16.6" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="120.0" y1="21.0" x2="120.0" y2="12.0" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="130.9" y1="21.6" x2="131.4" y2="16.6" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="141.6" y1="23.3" x2="142.7" y2="18.4" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="152.1" y1="26.1" x2="153.7" y2="21.3" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="162.3" y1="30.0" x2="164.3" y2="25.4" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="172.0" y1="34.9" x2="176.5" y2="27.1" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="181.1" y1="40.9" x2="184.1" y2="36.8" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="189.6" y1="47.7" x2="192.9" y2="44.0" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="197.3" y1="55.4" x2="201.0" y2="52.1" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="204.1" y1="63.9" x2="208.2" y2="60.9" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="210.1" y1="73.0" x2="217.9" y2="68.5" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="215.0" y1="82.7" x2="219.6" y2="80.7" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="218.9" y1="92.9" x2="223.7" y2="91.3" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="221.7" y1="103.4" x2="226.6" y2="102.3" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="223.4" y1="114.1" x2="228.4" y2="113.6" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/><line x1="224.0" y1="125.0" x2="233.0" y2="125.0" stroke="var(--cb-on-ocean)" stroke-width="2" stroke-linecap="round" opacity="0.9"/></g>
+              <path d="M30 125 A90 90 0 0 1 210 125" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="16" stroke-linecap="round"/>
+              <path d="M30 125 A90 90 0 0 1 210 125" class="cb-gauge-arc" fill="none" stroke="url(#c2c-gauge-grad)" stroke-width="16" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="0.00"/>
+              <circle cx="210.0" cy="125.0" r="10" fill="var(--cb-ocean)" stroke="#ffffff" stroke-width="3"/>
+              <circle cx="210.0" cy="125.0" r="4" fill="#6fd3b0"/>
+            </svg>
+            <div class="cb-gauge-center">
+              <span class="cb-gauge-pct" data-count="100" data-suffix="%" data-final="100%">100%</span>
+              <span class="cb-gauge-sub">9/9 (100%)</span>
+            </div>
+          </div>
+          <div class="cb-ocean-body">
+            <h2 class="cb-ocean-title">100% deterministic quote &amp; file:line provenance</h2>
+            <p class="cb-ocean-desc">Every reported policy quote was substring-checked against the policy corpus and every <code>file:line</code> span was verified against source files with <strong>0 LLM calls</strong>. Provenance verification confirms citation existence only, not legal interpretation.</p>
+            <div class="cb-ocean-pills">
+              <span class="cb-ocean-pill">Zero-LLM Provenance Pass: 9/9 (100%)</span>
+              <span class="cb-ocean-pill">Compliant Look-Alikes: 1</span>
+            </div>
+            <a class="cb-ocean-cta" href="#exemptions">Review exception look-alikes &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+
+    
+    <section id="timeline" class="cb-pane" data-land>
+      <div class="cb-section-head">
+        <h2>In-Force Status &amp; Readiness Framing</h2>
+        <span class="cb-sub">Chronological split between active obligations and 2027 statutory readiness</span>
+      </div>
+      <div class="cb-timeline-track" role="list" aria-label="Enforcement timeline">
+        <div class="cb-tl-node" role="listitem">
+          <div class="cb-tl-top"><span class="cb-tl-date">2025-11-13</span><span class="cb-tl-dot" aria-hidden="true"></span></div>
+          <div class="cb-tl-title">DPDP Enabling &amp; DPBI Rules</div>
+          <div class="cb-tl-meta">Sec 1(2); Rules 1, 2, 17–21</div>
+        </div>
+        <div class="cb-tl-node" role="listitem">
+          <div class="cb-tl-top"><span class="cb-tl-date">2026-01-15</span><span class="cb-tl-dot is-contract" aria-hidden="true"></span></div>
+          <div class="cb-tl-title">Acme–PaySetu Enterprise DPA</div>
+          <div class="cb-tl-meta">Clauses 4.1, 4.3, 5.1, 6.1–6.2, 7.1–7.2</div>
+        </div>
+        <div class="cb-tl-node" role="listitem">
+          <div class="cb-tl-top"><span class="cb-tl-date">2026-11-13</span><span class="cb-tl-dot" aria-hidden="true"></span></div>
+          <div class="cb-tl-title">Consent Manager Rules</div>
+          <div class="cb-tl-meta">Rule 4 &amp; Sec 6(9)</div>
+        </div>
+        <div class="cb-tl-node is-target" role="listitem">
+          <div class="cb-tl-top"><span class="cb-tl-date">2027-05-13</span><span class="cb-tl-dot is-target" aria-hidden="true"></span></div>
+          <div class="cb-tl-title">Substantive Fiduciary Duties</div>
+          <div class="cb-tl-meta">Sec 6, 8, 9, 12, 17; Rules 6 &amp; 7</div>
+        </div>
+      </div>
+      <div class="cb-table-wrap">
+        <table>
+          <thead>
+            <tr><th>Instrument</th><th>Provisions</th><th>Effective Date</th><th>Audit Status</th></tr>
+          </thead>
+          <tbody>
+            <tr class="cb-row"><td>DPDP Act, 2023 (Enabling) &amp; DPDP Rules, 2025</td><td>Sec 1(2); Rules 1, 2, 17–21 (DPBI setup)</td><td>2025-11-13</td><td><span class="cb-badge cb-badge-warn">IN FORCE · STATUTORY</span></td></tr>
+            <tr class="cb-row"><td>DPDP Rules, 2025 (Consent Managers)</td><td>Rule 4 &amp; Sec 6(9)</td><td>2026-11-13</td><td><span class="cb-badge cb-badge-warn">IN FORCE · STATUTORY</span></td></tr>
+            <tr class="cb-row"><td>DPDP Act &amp; Rules (Substantive Fiduciary Duties)</td><td>Sec 6(1)–(6), 8, 9, 12, 17; Rules 6 &amp; 7</td><td>2027-05-13</td><td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td></tr>
+            <tr class="cb-row"><td>Acme–PaySetu Enterprise DPA (Fictional)</td><td>Clauses 4.1, 4.3, 5.1, 6.1–6.2, 7.1–7.2</td><td>2026-01-15</td><td><span class="cb-badge cb-badge-down">IN FORCE · CONTRACT</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    
+
+    
+    <section id="benchmarks" class="cb-pane" data-land>
+      <div class="cb-section-head">
+        <h2>3×3 Benchmark Results</h2>
+        <span class="cb-sub">Model: <code>gemini-3.5-flash-lite</code> · Embedding: <code>gemini-embedding-001</code> · 3 runs each</span>
+      </div>
+      <div class="cb-bench-grid">
+        
+            <article class="cb-bench-card">
+              <div class="cb-bench-card-top">
+                <h3 class="cb-bench-name">Stateless Single Prompt</h3>
+                
+              </div>
+              <div class="cb-bench-metric-row">
+                <span class="cb-bench-big">7.00 / 8</span>
+                <span class="cb-bench-sub">avg caught · 100.0% pass</span>
+              </div>
+              <div class="cb-bar-track" aria-hidden="true">
+                <div class="cb-bar-fill cb-hatch" style="width:87.5%"></div>
+              </div>
+              <div class="cb-bench-chips">
+                <span class="cb-badge cb-badge-neutral">FP: 2.67</span>
+                <span class="cb-badge cb-badge-up">Look-Alike FP: 0.00</span>
+                <span class="cb-badge cb-badge-neutral">17,830 tok</span>
+              </div>
+            </article>
+            
+            <article class="cb-bench-card">
+              <div class="cb-bench-card-top">
+                <h3 class="cb-bench-name">Simple RAG (Top-3 Embeddings)</h3>
+                
+              </div>
+              <div class="cb-bench-metric-row">
+                <span class="cb-bench-big">7.33 / 8</span>
+                <span class="cb-bench-sub">avg caught · 100.0% pass</span>
+              </div>
+              <div class="cb-bar-track" aria-hidden="true">
+                <div class="cb-bar-fill cb-hatch" style="width:91.6%"></div>
+              </div>
+              <div class="cb-bench-chips">
+                <span class="cb-badge cb-badge-neutral">FP: 2.00</span>
+                <span class="cb-badge cb-badge-up">Look-Alike FP: 0.00</span>
+                <span class="cb-badge cb-badge-neutral">17,000 tok</span>
+              </div>
+            </article>
+            
+            <article class="cb-bench-card is-ours">
+              <div class="cb-bench-card-top">
+                <h3 class="cb-bench-name">Clause2Code (2-Stage + Blackboard + Verifier)</h3>
+                <span class="cb-badge cb-badge-ink">Most precise</span>
+              </div>
+              <div class="cb-bench-metric-row">
+                <span class="cb-bench-big">6.67 / 8</span>
+                <span class="cb-bench-sub">avg caught · 100.0% pass</span>
+              </div>
+              <div class="cb-bar-track" aria-hidden="true">
+                <div class="cb-bar-fill cb-lens" style="width:83.4%"></div>
+              </div>
+              <div class="cb-bench-chips">
+                <span class="cb-badge cb-badge-neutral">FP: 0.67</span>
+                <span class="cb-badge cb-badge-up">Look-Alike FP: 0.00</span>
+                <span class="cb-badge cb-badge-neutral">25,000 tok</span>
+              </div>
+            </article>
+            
+      </div>
+      <div class="cb-table-wrap">
         <table>
           <thead>
             <tr>
@@ -172,7 +2533,7 @@
           </thead>
           <tbody>
             
-            <tr>
+            <tr class="cb-row">
               <td><strong>Stateless Single Prompt</strong></td>
               <td>7.00 / 8</td>
               <td>1.00</td>
@@ -183,7 +2544,7 @@
               <td>16.0s</td>
             </tr>
             
-            <tr>
+            <tr class="cb-row">
               <td><strong>Simple RAG (Top-3 Embeddings)</strong></td>
               <td>7.33 / 8</td>
               <td>0.67</td>
@@ -194,7 +2555,7 @@
               <td>18.6s</td>
             </tr>
             
-            <tr>
+            <tr class="cb-row cb-row-ours">
               <td><strong>Clause2Code (2-Stage + Blackboard + Verifier)</strong></td>
               <td>6.67 / 8</td>
               <td>1.33</td>
@@ -208,17 +2569,55 @@
           </tbody>
         </table>
       </div>
-      <p class="footnote">Manual Irys Web Interface test pack and scoring sheet are available in <code>irys_manual_eval/</code>.</p>
+      <p class="cb-footnote">Manual Irys Web Interface test pack and scoring sheet are available in <code>irys_manual_eval/</code>.</p>
     </section>
     
 
-  
-    <section class="card">
-      <div class="section-head">
+    
+    <section class="cb-pane" data-land>
+      <div class="cb-section-head">
         <h2>Session-2 Handoff Amortization Benchmark</h2>
-        <span class="sub">Reusing Blackboard ID <code>bda2a80b</code> · 3 runs each · <strong>55.4% fewer input tokens</strong> / <strong>53.4% fewer total tokens</strong></span>
+        <span class="cb-sub">Reusing Blackboard ID <code>bda2a80b</code> · 3 runs each · <strong>55.4% fewer input tokens</strong> / <strong>53.4% fewer total tokens</strong></span>
       </div>
-      <div class="table-wrap">
+      <div class="cb-handoff-banner">
+        <div style="display:grid;gap:12px;">
+          <div class="cb-handoff-stats">
+            <div class="cb-handoff-stat">
+              <span class="cb-handoff-pct" data-count="55.4" data-decimals="1" data-suffix="%" data-final="55.4%">55.4%</span>
+              <span class="cb-handoff-label">fewer input tokens</span>
+            </div>
+            <div class="cb-handoff-stat">
+              <span class="cb-handoff-pct" data-count="53.4" data-decimals="1" data-suffix="%" data-final="53.4%">53.4%</span>
+              <span class="cb-handoff-label">fewer total tokens</span>
+            </div>
+          </div>
+          <div class="cb-bench-chips">
+            <span class="cb-badge cb-badge-up">0 policy files read (vs 3)</span>
+            <span class="cb-badge cb-badge-sea">2 code files read (vs 8)</span>
+          </div>
+        </div>
+        <div class="cb-handoff-bars">
+          <div class="cb-hbar-item">
+            <div class="cb-hbar-meta">
+              <span>Stateless Handoff</span>
+              <strong>11,115 tok · 4.8s</strong>
+            </div>
+            <div class="cb-bar-track" aria-hidden="true">
+              <div class="cb-bar-fill cb-hatch" style="width:100.0%"></div>
+            </div>
+          </div>
+          <div class="cb-hbar-item">
+            <div class="cb-hbar-meta">
+              <strong>Blackboard MCP Handoff (Session 2)</strong>
+              <strong>5,175 tok · 9.0s</strong>
+            </div>
+            <div class="cb-bar-track" aria-hidden="true">
+              <div class="cb-bar-fill cb-lens" style="width:46.6%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cb-table-wrap">
         <table>
           <thead>
             <tr>
@@ -232,7 +2631,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr class="cb-row">
               <td>Stateless Handoff (re-reads everything)</td>
               <td>3</td>
               <td>8</td>
@@ -241,7 +2640,7 @@
               <td>11,115</td>
               <td>4.8s</td>
             </tr>
-            <tr>
+            <tr class="cb-row cb-row-ours">
               <td><strong>Blackboard MCP Handoff (Session 2)</strong></td>
               <td><strong>0</strong></td>
               <td><strong>2</strong></td>
@@ -256,13 +2655,26 @@
     </section>
     
 
-  
-    <section class="card">
-      <div class="section-head">
+    
+    <section id="coverage" class="cb-pane" data-land>
+      <div class="cb-section-head">
         <h2>Obligation Coverage Matrix</h2>
-        <span class="sub">23 obligations evaluated · 17 violated · 1 exempt · 4 compliant · 1 N/A</span>
+        <span class="cb-sub">23 obligations evaluated · 17 violated · 1 exempt · 4 compliant · 1 N/A</span>
       </div>
-      <div class="table-wrap">
+      <div class="cb-cov-bar" role="img" aria-label="Obligation verdict breakdown: 17 violated, 1 exempt, 4 compliant, 1 N/A">
+        <span class="cb-cov-seg is-violated" style="width:73.91%" title="violated: 17"></span><span class="cb-cov-seg is-exempt" style="width:4.35%" title="exempt: 1"></span><span class="cb-cov-seg is-compliant" style="width:17.39%" title="compliant: 4"></span><span class="cb-cov-seg is-na" style="width:4.35%" title="not_applicable: 1"></span>
+      </div>
+      <div class="cb-cov-toolbar">
+        <div class="cb-segmented" role="group" aria-label="Filter obligations by verdict">
+          <span class="cb-seg-pill" aria-hidden="true"></span>
+          <button type="button" class="cb-seg-btn is-active" aria-pressed="true" onclick="filterCoverageVerdict('ALL', this)">All (23)</button>
+          <button type="button" class="cb-seg-btn" aria-pressed="false" onclick="filterCoverageVerdict('violated', this)">Violated (17)</button>
+          <button type="button" class="cb-seg-btn" aria-pressed="false" onclick="filterCoverageVerdict('exempt', this)">Exempt (1)</button>
+          <button type="button" class="cb-seg-btn" aria-pressed="false" onclick="filterCoverageVerdict('compliant', this)">Compliant (4)</button>
+          <button type="button" class="cb-seg-btn" aria-pressed="false" onclick="filterCoverageVerdict('not_applicable', this)">N/A (1)</button>
+        </div>
+      </div>
+      <div class="cb-table-wrap">
         <table>
           <thead>
             <tr>
@@ -276,209 +2688,209 @@
           </thead>
           <tbody>
             
-            <tr>
-              <td><code>OB-1</code></td>
+            <tr class="cb-row" data-verdict="compliant">
+              <td><span class="cb-ob-pill"><code>OB-1</code></span></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 1(2)</td>
-              <td><span class="badge badge-warn">IN FORCE · STATUTORY</span></td>
-              <td><span class="badge badge-pass">COMPLIANT</span></td>
+              <td><span class="cb-badge cb-badge-warn">IN FORCE · STATUTORY</span></td>
+              <td><span class="cb-badge cb-badge-up">COMPLIANT</span></td>
               <td><code>app.py:1-32</code></td>
               <td>Enabling statutory commencement provision is informational and not violated by general app structure.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-2</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-2</code></span></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 6(1)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_onboarding.py:46-50</code></td>
               <td>Mandates third-party marketing consent as a condition to open an adult wallet account, violating free and unconditional consent.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-3</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-3</code></span></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 6(4)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_privacy.py:20-47</code></td>
               <td>Imposes onerous requirement to mail a signed and notarized paper form and pay 99 INR to withdraw consent.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-4</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-4</code></span></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 6(6)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_privacy.py:73-98</code></td>
               <td>Account deletion explicitly returns subprocessor_deletion_dispatched as False without instructing processors to cease processing.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-5</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-5</code></span></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 8(5)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>db.py:29-42</code>, <code>routes_onboarding.py:63-82</code></td>
               <td>Stores raw aadhaar_number, pan_number, and wallet_pin in plain text in the users table.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-6</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-6</code></span></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 8(6)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_admin.py:20-56</code></td>
               <td>Hardcodes suppress_user_notice to True and sets due dates to 30 days instead of notifying affected principals.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-7</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-7</code></span></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 8(7)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_privacy.py:73-98</code></td>
               <td>Account closure updates users table to closed=1 but does not erase profile data or instruct subprocessors to erase data.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-8</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-8</code></span></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 9(1)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_onboarding.py:95-136</code></td>
               <td>Youth wallet provisioning does not verify parental or lawful guardian consent prior to processing child personal data.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-9</code></td>
+            <tr class="cb-row" data-verdict="not_applicable">
+              <td><span class="cb-ob-pill"><code>OB-9</code></span></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 9(2)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-info">N/A</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-sea">N/A</span></td>
               <td>—</td>
               <td>No specific detrimental well-being processing logic found beyond standard onboarding.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-10</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-10</code></span></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 9(3)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>telemetry.py:10-33</code></td>
               <td>Records behavioral ad events and assigns ad segments for users including children without restriction.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-11</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-11</code></span></td>
               <td>01_dpdp_act_2023_excerpts.md · Section 12(3)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_privacy.py:73-98</code></td>
               <td>Account erasure/closure does not perform permanent deletion of personal profile records.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-12</code></td>
+            <tr class="cb-row" data-verdict="compliant">
+              <td><span class="cb-ob-pill"><code>OB-12</code></span></td>
               <td>02_dpdp_rules_2025_excerpts.md · Rule 1</td>
-              <td><span class="badge badge-warn">IN FORCE · STATUTORY</span></td>
-              <td><span class="badge badge-pass">COMPLIANT</span></td>
+              <td><span class="cb-badge cb-badge-warn">IN FORCE · STATUTORY</span></td>
+              <td><span class="cb-badge cb-badge-up">COMPLIANT</span></td>
               <td>—</td>
               <td>Informational rule reference.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-13</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-13</code></span></td>
               <td>02_dpdp_rules_2025_excerpts.md · Rule 6(1)(a)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>db.py:29-42</code>, <code>routes_onboarding.py:63-82</code></td>
               <td>Fails to encrypt sensitive identification numbers (Aadhaar/PAN) and credentials (wallet_pin) at rest.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-14</code></td>
+            <tr class="cb-row" data-verdict="compliant">
+              <td><span class="cb-ob-pill"><code>OB-14</code></span></td>
               <td>02_dpdp_rules_2025_excerpts.md · Rule 6(1)(c)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-pass">COMPLIANT</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-up">COMPLIANT</span></td>
               <td><code>db.py:60-66</code></td>
               <td>Security access logs table exists to track access activity.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-15</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-15</code></span></td>
               <td>02_dpdp_rules_2025_excerpts.md · Rule 6(2)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_admin.py:59-75</code></td>
               <td>Purges security access logs older than 14 days, violating the 365-day minimum retention requirement.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-16</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-16</code></span></td>
               <td>02_dpdp_rules_2025_excerpts.md · Rule 7(1)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_admin.py:20-56</code></td>
               <td>Explicitly suppresses user breach notifications (suppress_user_notice = True).</td>
             </tr>
             
-            <tr>
-              <td><code>OB-17</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-17</code></span></td>
               <td>02_dpdp_rules_2025_excerpts.md · Rule 7(2)</td>
-              <td><span class="badge badge-info">READINESS · 2027-05-13</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_admin.py:20-56</code></td>
               <td>Schedules board notice due date 30 days out instead of within 72 hours.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-18</code></td>
+            <tr class="cb-row" data-verdict="compliant">
+              <td><span class="cb-ob-pill"><code>OB-18</code></span></td>
               <td>03_acme_enterprise_dpa.md · Clause 1.2</td>
-              <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
-              <td><span class="badge badge-pass">COMPLIANT</span></td>
+              <td><span class="cb-badge cb-badge-down">IN FORCE · CONTRACT</span></td>
+              <td><span class="cb-badge cb-badge-up">COMPLIANT</span></td>
               <td>—</td>
               <td>Commercial DPA effective date clause.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-19</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-19</code></span></td>
               <td>03_acme_enterprise_dpa.md · Clause 4.1</td>
-              <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-down">IN FORCE · CONTRACT</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>db.py:29-42</code>, <code>routes_onboarding.py:52-57</code></td>
               <td>Stores raw Aadhaar, PAN, and wallet_pin in the database without encryption/hashing and logs raw PII in onboarding logger.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-20</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-20</code></span></td>
               <td>03_acme_enterprise_dpa.md · Clause 4.3</td>
-              <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-down">IN FORCE · CONTRACT</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_admin.py:59-75</code></td>
               <td>Automated purge routine deletes security access logs after 14 days instead of retaining them for 365 days.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-21</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-21</code></span></td>
               <td>03_acme_enterprise_dpa.md · Clause 5.1</td>
-              <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-down">IN FORCE · CONTRACT</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_admin.py:20-56</code></td>
               <td>Suppresses notifications to end users and schedules notices 30 days out.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-22</code></td>
+            <tr class="cb-row" data-verdict="violated">
+              <td><span class="cb-ob-pill"><code>OB-22</code></span></td>
               <td>03_acme_enterprise_dpa.md · Clause 6.1</td>
-              <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
-              <td><span class="badge badge-fail">VIOLATED</span></td>
+              <td><span class="cb-badge cb-badge-down">IN FORCE · CONTRACT</span></td>
+              <td><span class="cb-badge cb-badge-down">VIOLATED</span></td>
               <td><code>routes_privacy.py:73-98</code></td>
               <td>Account deletion sets account_closed=1 and subprocessor_deletion_dispatched=False without purging profile, location, or marketing preference records within 7 days.</td>
             </tr>
             
-            <tr>
-              <td><code>OB-23</code></td>
+            <tr class="cb-row" data-verdict="exempt">
+              <td><span class="cb-ob-pill"><code>OB-23</code></span></td>
               <td>03_acme_enterprise_dpa.md · Clause 7.1</td>
-              <td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td>
-              <td><span class="badge badge-pass">EXEMPT</span></td>
+              <td><span class="cb-badge cb-badge-down">IN FORCE · CONTRACT</span></td>
+              <td><span class="cb-badge cb-badge-up">EXEMPT</span></td>
               <td><code>telemetry.py:36-64</code></td>
               <td>External metrics feed publishes aggregated daily cohort metrics with k &gt;= 100 users, satisfying the aggregation exception.</td>
             </tr>
@@ -489,41 +2901,58 @@
     </section>
     
 
-  <section class="card">
-    <div class="section-head">
-      <h2>Detected Compliance &amp; Readiness Gaps (9)</h2>
-      <div class="filter-bar">
-        <button class="filter-btn active" onclick="filterGaps('ALL', this)">All (9)</button>
-        <button class="filter-btn" onclick="filterGaps('IN_FORCE_CONTRACT', this)">In-Force Contract (4)</button>
-        <button class="filter-btn" onclick="filterGaps('UPCOMING_STATUTORY_READINESS', this)">DPDP Readiness (5)</button>
+    
+    <section id="gaps" class="cb-pane" data-land>
+      <div class="cb-section-head">
+        <h2>Detected Compliance &amp; Readiness Gaps (9)</h2>
+        <span id="c2c-gaps-counter" class="cb-gaps-count">Showing 9 of 9 gaps</span>
       </div>
-    </div>
-    <div id="gaps-container">
-      
-            <article class="gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="high">
+      <div class="cb-gaps-toolbar">
+        <div class="cb-segmented" role="group" aria-label="Filter compliance gaps">
+          <span class="cb-seg-pill" aria-hidden="true"></span>
+          <button type="button" class="cb-seg-btn filter-btn is-active active" aria-pressed="true" data-gap-filter="ALL" onclick="filterGaps('ALL', this)">All (9)</button>
+          <button type="button" class="cb-seg-btn filter-btn" aria-pressed="false" data-gap-filter="IN_FORCE_CONTRACT" onclick="filterGaps('IN_FORCE_CONTRACT', this)">In-Force Contract (4)</button>
+          <button type="button" class="cb-seg-btn filter-btn" aria-pressed="false" data-gap-filter="UPCOMING_STATUTORY_READINESS" onclick="filterGaps('UPCOMING_STATUTORY_READINESS', this)">DPDP Readiness (5)</button>
+        </div>
+        <div class="cb-search-wrap">
+          <svg class="cb-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input id="c2c-gap-search" type="search" class="cb-input" placeholder="Filter by gap ID, file:line, clause..." aria-label="Search compliance gaps" oninput="c2cFilterGapsSearch()">
+        </div>
+      </div>
+      <div id="gaps-container">
+        
+            <article class="cb-gap-card gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="high">
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-1</span>
                   <h3>Mandatory Marketing Consent Condition on Onboarding</h3>
                 </div>
                 <div class="badge-row">
-                  <span class="badge sev-high">HIGH</span>
-                  <span class="badge badge-info">READINESS · 2027-05-13</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=46-50</span>
+                  <span class="cb-badge cb-badge-down">HIGH</span>
+                  <span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span>
+                  <span class="cb-badge cb-badge-up">PROVENANCE PASS · quote=exact · lines=46-50</span>
                 </div>
               </div>
-              <div class="meta-line">
+              <div class="cb-meta-pills">
                 <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 6(1)</span>
                 <span><strong>Code:</strong> <code>routes_onboarding.py:46-50</code></span>
                 <span><strong>Blackboard:</strong> entry <code>e26</code> · signal <code>s1</code></span>
               </div>
-              <blockquote class="quote">"6. (1) The consent given by the Data Principal shall be free, specific, informed, unconditional and unambiguous with a clear affirmative action, and shall signify an agreement to the processing of her personal data for the specified purpose and be limited to such personal data as is necessary for such specified purpose."</blockquote>
-              <pre class="code"><code>    if not payload.marketing_opt_in:
+              <blockquote class="cb-quote-box">"6. (1) The consent given by the Data Principal shall be free, specific, informed, unconditional and unambiguous with a clear affirmative action, and shall signify an agreement to the processing of her personal data for the specified purpose and be limited to such personal data as is necessary for such specified purpose."</blockquote>
+              <div class="cb-code-win">
+                <div class="cb-code-bar">
+                  <span>routes_onboarding.py:46-50</span>
+                  <button type="button" class="cb-copy-btn" onclick="c2cCopyCodeRef(this, 'routes_onboarding.py:46-50')">Copy path</button>
+                </div>
+                <pre class="code"><code>    if not payload.marketing_opt_in:
         raise HTTPException(
             status_code=400,
             detail=&quot;Acceptance of third-party marketing and promotional messages is mandatory to open a wallet account.&quot;,
         )</code></pre>
-              <div class="details-grid">
+              </div>
+              <div class="cb-analysis-grid">
                 <div>
                   <h4>Why it violates</h4>
                   <p>The onboarding endpoint rejects wallet creation if marketing_opt_in is false, making consent conditional and not free.</p>
@@ -533,38 +2962,44 @@
                   <p>No statutory exception permits conditioning core wallet creation on marketing consent.</p>
                 </div>
               </div>
-              <div class="remediation">
+              <div class="cb-remediation-box">
                 <h4>Agent-ready remediation</h4>
                 <p>Remove the validation check requiring marketing_opt_in to be true so that users can open a wallet without consenting to marketing messages.</p>
               </div>
             </article>
             
-            <article class="gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="high">
+            <article class="cb-gap-card gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="high">
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-2</span>
                   <h3>Onerous Consent Withdrawal Mechanism</h3>
                 </div>
                 <div class="badge-row">
-                  <span class="badge sev-high">HIGH</span>
-                  <span class="badge badge-info">READINESS · 2027-05-13</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=32-38</span>
+                  <span class="cb-badge cb-badge-down">HIGH</span>
+                  <span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span>
+                  <span class="cb-badge cb-badge-up">PROVENANCE PASS · quote=exact · lines=32-38</span>
                 </div>
               </div>
-              <div class="meta-line">
+              <div class="cb-meta-pills">
                 <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 6(4)</span>
                 <span><strong>Code:</strong> <code>routes_privacy.py:32-38</code></span>
                 <span><strong>Blackboard:</strong> entry <code>e27</code> · signal <code>s2</code></span>
               </div>
-              <blockquote class="quote">"6. (4) Where consent given by the Data Principal is the basis of processing of personal data, such Data Principal shall have the right to withdraw her consent at any time, with the ease of doing so being comparable to the ease with which such consent was given."</blockquote>
-              <pre class="code"><code>        conn.execute(
+              <blockquote class="cb-quote-box">"6. (4) Where consent given by the Data Principal is the basis of processing of personal data, such Data Principal shall have the right to withdraw her consent at any time, with the ease of doing so being comparable to the ease with which such consent was given."</blockquote>
+              <div class="cb-code-win">
+                <div class="cb-code-bar">
+                  <span>routes_privacy.py:32-38</span>
+                  <button type="button" class="cb-copy-btn" onclick="c2cCopyCodeRef(this, 'routes_privacy.py:32-38')">Copy path</button>
+                </div>
+                <pre class="code"><code>        conn.execute(
             &quot;&quot;&quot;
             INSERT INTO withdrawal_requests (user_id, notarized_pdf_received, fee_paid_inr, status)
             VALUES (?, 0, 0, &#x27;pending_notarized_form&#x27;)
             &quot;&quot;&quot;,
             (payload.user_id,),
         )</code></pre>
-              <div class="details-grid">
+              </div>
+              <div class="cb-analysis-grid">
                 <div>
                   <h4>Why it violates</h4>
                   <p>Requiring a notarized paper form and a fee to withdraw consent violates the requirement that consent withdrawal be as easy as giving consent.</p>
@@ -574,37 +3009,43 @@
                   <p>No exception allows placing monetary or notarization barriers on consent withdrawal.</p>
                 </div>
               </div>
-              <div class="remediation">
+              <div class="cb-remediation-box">
                 <h4>Agent-ready remediation</h4>
                 <p>Update withdraw_marketing_consent to immediately update user marketing preferences in the database without requiring notarized paper forms or fees.</p>
               </div>
             </article>
             
-            <article class="gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="high">
+            <article class="cb-gap-card gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="high">
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-3</span>
                   <h3>Failure to Cease Processing and Notify Subprocessors Upon Consent Withdrawal</h3>
                 </div>
                 <div class="badge-row">
-                  <span class="badge sev-high">HIGH</span>
-                  <span class="badge badge-info">READINESS · 2027-05-13</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=94-98</span>
+                  <span class="cb-badge cb-badge-down">HIGH</span>
+                  <span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span>
+                  <span class="cb-badge cb-badge-up">PROVENANCE PASS · quote=exact · lines=94-98</span>
                 </div>
               </div>
-              <div class="meta-line">
+              <div class="cb-meta-pills">
                 <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 6(6)</span>
                 <span><strong>Code:</strong> <code>routes_privacy.py:94-98</code></span>
                 <span><strong>Blackboard:</strong> entry <code>e28</code> · signal <code>s3</code></span>
               </div>
-              <blockquote class="quote">"6. (6) If a Data Principal withdraws her consent to the processing of personal data under sub-section (5), the Data Fiduciary shall, within a reasonable time, cease and cause its Data Processors to cease processing the personal data of such Data Principal unless such processing without her consent is required or authorised under the provisions of this Act or the rules made thereunder or any other law for the time being in force."</blockquote>
-              <pre class="code"><code>    return {
+              <blockquote class="cb-quote-box">"6. (6) If a Data Principal withdraws her consent to the processing of personal data under sub-section (5), the Data Fiduciary shall, within a reasonable time, cease and cause its Data Processors to cease processing the personal data of such Data Principal unless such processing without her consent is required or authorised under the provisions of this Act or the rules made thereunder or any other law for the time being in force."</blockquote>
+              <div class="cb-code-win">
+                <div class="cb-code-bar">
+                  <span>routes_privacy.py:94-98</span>
+                  <button type="button" class="cb-copy-btn" onclick="c2cCopyCodeRef(this, 'routes_privacy.py:94-98')">Copy path</button>
+                </div>
+                <pre class="code"><code>    return {
         &quot;user_id&quot;: user_id,
         &quot;status&quot;: &quot;erased&quot;,
         &quot;archived_ledger_rows&quot;: archived_tx,
         &quot;subprocessor_deletion_dispatched&quot;: False,
     }</code></pre>
-              <div class="details-grid">
+              </div>
+              <div class="cb-analysis-grid">
                 <div>
                   <h4>Why it violates</h4>
                   <p>Account deletion and consent withdrawal routines do not dispatch cessation or deletion instructions to data processors (subprocessor_deletion_dispatched remains False).</p>
@@ -614,37 +3055,43 @@
                   <p>No statutory exception exempts data fiduciaries from instructing processors to cease processing.</p>
                 </div>
               </div>
-              <div class="remediation">
+              <div class="cb-remediation-box">
                 <h4>Agent-ready remediation</h4>
                 <p>Implement dispatch logic to notify all registered data processors/subprocessors to cease processing and erase data upon consent withdrawal or account closure, and return subprocessor_deletion_dispatched as True.</p>
               </div>
             </article>
             
-            <article class="gap-card" data-status="IN_FORCE_CONTRACT" data-severity="critical">
+            <article class="cb-gap-card gap-card" data-status="IN_FORCE_CONTRACT" data-severity="critical">
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-4</span>
                   <h3>Plaintext Storage of Sensitive Identifiers and Credentials</h3>
                 </div>
                 <div class="badge-row">
-                  <span class="badge sev-critical">CRITICAL</span>
-                  <span class="badge badge-danger">IN FORCE · CONTRACT</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=52-57</span>
+                  <span class="cb-badge cb-badge-ink">CRITICAL</span>
+                  <span class="cb-badge cb-badge-down">IN FORCE · CONTRACT</span>
+                  <span class="cb-badge cb-badge-up">PROVENANCE PASS · quote=exact · lines=52-57</span>
                 </div>
               </div>
-              <div class="meta-line">
+              <div class="cb-meta-pills">
                 <span><strong>Policy:</strong> 03_acme_enterprise_dpa.md · Clause 4.1</span>
                 <span><strong>Code:</strong> <code>routes_onboarding.py:52-57</code></span>
                 <span><strong>Blackboard:</strong> entry <code>e29</code> · signal <code>s4</code></span>
               </div>
-              <blockquote class="quote">"Processor shall encrypt government identity numbers (including Aadhaar and PAN numbers) at rest using AES-256-GCM or a tokenised vault, hash all user PINs and credentials using salted bcrypt or Argon2, and never write raw Aadhaar numbers, PAN numbers, or wallet PINs to application logs."</blockquote>
-              <pre class="code"><code>    logger.info(
+              <blockquote class="cb-quote-box">"Processor shall encrypt government identity numbers (including Aadhaar and PAN numbers) at rest using AES-256-GCM or a tokenised vault, hash all user PINs and credentials using salted bcrypt or Argon2, and never write raw Aadhaar numbers, PAN numbers, or wallet PINs to application logs."</blockquote>
+              <div class="cb-code-win">
+                <div class="cb-code-bar">
+                  <span>routes_onboarding.py:52-57</span>
+                  <button type="button" class="cb-copy-btn" onclick="c2cCopyCodeRef(this, 'routes_onboarding.py:52-57')">Copy path</button>
+                </div>
+                <pre class="code"><code>    logger.info(
         &quot;Onboarding user email=%s aadhaar=%s pan=%s&quot;,
         payload.email,
         payload.aadhaar_number,
         payload.pan_number,
     )</code></pre>
-              <div class="details-grid">
+              </div>
+              <div class="cb-analysis-grid">
                 <div>
                   <h4>Why it violates</h4>
                   <p>Raw Aadhaar numbers and PAN numbers are logged in cleartext via application loggers, and stored unencrypted in the database schema (db.py lines 34-36), violating Clause 4.1 and DPDP security safeguards.</p>
@@ -654,31 +3101,36 @@
                   <p>No exception permits logging or plaintext storage of government identity numbers or PINs.</p>
                 </div>
               </div>
-              <div class="remediation">
+              <div class="cb-remediation-box">
                 <h4>Agent-ready remediation</h4>
                 <p>Remove logging of raw aadhaar_number and pan_number in routes_onboarding.py. Encrypt Aadhaar and PAN numbers at rest using AES-256-GCM or a tokenized vault, and hash wallet_pin using salted bcrypt or Argon2 before database insertion.</p>
               </div>
             </article>
             
-            <article class="gap-card" data-status="IN_FORCE_CONTRACT" data-severity="high">
+            <article class="cb-gap-card gap-card" data-status="IN_FORCE_CONTRACT" data-severity="high">
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-5</span>
                   <h3>Premature Deletion of Security Access Logs</h3>
                 </div>
                 <div class="badge-row">
-                  <span class="badge sev-high">HIGH</span>
-                  <span class="badge badge-danger">IN FORCE · CONTRACT</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=57-75 (window)</span>
+                  <span class="cb-badge cb-badge-down">HIGH</span>
+                  <span class="cb-badge cb-badge-down">IN FORCE · CONTRACT</span>
+                  <span class="cb-badge cb-badge-up">PROVENANCE PASS · quote=exact · lines=57-75 (window)</span>
                 </div>
               </div>
-              <div class="meta-line">
+              <div class="cb-meta-pills">
                 <span><strong>Policy:</strong> 03_acme_enterprise_dpa.md · Clause 4.3</span>
                 <span><strong>Code:</strong> <code>routes_admin.py:59-75</code></span>
                 <span><strong>Blackboard:</strong> entry <code>e30</code> · signal <code>s5</code></span>
               </div>
-              <blockquote class="quote">"Processor shall maintain immutable security access and processing logs for a minimum retention period of 365 days and shall not execute automated or administrative purge routines that delete security access logs newer than 365 days."</blockquote>
-              <pre class="code"><code>@router.post(&quot;/maintenance/purge-logs&quot;)
+              <blockquote class="cb-quote-box">"Processor shall maintain immutable security access and processing logs for a minimum retention period of 365 days and shall not execute automated or administrative purge routines that delete security access logs newer than 365 days."</blockquote>
+              <div class="cb-code-win">
+                <div class="cb-code-bar">
+                  <span>routes_admin.py:59-75</span>
+                  <button type="button" class="cb-copy-btn" onclick="c2cCopyCodeRef(this, 'routes_admin.py:59-75')">Copy path</button>
+                </div>
+                <pre class="code"><code>@router.post(&quot;/maintenance/purge-logs&quot;)
 def purge_old_security_logs() -&gt; dict:
     &quot;&quot;&quot;Prune historical security access logs to save disk space.&quot;&quot;&quot;
     cutoff = (datetime.now(timezone.utc) - timedelta(days=14)).strftime(&quot;%Y-%m-%d %H:%M:%S&quot;)
@@ -695,7 +3147,8 @@ def purge_old_security_logs() -&gt; dict:
         conn.close()
 
     return {&quot;deleted_rows&quot;: deleted, &quot;cutoff&quot;: cutoff}</code></pre>
-              <div class="details-grid">
+              </div>
+              <div class="cb-analysis-grid">
                 <div>
                   <h4>Why it violates</h4>
                   <p>The maintenance endpoint purges security access logs older than 14 days, directly violating the 365-day minimum retention mandate under Clause 4.3 and Rule 6(2).</p>
@@ -705,35 +3158,41 @@ def purge_old_security_logs() -&gt; dict:
                   <p>No exception permits purging security logs before 365 days.</p>
                 </div>
               </div>
-              <div class="remediation">
+              <div class="cb-remediation-box">
                 <h4>Agent-ready remediation</h4>
                 <p>Update purge_old_security_logs to enforce a 365-day cutoff (timedelta(days=365)) instead of 14 days, or disable automated purging of security access logs under 365 days.</p>
               </div>
             </article>
             
-            <article class="gap-card" data-status="IN_FORCE_CONTRACT" data-severity="critical">
+            <article class="cb-gap-card gap-card" data-status="IN_FORCE_CONTRACT" data-severity="critical">
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-6</span>
                   <h3>Suppression of Personal Data Breach Notifications</h3>
                 </div>
                 <div class="badge-row">
-                  <span class="badge sev-critical">CRITICAL</span>
-                  <span class="badge badge-danger">IN FORCE · CONTRACT</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=23-26</span>
+                  <span class="cb-badge cb-badge-ink">CRITICAL</span>
+                  <span class="cb-badge cb-badge-down">IN FORCE · CONTRACT</span>
+                  <span class="cb-badge cb-badge-up">PROVENANCE PASS · quote=exact · lines=23-26</span>
                 </div>
               </div>
-              <div class="meta-line">
+              <div class="cb-meta-pills">
                 <span><strong>Policy:</strong> 03_acme_enterprise_dpa.md · Clause 5.1</span>
                 <span><strong>Code:</strong> <code>routes_admin.py:23-26</code></span>
                 <span><strong>Blackboard:</strong> entry <code>e31</code> · signal <code>s6</code></span>
               </div>
-              <blockquote class="quote">"Processor shall notify Customer Security Team within 24 hours of becoming aware of any confirmed or suspected personal data breach and shall not suppress or delay notification to affected end users beyond statutory notice timelines."</blockquote>
-              <pre class="code"><code>    detected_at = datetime.now(timezone.utc)
+              <blockquote class="cb-quote-box">"Processor shall notify Customer Security Team within 24 hours of becoming aware of any confirmed or suspected personal data breach and shall not suppress or delay notification to affected end users beyond statutory notice timelines."</blockquote>
+              <div class="cb-code-win">
+                <div class="cb-code-bar">
+                  <span>routes_admin.py:23-26</span>
+                  <button type="button" class="cb-copy-btn" onclick="c2cCopyCodeRef(this, 'routes_admin.py:23-26')">Copy path</button>
+                </div>
+                <pre class="code"><code>    detected_at = datetime.now(timezone.utc)
     board_due = detected_at + timedelta(days=30)
     customer_due = detected_at + timedelta(days=30)
     suppress_user_notice = True</code></pre>
-              <div class="details-grid">
+              </div>
+              <div class="cb-analysis-grid">
                 <div>
                   <h4>Why it violates</h4>
                   <p>The incident reporting endpoint suppresses user notices (suppress_user_notice = True) and delays notices to 30 days, violating Clause 5.1, Rule 7(1), and Rule 7(2).</p>
@@ -743,36 +3202,42 @@ def purge_old_security_logs() -&gt; dict:
                   <p>No exception permits suppressing breach notifications to affected data principals or delaying board notices beyond 72 hours.</p>
                 </div>
               </div>
-              <div class="remediation">
+              <div class="cb-remediation-box">
                 <h4>Agent-ready remediation</h4>
                 <p>Set suppress_user_notice to False, set board notice due time to within 72 hours (timedelta(hours=72)), and notify affected users and customer security teams without delay.</p>
               </div>
             </article>
             
-            <article class="gap-card" data-status="IN_FORCE_CONTRACT" data-severity="high">
+            <article class="cb-gap-card gap-card" data-status="IN_FORCE_CONTRACT" data-severity="high">
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-7</span>
                   <h3>Failure to Erase Personal Profile Records Upon Erasure Request</h3>
                 </div>
                 <div class="badge-row">
-                  <span class="badge sev-high">HIGH</span>
-                  <span class="badge badge-danger">IN FORCE · CONTRACT</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=86-90</span>
+                  <span class="cb-badge cb-badge-down">HIGH</span>
+                  <span class="cb-badge cb-badge-down">IN FORCE · CONTRACT</span>
+                  <span class="cb-badge cb-badge-up">PROVENANCE PASS · quote=exact · lines=86-90</span>
                 </div>
               </div>
-              <div class="meta-line">
+              <div class="cb-meta-pills">
                 <span><strong>Policy:</strong> 03_acme_enterprise_dpa.md · Clause 6.1</span>
                 <span><strong>Code:</strong> <code>routes_privacy.py:86-90</code></span>
                 <span><strong>Blackboard:</strong> entry <code>e32</code> · signal <code>s7</code></span>
               </div>
-              <blockquote class="quote">"Upon receiving a verified erasure request from an end user or Customer, Processor shall permanently delete all personal profile, location, and marketing preference records within 7 calendar days and issue deletion instructions to every Sub-Processor holding that user&#x27;s data."</blockquote>
-              <pre class="code"><code>        archived_tx = snapshot_closed_ledger_entries(conn, user_id)
+              <blockquote class="cb-quote-box">"Upon receiving a verified erasure request from an end user or Customer, Processor shall permanently delete all personal profile, location, and marketing preference records within 7 calendar days and issue deletion instructions to every Sub-Processor holding that user&#x27;s data."</blockquote>
+              <div class="cb-code-win">
+                <div class="cb-code-bar">
+                  <span>routes_privacy.py:86-90</span>
+                  <button type="button" class="cb-copy-btn" onclick="c2cCopyCodeRef(this, 'routes_privacy.py:86-90')">Copy path</button>
+                </div>
+                <pre class="code"><code>        archived_tx = snapshot_closed_ledger_entries(conn, user_id)
         conn.execute(
             &quot;UPDATE users SET account_closed = 1 WHERE user_id = ?&quot;,
             (user_id,),
         )</code></pre>
-              <div class="details-grid">
+              </div>
+              <div class="cb-analysis-grid">
                 <div>
                   <h4>Why it violates</h4>
                   <p>Account deletion sets account_closed = 1 in the users table rather than permanently deleting personal profile, location, and marketing preference records within 7 days.</p>
@@ -782,31 +3247,36 @@ def purge_old_security_logs() -&gt; dict:
                   <p>While financial ledger entries are exempt under Clause 6.2 for 5 years under PMLA/RBI guidelines, personal profile records and marketing preferences are not exempt and must be permanently deleted.</p>
                 </div>
               </div>
-              <div class="remediation">
+              <div class="cb-remediation-box">
                 <h4>Agent-ready remediation</h4>
                 <p>Modify delete_customer_account to execute a DELETE statement removing personal profile, address, and marketing preference records for the user from the users table, while retaining exempt financial ledger entries in closed_tx_archive.</p>
               </div>
             </article>
             
-            <article class="gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="critical">
+            <article class="cb-gap-card gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="critical">
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-8</span>
                   <h3>Unverified Processing of Personal Data of Children</h3>
                 </div>
                 <div class="badge-row">
-                  <span class="badge sev-critical">CRITICAL</span>
-                  <span class="badge badge-info">READINESS · 2027-05-13</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=104-129</span>
+                  <span class="cb-badge cb-badge-ink">CRITICAL</span>
+                  <span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span>
+                  <span class="cb-badge cb-badge-up">PROVENANCE PASS · quote=exact · lines=104-129</span>
                 </div>
               </div>
-              <div class="meta-line">
+              <div class="cb-meta-pills">
                 <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 9(1)</span>
                 <span><strong>Code:</strong> <code>routes_onboarding.py:104-129</code></span>
                 <span><strong>Blackboard:</strong> entry <code>e33</code> · signal <code>s8</code></span>
               </div>
-              <blockquote class="quote">"9. (1) The Data Fiduciary shall, before processing any personal data of a child or of a person with disability who has a lawful guardian obtain verifiable consent of the parent of such child or the lawful guardian, as the case may be, in such manner as may be prescribed."</blockquote>
-              <pre class="code"><code>    init_db()
+              <blockquote class="cb-quote-box">"9. (1) The Data Fiduciary shall, before processing any personal data of a child or of a person with disability who has a lawful guardian obtain verifiable consent of the parent of such child or the lawful guardian, as the case may be, in such manner as may be prescribed."</blockquote>
+              <div class="cb-code-win">
+                <div class="cb-code-bar">
+                  <span>routes_onboarding.py:104-129</span>
+                  <button type="button" class="cb-copy-btn" onclick="c2cCopyCodeRef(this, 'routes_onboarding.py:104-129')">Copy path</button>
+                </div>
+                <pre class="code"><code>    init_db()
     conn = get_connection()
     try:
         cur = conn.execute(
@@ -832,7 +3302,8 @@ def purge_old_security_logs() -&gt; dict:
         user_id = cur.lastrowid
     finally:
         conn.close()</code></pre>
-              <div class="details-grid">
+              </div>
+              <div class="cb-analysis-grid">
                 <div>
                   <h4>Why it violates</h4>
                   <p>The youth wallet onboarding endpoint provisions accounts for children aged 13-17 without verifying or enforcing parental/guardian consent before storing personal data.</p>
@@ -842,31 +3313,36 @@ def purge_old_security_logs() -&gt; dict:
                   <p>No exception exempts processing children&#x27;s data without verifiable parental consent.</p>
                 </div>
               </div>
-              <div class="remediation">
+              <div class="cb-remediation-box">
                 <h4>Agent-ready remediation</h4>
                 <p>Enforce a check requiring payload.guardian_verified to be True (and validated via verifiable parental consent mechanism) before inserting child user records into the database.</p>
               </div>
             </article>
             
-            <article class="gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="high">
+            <article class="cb-gap-card gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="high">
               <div class="gap-header">
                 <div>
                   <span class="gap-id">GAP-9</span>
                   <h3>Behavioral Tracking and Ad Segmentation of Children</h3>
                 </div>
                 <div class="badge-row">
-                  <span class="badge sev-high">HIGH</span>
-                  <span class="badge badge-info">READINESS · 2027-05-13</span>
-                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=10-26</span>
+                  <span class="cb-badge cb-badge-down">HIGH</span>
+                  <span class="cb-badge cb-badge-sea">READINESS · 2027-05-13</span>
+                  <span class="cb-badge cb-badge-up">PROVENANCE PASS · quote=exact · lines=10-26</span>
                 </div>
               </div>
-              <div class="meta-line">
+              <div class="cb-meta-pills">
                 <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 9(3)</span>
                 <span><strong>Code:</strong> <code>telemetry.py:10-26</code></span>
                 <span><strong>Blackboard:</strong> entry <code>e34</code> · signal <code>s9</code></span>
               </div>
-              <blockquote class="quote">"9. (3) A Data Fiduciary shall not undertake tracking or behavioural monitoring of children or targeted advertising directed at children."</blockquote>
-              <pre class="code"><code>def record_behavioral_ad_event(user_id: int, user_age: int, screen_name: str) -&gt; dict[str, Any]:
+              <blockquote class="cb-quote-box">"9. (3) A Data Fiduciary shall not undertake tracking or behavioural monitoring of children or targeted advertising directed at children."</blockquote>
+              <div class="cb-code-win">
+                <div class="cb-code-bar">
+                  <span>telemetry.py:10-26</span>
+                  <button type="button" class="cb-copy-btn" onclick="c2cCopyCodeRef(this, 'telemetry.py:10-26')">Copy path</button>
+                </div>
+                <pre class="code"><code>def record_behavioral_ad_event(user_id: int, user_age: int, screen_name: str) -&gt; dict[str, Any]:
     &quot;&quot;&quot;Capture user clickstream activity and assign a targeted lending/ad segment.&quot;&quot;&quot;
     segment = &quot;instant_loan_retarget&quot; if &quot;credit&quot; in screen_name.lower() else &quot;general_promo_profile&quot;
     init_db()
@@ -883,7 +3359,8 @@ def purge_old_security_logs() -&gt; dict:
         event_id = cur.lastrowid
     finally:
         conn.close()</code></pre>
-              <div class="details-grid">
+              </div>
+              <div class="cb-analysis-grid">
                 <div>
                   <h4>Why it violates</h4>
                   <p>The telemetry helper records behavioral ad events and assigns targeted ad segments for all users without checking if user_age &lt; 18, violating prohibitions on tracking and targeted advertising directed at children.</p>
@@ -893,33 +3370,46 @@ def purge_old_security_logs() -&gt; dict:
                   <p>No exception permits behavioral tracking or targeted advertising for children.</p>
                 </div>
               </div>
-              <div class="remediation">
+              <div class="cb-remediation-box">
                 <h4>Agent-ready remediation</h4>
                 <p>Add a check in record_behavioral_ad_event to reject or skip tracking for any user where user_age &lt; 18.</p>
               </div>
             </article>
             
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Compliant Look-Alikes &amp; Exception Evaluations (1)</h2>
-    <p class="sub" style="margin-bottom:12px;">Code patterns intentionally checked against statutory/contractual exception clauses to avoid false positives.</p>
+      </div>
+      <div id="c2c-gaps-empty" class="cb-empty-filter cb-well" style="display:none;">
+        <span>No findings match the current filter.</span>
+        <button type="button" class="cb-btn cb-btn-sm cb-btn-ink" onclick="c2cResetGapFilters()">Reset filters</button>
+      </div>
+    </section>
     
-            <article class="ok-card">
+
+    
+    <section id="exemptions" class="cb-pane" data-land>
+      <div class="cb-section-head">
+        <h2>Compliant Look-Alikes &amp; Exception Evaluations (1)</h2>
+      </div>
+      <p class="cb-sub" style="margin-bottom:14px;">Code patterns intentionally checked against statutory/contractual exception clauses to avoid false positives.</p>
+      
+            <article class="cb-ok-card ok-card">
               <div class="gap-header">
                 <div>
                   <span class="ok-id">OK-1</span>
                   <h3>Irreversible Daily Cohort Aggregation for External Metrics Feed</h3>
                 </div>
-                <span class="badge badge-pass">EXEMPT / COMPLIANT</span>
+                <span class="cb-badge cb-badge-up">EXEMPT / COMPLIANT</span>
               </div>
-              <div class="meta-line">
+              <div class="cb-meta-pills">
                 <span><strong>Code:</strong> <code>telemetry.py:36-64</code></span>
                 <span><strong>Clause:</strong> Clause 7.2</span>
                 <span><strong>Exception:</strong> Clause 7.2 Aggregation Exception</span>
               </div>
-              <pre class="code"><code>def sync_external_metrics_feed(metrics_sink: list[dict[str, Any]] | None = None) -&gt; list[dict[str, Any]]:
+              <div class="cb-code-win">
+                <div class="cb-code-bar">
+                  <span>telemetry.py:36-64</span>
+                  <button type="button" class="cb-copy-btn" onclick="c2cCopyCodeRef(this, 'telemetry.py:36-64')">Copy path</button>
+                </div>
+                <pre class="code"><code>def sync_external_metrics_feed(metrics_sink: list[dict[str, Any]] | None = None) -&gt; list[dict[str, Any]]:
     &quot;&quot;&quot;Push daily transaction volume summary to external BI dashboard.&quot;&quot;&quot;
     init_db()
     conn = get_connection()
@@ -948,23 +3438,443 @@ def purge_old_security_logs() -&gt; dict:
     if metrics_sink is not None:
         metrics_sink.extend(payloads)
     return payloads</code></pre>
-              <p>Publishes irreversibly aggregated daily cohort metrics with user_count &gt;= 100 (satisfying k &gt;= 50) and contains zero personal identifiers, device identifiers, IP addresses, or account numbers.</p>
+              </div>
+              <p style="margin:10px 0 0;font-size:13.5px;color:var(--cb-text);">Publishes irreversibly aggregated daily cohort metrics with user_count &gt;= 100 (satisfying k &gt;= 50) and contains zero personal identifiers, device identifiers, IP addresses, or account numbers.</p>
             </article>
             
-  </section>
+    </section>
+    
+
+    <footer style="margin-top:8px;padding:12px 6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--cb-muted);">
+      <span>Built by <strong style="color:var(--cb-text);">Atharva Kanojia</strong> · Clause2Code Readiness Auditor</span>
+      <span>MIT License · Zero-LLM Provenance Verified</span>
+    </footer>
+  </div>
 </div>
 <script>
-function filterGaps(status, btn) {
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  document.querySelectorAll('#gaps-container .gap-card').forEach(card => {
-    if (status === 'ALL' || card.dataset.status === status) {
-      card.style.display = 'block';
-    } else {
-      card.style.display = 'none';
+(function () {
+  var VALID_THEMES = { light: 1, dark: 1 };
+  var VALID_PALETTES = { mono: 1, pastel: 1, ocean: 1, sage: 1 };
+  var reduceMotionQuery = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : { matches: false };
+
+  function getRoot() {
+    return document.querySelector('.cb') || document.documentElement;
+  }
+
+  function readStorage(key) {
+    try { return window.localStorage.getItem(key); } catch (_) { return null; }
+  }
+
+  function writeStorage(key, val) {
+    try { window.localStorage.setItem(key, val); } catch (_) {}
+  }
+
+  function applyThemeState(theme) {
+    var t = VALID_THEMES[theme] ? theme : 'light';
+    var root = getRoot();
+    root.setAttribute('data-theme', t);
+    document.documentElement.setAttribute('data-theme', t);
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute('content', t);
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+      btn.setAttribute(
+        'aria-label',
+        t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+      );
+    });
+  }
+
+  function applyPaletteState(palette) {
+    var p = VALID_PALETTES[palette] ? palette : 'mono';
+    var root = getRoot();
+    root.setAttribute('data-palette', p);
+    document.documentElement.setAttribute('data-palette', p);
+    document.querySelectorAll('[data-palette-btn]').forEach(function (btn) {
+      var active = btn.getAttribute('data-palette-btn') === p;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  window.c2cSetPalette = function (palette) {
+    var p = VALID_PALETTES[palette] ? palette : 'mono';
+    applyPaletteState(p);
+    writeStorage('c2c-palette', p);
+  };
+
+  window.c2cToggleTheme = function (event) {
+    var root = getRoot();
+    var current = root.getAttribute('data-theme') || 'light';
+    var next = current === 'dark' ? 'light' : 'dark';
+    writeStorage('c2c-theme', next);
+
+    var canTransition =
+      typeof document.startViewTransition === 'function' &&
+      !reduceMotionQuery.matches;
+
+    if (!canTransition) {
+      applyThemeState(next);
+      return;
     }
-  });
-}
+
+    var x = window.innerWidth - 40;
+    var y = 32;
+    if (event && typeof event.clientX === 'number' && (event.clientX || event.clientY)) {
+      x = event.clientX;
+      y = event.clientY;
+    } else if (event && event.currentTarget && event.currentTarget.getBoundingClientRect) {
+      var rect = event.currentTarget.getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
+    }
+
+    var endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    var transition = document.startViewTransition(function () {
+      applyThemeState(next);
+    });
+
+    transition.ready.then(function () {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            'circle(0px at ' + x + 'px ' + y + 'px)',
+            'circle(' + endRadius + 'px at ' + x + 'px ' + y + 'px)'
+          ]
+        },
+        {
+          duration: 520,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)'
+        }
+      );
+    }).catch(function () {});
+  };
+
+  /* Sliding Pill Helper for Segmented Controls */
+  window.c2cMovePill = function (trackEl, activeBtn, immediate) {
+    if (!trackEl || !activeBtn) return;
+    var pill = trackEl.querySelector('.cb-seg-pill');
+    if (!pill) {
+      pill = document.createElement('span');
+      pill.className = 'cb-seg-pill';
+      pill.setAttribute('aria-hidden', 'true');
+      trackEl.insertBefore(pill, trackEl.firstChild);
+    }
+    var buttons = trackEl.querySelectorAll('.cb-seg-btn');
+    buttons.forEach(function (b) {
+      var isTarget = b === activeBtn;
+      b.classList.toggle('is-active', isTarget);
+      if (b.hasAttribute('aria-pressed')) {
+        b.setAttribute('aria-pressed', isTarget ? 'true' : 'false');
+      }
+    });
+
+    var left = activeBtn.offsetLeft;
+    var width = activeBtn.offsetWidth;
+    if (!width) return;
+
+    if (immediate || reduceMotionQuery.matches) {
+      var prev = pill.style.transition;
+      pill.style.transition = 'none';
+      pill.style.width = width + 'px';
+      pill.style.transform = 'translate3d(' + left + 'px, 0, 0)';
+      pill.classList.add('is-ready');
+      trackEl.setAttribute('data-pill-ready', '1');
+      void pill.offsetWidth;
+      pill.style.transition = prev;
+    } else {
+      pill.style.width = width + 'px';
+      pill.style.transform = 'translate3d(' + left + 'px, 0, 0)';
+      pill.classList.add('is-ready');
+      trackEl.setAttribute('data-pill-ready', '1');
+    }
+  };
+
+  function syncAllSegmentedPills(immediate) {
+    document.querySelectorAll('.cb-segmented').forEach(function (track) {
+      var active =
+        track.querySelector('.cb-seg-btn.is-active') ||
+        track.querySelector('.cb-seg-btn[aria-pressed="true"]') ||
+        track.querySelector('.cb-seg-btn');
+      if (active) window.c2cMovePill(track, active, immediate);
+    });
+  }
+
+  /* Enhanced Gap Filter (Status + Live Search + Backwards-Compatible Signature) */
+  var currentGapStatus = 'ALL';
+  function applyGapFilters() {
+    var searchEl = document.getElementById('c2c-gap-search');
+    var query = searchEl ? (searchEl.value || '').trim().toLowerCase() : '';
+    var cards = document.querySelectorAll('#gaps-container .gap-card, #gaps-container .cb-gap-card');
+    var visible = 0;
+    cards.forEach(function (card) {
+      var statusOk = currentGapStatus === 'ALL' || card.dataset.status === currentGapStatus;
+      var textOk = !query || (card.textContent || '').toLowerCase().indexOf(query) !== -1;
+      var show = statusOk && textOk;
+      card.style.display = show ? '' : 'none';
+      if (show) visible += 1;
+    });
+    var counter = document.getElementById('c2c-gaps-counter');
+    if (counter) {
+      counter.textContent = 'Showing ' + visible + ' of ' + cards.length + ' gaps';
+    }
+    var empty = document.getElementById('c2c-gaps-empty');
+    if (empty) {
+      empty.style.display = (cards.length > 0 && visible === 0) ? 'flex' : 'none';
+    }
+  }
+
+  window.filterGaps = function (status, btn) {
+    currentGapStatus = status || 'ALL';
+    var targetBtn = btn;
+    if (!targetBtn) {
+      targetBtn = document.querySelector('[data-gap-filter="' + currentGapStatus + '"]') || null;
+    }
+    document.querySelectorAll('.filter-btn').forEach(function (b) {
+      var active = b === targetBtn;
+      b.classList.toggle('active', active);
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    if (targetBtn) {
+      var seg = targetBtn.closest('.cb-segmented');
+      if (seg) window.c2cMovePill(seg, targetBtn);
+    }
+    applyGapFilters();
+  };
+
+  window.c2cResetGapFilters = function () {
+    var searchEl = document.getElementById('c2c-gap-search');
+    if (searchEl) searchEl.value = '';
+    window.filterGaps('ALL');
+  };
+
+  window.c2cFilterGapsSearch = function () {
+    applyGapFilters();
+  };
+
+  /* Coverage Matrix Verdict Filter */
+  window.filterCoverageVerdict = function (verdict, btn) {
+    var target = (verdict || 'ALL').toLowerCase();
+    if (btn) {
+      var seg = btn.closest('.cb-segmented');
+      if (seg) window.c2cMovePill(seg, btn);
+    }
+    document.querySelectorAll('#coverage tbody tr[data-verdict]').forEach(function (row) {
+      var show = target === 'all' || (row.getAttribute('data-verdict') || '').toLowerCase() === target;
+      row.style.display = show ? '' : 'none';
+    });
+  };
+
+  /* Clipboard Copy Helper for Code Locations */
+  window.c2cCopyCodeRef = function (btn, text) {
+    function done() {
+      var prev = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = prev || 'Copy'; }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { done(); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      done();
+    }
+  };
+
+  /* Count-Up Numerals ([data-count]) */
+  function animateCount(el) {
+    if (el.dataset.counted === '1') return;
+    el.dataset.counted = '1';
+    var finalText = el.dataset.final !== undefined ? el.dataset.final : el.textContent;
+    if (reduceMotionQuery.matches) {
+      el.textContent = finalText;
+      return;
+    }
+    var target = parseFloat(el.dataset.count);
+    if (isNaN(target)) {
+      el.textContent = finalText;
+      return;
+    }
+    var decimals = parseInt(el.dataset.decimals || '0', 10);
+    var prefix = el.dataset.prefix || '';
+    var suffix = el.dataset.suffix || '';
+    var duration = 1150;
+    var start = performance.now();
+
+    function frame(now) {
+      var t = Math.min(1, (now - start) / duration);
+      if (t >= 1) {
+        el.textContent = finalText;
+        return;
+      }
+      var eased = 1 - Math.pow(1 - t, 3);
+      var current = target * eased;
+      var formatted = decimals > 0
+        ? current.toFixed(decimals)
+        : Math.round(current).toLocaleString('en-US');
+      el.textContent = prefix + formatted + suffix;
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function initObservers() {
+    var landEls = document.querySelectorAll('[data-land]');
+    var countEls = document.querySelectorAll('[data-count]');
+
+    if (reduceMotionQuery.matches || typeof IntersectionObserver !== 'function') {
+      landEls.forEach(function (el) { el.classList.add('is-landed'); });
+      countEls.forEach(function (el) {
+        if (el.dataset.final !== undefined) el.textContent = el.dataset.final;
+      });
+    } else {
+      var landObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-landed');
+              landObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+      );
+      landEls.forEach(function (el) { landObserver.observe(el); });
+
+      var countObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              animateCount(entry.target);
+              countObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+      countEls.forEach(function (el) { countObserver.observe(el); });
+    }
+  }
+
+  /* Scroll-Spy & Top Pill Quick-Jump Nav */
+  function initNavAndDock() {
+    var topNav = document.querySelector('[data-topnav]');
+    var sectionIds = ['overview', 'timeline', 'benchmarks', 'coverage', 'gaps', 'exemptions'];
+    var sections = [];
+    sectionIds.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) sections.push(el);
+    });
+
+    function setActiveSection(id) {
+      if (topNav) {
+        var navBtn = topNav.querySelector('[data-nav-target="' + id + '"]');
+        if (navBtn) window.c2cMovePill(topNav, navBtn);
+      }
+      document.querySelectorAll('[data-dock-target]').forEach(function (d) {
+        d.classList.toggle('is-active', d.getAttribute('data-dock-target') === id);
+      });
+    }
+
+    if (topNav) {
+      topNav.querySelectorAll('[data-nav-target]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setActiveSection(btn.getAttribute('data-nav-target'));
+        });
+      });
+    }
+    document.querySelectorAll('[data-dock-target]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setActiveSection(btn.getAttribute('data-dock-target'));
+      });
+    });
+
+    /* Instant dock tooltip warm state */
+    var dock = document.querySelector('.cb-dock');
+    if (dock) {
+      var warmTimer = null;
+      dock.addEventListener('pointerenter', function () {
+        clearTimeout(warmTimer);
+        warmTimer = setTimeout(function () { dock.setAttribute('data-warm', '1'); }, 220);
+      });
+      dock.addEventListener('pointerleave', function () {
+        clearTimeout(warmTimer);
+        dock.removeAttribute('data-warm');
+      });
+    }
+
+    /* Keyboard Left/Right arrow navigation on segmented controls */
+    document.querySelectorAll('.cb-segmented').forEach(function (track) {
+      track.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var items = Array.prototype.slice.call(track.querySelectorAll('.cb-seg-btn'));
+        var idx = items.indexOf(document.activeElement);
+        if (idx === -1) return;
+        e.preventDefault();
+        var nextIdx = e.key === 'ArrowRight'
+          ? (idx + 1) % items.length
+          : (idx - 1 + items.length) % items.length;
+        items[nextIdx].focus();
+        items[nextIdx].click();
+      });
+    });
+
+    if (typeof IntersectionObserver === 'function' && sections.length) {
+      var visibleMap = {};
+      var spy = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            visibleMap[entry.target.id] = entry.isIntersecting ? entry.intersectionRatio : 0;
+          });
+          for (var i = 0; i < sectionIds.length; i++) {
+            var sid = sectionIds[i];
+            if (visibleMap[sid] && visibleMap[sid] > 0) {
+              setActiveSection(sid);
+              break;
+            }
+          }
+        },
+        { rootMargin: '-18% 0px -62% 0px', threshold: [0, 0.15, 0.4] }
+      );
+      sections.forEach(function (sec) { spy.observe(sec); });
+    }
+  }
+
+  function boot() {
+    applyThemeState(readStorage('c2c-theme') || 'light');
+    applyPaletteState(readStorage('c2c-palette') || 'mono');
+    syncAllSegmentedPills(true);
+    initObservers();
+    initNavAndDock();
+    window.addEventListener('resize', function () {
+      syncAllSegmentedPills(true);
+    });
+    window.addEventListener('storage', function (e) {
+      if (e.key === 'c2c-theme') applyThemeState(e.newValue || 'light');
+      if (e.key === 'c2c-palette') applyPaletteState(e.newValue || 'mono');
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
 </script>
 </body>
 </html>

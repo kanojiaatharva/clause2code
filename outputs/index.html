@@ -3,48 +3,511 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clause2Code — Audit Report & Blackboard Graph</title>
+<meta name="color-scheme" content="light dark">
+<meta name="author" content="Atharva Kanojia">
+<meta name="description" content="Clause2Code — Stateful policy-to-code readiness auditor built by Atharva Kanojia with Gemini and @iqidis/blackboard-mcp.">
+<meta property="og:title" content="Clause2Code — Interactive Audit Workspace">
+<meta property="og:description" content="Zero-LLM quote & file:line provenance verification + Session-2 @iqidis/blackboard-mcp handoff (-55.4% input tokens). Built by Atharva Kanojia.">
+<meta property="og:type" content="website">
+<title>Clause2Code — Interactive Audit Workspace</title>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('c2c-theme');
+    var p = localStorage.getItem('c2c-palette');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+    if (p === 'mono' || p === 'pastel' || p === 'ocean' || p === 'sage') {
+      document.documentElement.setAttribute('data-palette', p);
+    }
+  } catch (_) {}
+})();
+</script>
 <style>
+  :root {
+    color-scheme: light dark;
+    --cb-font-sans: 'Urbanist', 'Avenir Next', 'Avenir', 'Segoe UI Variable Display', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --cb-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --cb-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --cb-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cb, .cb[data-palette="mono"][data-theme="light"] {
+    --cb-bg: #efefed; --cb-float: #fcfcfb; --cb-glass: rgba(255,255,255,.64);
+    --cb-glass-2: rgba(255,255,255,.8); --cb-rim: rgba(255,255,255,.92);
+    --cb-well: rgba(17,17,17,.06); --cb-line: rgba(17,17,17,.09); --cb-line-2: rgba(17,17,17,.17);
+    --cb-text: #121212; --cb-muted: #4f4f4c; --cb-faint: #636360;
+    --cb-pill: #121212; --cb-on-pill: #f6f6f4; --cb-ocean: #121212; --cb-on-ocean: #f6f6f4;
+    --cb-up: #22735c; --cb-up-soft: #d5eee4;
+    --cb-warn: #85580a; --cb-warn-soft: #f5ead2;
+    --cb-blob-1: rgba(208,208,200,.62); --cb-blob-2: rgba(255,255,255,.85); --cb-blob-3: rgba(188,188,180,.46);
+    --cb-shadow: 0 22px 48px -22px rgba(17,17,17,.18), 0 4px 12px rgba(17,17,17,.04);
+  }
+  .cb[data-palette="mono"][data-theme="dark"] {
+    --cb-bg: #0b0b0b; --cb-float: #1a1a1a; --cb-glass: rgba(255,255,255,.045);
+    --cb-glass-2: rgba(255,255,255,.08); --cb-rim: rgba(255,255,255,.08);
+    --cb-well: rgba(255,255,255,.065); --cb-line: rgba(255,255,255,.09); --cb-line-2: rgba(255,255,255,.17);
+    --cb-text: #ededeb; --cb-muted: #a9a9a5; --cb-faint: #8e8e8a;
+    --cb-pill: #ededeb; --cb-on-pill: #111111; --cb-ocean: #181818; --cb-on-ocean: #ededeb;
+    --cb-up: #6fd3b0; --cb-up-soft: rgba(111,211,176,.14);
+    --cb-warn: #e8bd62; --cb-warn-soft: rgba(232,189,98,.14);
+    --cb-blob-1: rgba(255,255,255,.045); --cb-blob-2: rgba(180,180,172,.035); --cb-blob-3: rgba(120,120,114,.045);
+    --cb-shadow: 0 24px 52px -24px rgba(0,0,0,.72);
+  }
+  .cb[data-palette="pastel"][data-theme="light"] {
+    --cb-bg: #f1f0ec; --cb-float: #fcfcfb; --cb-glass: rgba(255,255,255,.68);
+    --cb-ocean: #1f3344; --cb-on-ocean: #f4f7f9;
+    --cb-blob-1: rgba(190,224,244,.65); --cb-blob-2: rgba(246,214,225,.6); --cb-blob-3: rgba(214,240,226,.55);
+  }
+  .cb[data-palette="pastel"][data-theme="dark"] {
+    --cb-bg: #0f1116; --cb-float: #1a1e26; --cb-glass: rgba(255,255,255,.05);
+    --cb-rim: rgba(255,255,255,.08); --cb-well: rgba(255,255,255,.07); --cb-line: rgba(255,255,255,.09); --cb-line-2: rgba(255,255,255,.17);
+    --cb-text: #eef1f5; --cb-muted: #a6b0bd; --cb-faint: #8792a1;
+    --cb-pill: #eef1f5; --cb-on-pill: #10141c; --cb-ocean: #1b2836; --cb-on-ocean: #eef4f8;
+    --cb-up: #6fd3b0; --cb-up-soft: rgba(111,211,176,.14); --cb-warn: #e8bd62; --cb-warn-soft: rgba(232,189,98,.14);
+    --cb-blob-1: rgba(102,152,204,.16); --cb-blob-2: rgba(188,122,152,.12); --cb-blob-3: rgba(94,170,138,.12);
+  }
+  .cb[data-palette="ocean"][data-theme="light"] {
+    --cb-bg: #e8eff3; --cb-float: #fafcfe; --cb-glass: rgba(255,255,255,.68);
+    --cb-ocean: #123447; --cb-on-ocean: #eef6fa;
+    --cb-blob-1: rgba(143,204,224,.55); --cb-blob-2: rgba(196,227,238,.7); --cb-blob-3: rgba(162,217,208,.48);
+  }
+  .cb[data-palette="ocean"][data-theme="dark"] {
+    --cb-bg: #081016; --cb-float: #12202a; --cb-glass: rgba(255,255,255,.045);
+    --cb-rim: rgba(173,216,230,.12); --cb-well: rgba(255,255,255,.07); --cb-line: rgba(255,255,255,.09); --cb-line-2: rgba(255,255,255,.17);
+    --cb-text: #eaf2f6; --cb-muted: #9eb3bf; --cb-faint: #7f96a3;
+    --cb-pill: #d4edf5; --cb-on-pill: #0b1b24; --cb-ocean: #122e3e; --cb-on-ocean: #eaf4f8;
+    --cb-up: #6fd3b0; --cb-up-soft: rgba(111,211,176,.14); --cb-warn: #e8bd62; --cb-warn-soft: rgba(232,189,98,.14);
+    --cb-blob-1: rgba(40,124,158,.24); --cb-blob-2: rgba(34,110,128,.16); --cb-blob-3: rgba(54,148,136,.15);
+  }
+  .cb[data-palette="sage"][data-theme="light"] {
+    --cb-bg: #edf0ea; --cb-float: #fcfdf9; --cb-glass: rgba(255,255,255,.68);
+    --cb-ocean: #1b2f26; --cb-on-ocean: #eef5f1;
+    --cb-blob-1: rgba(182,216,192,.58); --cb-blob-2: rgba(226,234,218,.78); --cb-blob-3: rgba(196,219,204,.5);
+  }
+  .cb[data-palette="sage"][data-theme="dark"] {
+    --cb-bg: #0c120e; --cb-float: #162019; --cb-glass: rgba(255,255,255,.045);
+    --cb-rim: rgba(184,216,196,.1); --cb-well: rgba(255,255,255,.065); --cb-line: rgba(255,255,255,.09); --cb-line-2: rgba(255,255,255,.17);
+    --cb-text: #eaf1ec; --cb-muted: #9eb1a4; --cb-faint: #819487;
+    --cb-pill: #d9ecdf; --cb-on-pill: #102016; --cb-ocean: #172a21; --cb-on-ocean: #ebf4ee;
+    --cb-up: #6fd3b0; --cb-up-soft: rgba(111,211,176,.14); --cb-warn: #e8bd62; --cb-warn-soft: rgba(232,189,98,.14);
+    --cb-blob-1: rgba(58,128,88,.22); --cb-blob-2: rgba(74,116,84,.16); --cb-blob-3: rgba(48,118,92,.14);
+  }
+
   * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
   body {
-    margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: #f6f7f9; color: #111827; line-height: 1.5;
-    display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px;
+    font-family: var(--cb-font-sans);
+    background: var(--cb-bg);
+    color: var(--cb-text);
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
   }
-  .card {
-    max-width: 680px; width: 100%; background: #fff; border: 1px solid #e2e6ec;
-    border-radius: 14px; padding: 32px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  .cb {
+    position: relative;
+    min-height: 100vh;
+    background: var(--cb-bg);
+    color: var(--cb-text);
+    overflow-x: clip;
   }
-  .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: #0f4c81; }
-  h1 { margin: 8px 0 10px; font-size: 28px; }
-  p { margin: 0 0 22px; color: #4b5563; font-size: 15px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-  a.tile {
-    display: block; padding: 18px; border-radius: 10px; border: 1px solid #cbd5e1;
-    text-decoration: none; color: #111827; transition: border-color 0.15s, background 0.15s;
+  .cb-mesh {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
   }
-  a.tile:hover { border-color: #0f4c81; background: #f0f7ff; }
-  .tile strong { display: block; font-size: 16px; color: #0f4c81; margin-bottom: 4px; }
-  .tile span { font-size: 13.5px; color: #5b6472; }
-  .note { margin-top: 20px; font-size: 12.5px; color: #6b7280; }
+  .cb-blob {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(80px);
+    animation: cb-drift 26s ease-in-out infinite alternate;
+  }
+  .cb-blob.b1 { width: 46vw; height: 46vw; top: -14vw; left: -10vw; background: var(--cb-blob-1); }
+  .cb-blob.b2 { width: 42vw; height: 42vw; top: 8vh; right: -12vw; background: var(--cb-blob-2); animation-duration: 32s; }
+  .cb-blob.b3 { width: 38vw; height: 38vw; bottom: -14vw; left: 26vw; background: var(--cb-blob-3); animation-duration: 22s; }
+  @keyframes cb-drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(28px, -18px, 0) scale(1.06); }
+  }
+  .cb-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 22px 48px;
+  }
+  .cb-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+  .cb-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--cb-text);
+  }
+  .cb-logo {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--cb-pill);
+    color: var(--cb-on-pill);
+    box-shadow: var(--cb-shadow);
+  }
+  .cb-brand-name { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+  .cb-brand-sub { font-size: 12px; color: var(--cb-muted); display: block; line-height: 1.1; }
+  .cb-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cb-pal-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--cb-well);
+    border: 1px solid var(--cb-line);
+  }
+  .cb-pal-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--cb-muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  .cb-pal-btn.is-active {
+    background: var(--cb-float);
+    color: var(--cb-text);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+  }
+  .cb-pill-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--cb-line-2);
+    background: var(--cb-float);
+    color: var(--cb-text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 150ms var(--cb-expo), background-color 180ms ease;
+  }
+  .cb-pill-btn:active { transform: scale(0.97); }
+  .cb-hero {
+    max-width: 760px;
+    margin-bottom: 28px;
+  }
+  .cb-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--cb-glass-2);
+    border: 1px solid var(--cb-line);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cb-muted);
+    margin-bottom: 14px;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+  }
+  .cb-word {
+    display: inline-block;
+    animation: cb-rise 780ms var(--cb-expo) both;
+    animation-delay: calc(var(--w, 0) * 55ms);
+  }
+  @keyframes cb-rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .cb-lead {
+    margin: 0;
+    font-size: 16px;
+    color: var(--cb-muted);
+    line-height: 1.6;
+  }
+  .cb-bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 720px) {
+    .cb-bento { grid-template-columns: minmax(0, 1fr); }
+  }
+  .cb-feature {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 28px;
+    border-radius: 24px;
+    text-decoration: none;
+    transition: transform 240ms var(--cb-settle), box-shadow 240ms var(--cb-settle);
+  }
+  .cb-feature.is-primary {
+    background: var(--cb-ocean);
+    color: var(--cb-on-ocean);
+    box-shadow: var(--cb-shadow);
+  }
+  .cb-feature.is-glass {
+    background: var(--cb-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--cb-text);
+    box-shadow: inset 0 0 0 1px var(--cb-rim), var(--cb-shadow);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cb-feature:hover { transform: translateY(-3px); }
+  }
+  .cb-feature-badge {
+    display: inline-flex;
+    width: fit-content;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .cb-feature.is-primary .cb-feature-badge {
+    background: rgba(255,255,255,.12);
+    color: var(--cb-on-ocean);
+  }
+  .cb-feature.is-glass .cb-feature-badge {
+    background: var(--cb-well);
+    color: var(--cb-muted);
+    border: 1px solid var(--cb-line);
+  }
+  .cb-feature h2 {
+    margin: 10px 0 8px;
+    font-size: 24px;
+    letter-spacing: -0.025em;
+  }
+  .cb-feature p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    opacity: 0.84;
+  }
+  .cb-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .cb-feature.is-primary .cb-cta {
+    background: var(--cb-on-ocean);
+    color: var(--cb-ocean);
+  }
+  .cb-feature.is-glass .cb-cta {
+    background: var(--cb-pill);
+    color: var(--cb-on-pill);
+  }
+  .cb-stages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .cb-stage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--cb-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: inset 0 0 0 1px var(--cb-rim);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--cb-text);
+  }
+  .cb-stage-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--cb-up);
+  }
+  .cb-disclaimer {
+    padding: 13px 18px;
+    border-radius: 18px;
+    background: var(--cb-warn-soft);
+    border: 1px solid rgba(133,88,10,.22);
+    font-size: 13px;
+    color: var(--cb-text);
+    line-height: 1.5;
+  }
+  .cb-disclaimer strong { color: var(--cb-warn); }
+  .cb-disclaimer a { color: inherit; font-weight: 600; }
+  code { font-family: var(--cb-font-mono); font-size: 0.92em; }
+  @media (prefers-reduced-motion: reduce) {
+    .cb-blob, .cb-word { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .cb-feature, .cb-pill-btn { transition-duration: 0ms !important; }
+  }
 </style>
 </head>
 <body>
-  <main class="card">
-    <div class="eyebrow">Clause2Code · Stateful Readiness Auditor</div>
-    <h1>Interactive Audit Preview</h1>
-    <p>Static outputs generated by <code>python -m clause2code demo</code> using Gemini and <code>@iqidis/blackboard-mcp</code>.</p>
-    <div class="grid">
-      <a class="tile" href="report.html">
-        <strong>Readiness Audit Report</strong>
-        <span>Obligation Coverage Matrix, Session-1 &amp; Session-2 benchmarks, verbatim quotes, file:line spans, and zero-LLM provenance checks.</span>
+<div class="cb" data-palette="mono" data-theme="light">
+  <div class="cb-mesh" aria-hidden="true">
+    <span class="cb-blob b1"></span>
+    <span class="cb-blob b2"></span>
+    <span class="cb-blob b3"></span>
+  </div>
+  <div class="cb-shell">
+    <header class="cb-topbar">
+      <a class="cb-brand" href="index.html">
+        <span class="cb-logo" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="4" y="4" width="16" height="4" rx="2"/>
+            <rect x="4" y="10" width="11" height="4" rx="2"/>
+            <rect x="4" y="16" width="7" height="4" rx="2"/>
+          </svg>
+        </span>
+        <span>
+          <span class="cb-brand-name">Clause2Code</span>
+          <span class="cb-brand-sub">Stateful Readiness Auditor</span>
+        </span>
       </a>
-      <a class="tile" href="blackboard_graph.html">
-        <strong>Blackboard Knowledge Graph</strong>
-        <span>Interactive force-directed graph exported via <code>bb_export</code> showing observations, gaps, signals, and exception links.</span>
-      </a>
-    </div>
-    <p class="note">Disclaimer: Zero-LLM provenance checks confirm only quote and file:line existence, not legal correctness. Source code: <a href="https://github.com/kanojiaatharva/clause2code">github.com/kanojiaatharva/clause2code</a></p>
-  </main>
+      <div class="cb-controls">
+        <div class="cb-pal-group" role="group" aria-label="Color palette">
+          <button type="button" class="cb-pal-btn is-active" data-palette-btn="mono" aria-pressed="true" onclick="c2cSetPalette('mono')">Mono</button>
+          <button type="button" class="cb-pal-btn" data-palette-btn="pastel" aria-pressed="false" onclick="c2cSetPalette('pastel')">Pastel</button>
+          <button type="button" class="cb-pal-btn" data-palette-btn="ocean" aria-pressed="false" onclick="c2cSetPalette('ocean')">Ocean</button>
+          <button type="button" class="cb-pal-btn" data-palette-btn="sage" aria-pressed="false" onclick="c2cSetPalette('sage')">Sage</button>
+        </div>
+        <button type="button" class="cb-pill-btn" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" onclick="c2cToggleTheme(event)">
+          <span id="theme-label">Dark</span>
+        </button>
+        <a class="cb-pill-btn" href="https://github.com/kanojiaatharva/clause2code" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="cb-hero">
+        <div class="cb-eyebrow">Clause2Code · Policy-to-Code DPDP &amp; Enterprise DPA Audit</div>
+        <h1>
+          <span class="cb-word" style="--w:0">Interactive</span>
+          <span class="cb-word" style="--w:1">Audit</span>
+          <span class="cb-word" style="--w:2">Workspace</span>
+        </h1>
+        <p class="cb-lead">Static deliverables generated by <code>python -m clause2code demo</code> using the 2-stage Gemini extraction and tracing pipeline, deterministic zero-LLM provenance checks, and <code>@iqidis/blackboard-mcp</code> state persistence.</p>
+      </section>
+
+      <section class="cb-bento" aria-label="Audit deliverables">
+        <a class="cb-feature is-primary" href="report.html">
+          <div>
+            <span class="cb-feature-badge">Primary Deliverable · Zero-LLM Verified</span>
+            <h2>Readiness Audit Report</h2>
+            <p>Obligation Coverage Matrix, Session-1 (3×3) and Session-2 Handoff Amortization benchmarks, verbatim policy quotes, <code>file:line</code> code spans, and deterministic provenance checks.</p>
+          </div>
+          <span class="cb-cta">Open Audit Report &rarr;</span>
+        </a>
+        <a class="cb-feature is-glass" href="blackboard_graph.html">
+          <div>
+            <span class="cb-feature-badge">@iqidis/blackboard-mcp · bb_export</span>
+            <h2>Blackboard Knowledge Graph</h2>
+            <p>Interactive force-directed state graph showing extracted observations, compliance gaps, open remediation signals, and statutory or contractual exception links.</p>
+          </div>
+          <span class="cb-cta">Explore Knowledge Graph &rarr;</span>
+        </a>
+      </section>
+
+      <div class="cb-stages" aria-label="Pipeline stages">
+        <span class="cb-stage-pill"><span class="cb-stage-dot" aria-hidden="true"></span>Stage 1 · Clause &amp; Exception Extraction</span>
+        <span class="cb-stage-pill"><span class="cb-stage-dot" aria-hidden="true"></span>Stage 2 · File:Line Gap Tracing</span>
+        <span class="cb-stage-pill"><span class="cb-stage-dot" aria-hidden="true"></span>Stage 3 · 0-LLM Verifier &amp; Blackboard Sync</span>
+      </div>
+
+      <p class="cb-disclaimer">
+        <strong>Disclaimer:</strong> Zero-LLM provenance checks confirm only quote and <code>file:line</code> existence, not legal correctness. Source code: <a href="https://github.com/kanojiaatharva/clause2code" target="_blank" rel="noopener noreferrer">github.com/kanojiaatharva/clause2code</a>.
+      </p>
+
+      <footer style="margin-top:16px;padding:4px 4px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--cb-muted);">
+        <span>Built by <strong style="color:var(--cb-text);">Atharva Kanojia</strong> · IRYS Presents Prove &amp; Build (Challenge 02)</span>
+        <span>MIT License · Open-Source Readiness Auditor</span>
+      </footer>
+    </main>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.querySelector('.cb');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function read(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  function applyTheme(t) {
+    var v = t === 'dark' ? 'dark' : 'light';
+    root.setAttribute('data-theme', v);
+    document.documentElement.setAttribute('data-theme', v);
+    var lbl = document.getElementById('theme-label');
+    if (lbl) lbl.textContent = v === 'dark' ? 'Light' : 'Dark';
+    var btn = document.querySelector('[data-theme-toggle]');
+    if (btn) btn.setAttribute('aria-pressed', v === 'dark' ? 'true' : 'false');
+  }
+  function applyPalette(p) {
+    var v = /^(mono|pastel|ocean|sage)$/.test(p || '') ? p : 'mono';
+    root.setAttribute('data-palette', v);
+    document.documentElement.setAttribute('data-palette', v);
+    document.querySelectorAll('[data-palette-btn]').forEach(function (b) {
+      var on = b.getAttribute('data-palette-btn') === v;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  window.c2cSetPalette = function (p) { applyPalette(p); write('c2c-palette', p); };
+  window.c2cToggleTheme = function (ev) {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    write('c2c-theme', next);
+    if (!document.startViewTransition || reduce) { applyTheme(next); return; }
+    var x = ev && ev.clientX ? ev.clientX : window.innerWidth - 40;
+    var y = ev && ev.clientY ? ev.clientY : 40;
+    var r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    var vt = document.startViewTransition(function () { applyTheme(next); });
+    vt.ready.then(function () {
+      document.documentElement.animate(
+        { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
+        { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    }).catch(function () {});
+  };
+  applyTheme(read('c2c-theme') || 'light');
+  applyPalette(read('c2c-palette') || 'mono');
+})();
+</script>
 </body>
 </html>

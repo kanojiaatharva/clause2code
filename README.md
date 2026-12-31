@@ -6,8 +6,11 @@
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](pyproject.toml)
 [![MCP: @iqidis/blackboard-mcp](https://img.shields.io/badge/MCP-%40iqidis%2Fblackboard--mcp-0f4c81.svg)](https://www.npmjs.com/package/@iqidis/blackboard-mcp)
 [![IRYS Prove & Build](https://img.shields.io/badge/IRYS%20Prove%20%26%20Build-Challenge%2002-16a34a.svg)](https://hack2skill.com/event/irys_hackathon)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fkanojiaatharva%2Fclause2code)
 
-Built solo for **[IRYS Presents Prove & Build (The Irys AI Olympiad) — Challenge 02: Open-Source Engineering & Building](https://hack2skill.com/event/irys_hackathon)**.
+Built solo by **[Atharva Kanojia](https://github.com/kanojiaatharva)** for **[IRYS Presents Prove & Build (The Irys AI Olympiad) — Challenge 02: Open-Source Engineering & Building](https://hack2skill.com/event/irys_hackathon)**.
+
+**Live Interactive Preview:** [clause2code.vercel.app](https://clause2code.vercel.app) · [GitHub Pages Mirror](https://kanojiaatharva.github.io/clause2code/) *(serves the interactive Corbel Readiness Report & `@iqidis/blackboard-mcp` Knowledge Graph directly from [`outputs/`](outputs/))*
 
 Clause2Code audits a Python repository against regulatory and contractual policy documents, pairs every gap with an **exact verbatim clause quote** and **`file:line` code snippet**, verifies both deterministically with **zero LLM calls**, and persists self-contained `gap` entries + open `convergence_gap` signals to `.blackboard/<id>/state.json` via **`@iqidis/blackboard-mcp`** — cutting **Session-2 remediation input tokens by 55.4% (`0` policy files re-read)**.
 
@@ -211,7 +214,8 @@ clause2code/
 ├── docs/REAL_WORLD_AUDIT.md     # Public repo smoke test (fastapi/full-stack-fastapi-template)
 ├── docs/screenshots/            # Verified report & blackboard graph screenshots
 ├── tests/                       # 13 automated unit & integration tests
-├── vercel.json / render.yaml    # Ready-to-deploy static preview configs (not yet deployed)
+├── vercel.json / render.yaml    # Zero-build static preview configs (Vercel Edge + Render)
+├── .github/workflows/pages.yml  # Automatic GitHub Pages static preview deployment
 ├── demo.ps1 / demo.sh           # One-command demo wrappers
 ├── .env.example                 # Placeholder environment config (no secrets)
 └── LICENSE                      # MIT License
@@ -227,6 +231,10 @@ clause2code/
 4. **Embedding token accounting:** `gemini-embedding-001` latency is included in `simple_rag`'s `avg_time_seconds`, while `avg_total_tokens` reports API-returned generation tokens from `interactions.create`.
 5. **Strict 1-to-1 scorer:** `eval/scorer.py` counts a second distinct finding on the same planted violation (e.g., plaintext DB storage vs. raw KYC logging for `V2`) as a false positive.
 
+## Author
+
+Built by **Atharva Kanojia** ([@kanojiaatharva](https://github.com/kanojiaatharva)) for **IRYS Presents Prove & Build (Challenge 02)**.
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) — Copyright (c) 2026 Atharva Kanojia

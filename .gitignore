@@ -14,7 +14,8 @@ build/
 *.db
 *.sqlite3
 
-# Local hackathon submission & handoff notes (kept locally, not pushed)
+# Local hackathon submission, handoff & YouTube media kit (kept locally, not pushed)
 docs/SUBMISSION_KIT.md
 docs/WALKTHROUGH.md
 HANDOFF.md
+youtube_kit/
