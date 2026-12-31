@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "clause2code"
 version = "0.1.0"
-description = "Stateful policy-to-code readiness auditor backed by Gemini and @iqidis/blackboard-mcp."
+description = "Stateful policy-to-code readiness auditor with zero-LLM quote/line provenance checks and cross-session @iqidis/blackboard-mcp handoff."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.12"
@@ -21,6 +21,11 @@ dependencies = [
 
 [project.scripts]
 clause2code = "clause2code.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/kanojiaatharva/clause2code"
+Repository = "https://github.com/kanojiaatharva/clause2code"
+Issues = "https://github.com/kanojiaatharva/clause2code/issues"
 
 [tool.setuptools.packages.find]
 include = ["clause2code*", "sample_fintech*", "eval*"]

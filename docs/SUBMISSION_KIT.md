@@ -43,7 +43,7 @@ Ready-to-use copy for **IRYS Presents Prove & Build (Challenge 02: Open-Source E
 >
 > I also packaged an isolated input bundle + scoring sheet (`irys_manual_eval/`) for anyone to test the exact same audit inside the **Irys Web Interface**.
 >
-> MIT-licensed, one-command demo, full raw benchmark logs: `<YOUR_GITHUB_URL>`
+> MIT-licensed, one-command demo, full raw benchmark logs: `https://github.com/kanojiaatharva/clause2code`
 >
 > #AI #OpenSource #MCP #StatefulAgents #DPDP #Compliance #BuildInPublic #Irys
 
@@ -88,7 +88,7 @@ The killer workflow is cross-session handoff via `@iqidis/blackboard-mcp`:
 3. Fixes 2 gaps + adds pytest
 4. Supersedes entries & addresses signals — **never opening `policies/`**
 
-MIT repo + one-command demo + Irys manual scoring pack: `<YOUR_GITHUB_URL>`
+MIT repo + one-command demo + Irys manual scoring pack: `https://github.com/kanojiaatharva/clause2code`
 
 ---
 

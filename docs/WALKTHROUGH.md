@@ -44,7 +44,7 @@
    Upload/paste [`irys_manual_eval/IRYS_INPUT_BUNDLE.md`](../irys_manual_eval/IRYS_INPUT_BUNDLE.md) into the Irys Web Interface and fill in the bottom row of [`irys_manual_eval/SCORING_SHEET.md`](../irys_manual_eval/SCORING_SHEET.md).
 3. **Optional Live Handoff Video Take:**
    Open a fresh conversation in this repo, paste the prompt inside [`HANDOFF.md`](../HANDOFF.md), and record the agent fixing 2 gaps using only `@iqidis/blackboard-mcp` without opening `policies/`.
-4. **Push to GitHub (Public Repo):**
-   Create a GitHub repository, push `master`, and replace `<YOUR_GITHUB_URL>` in [`docs/SUBMISSION_KIT.md`](SUBMISSION_KIT.md).
+4. **GitHub Repository Live:**
+   Verify the repository sidebar description/topics on `https://github.com/kanojiaatharva/clause2code` (set from your browser).
 5. **Record the 2-Minute Demo Video & Submit:**
    Follow the timestamped script in [`docs/SUBMISSION_KIT.md`](SUBMISSION_KIT.md), publish the LinkedIn post / X thread (GTM counts heavily in IRYS judging!), and paste the submission text on Hack2skill.
