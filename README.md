@@ -15,13 +15,13 @@ Clause2Code audits a Python repository against regulatory and contractual policy
 
 ---
 
-## Why Clause2Code? (Hack2skill Judging Alignment)
+## Key Capabilities
 
-| Judging Pillar | How Clause2Code Delivers |
+| Area | How Clause2Code Delivers |
 |---|---|
-| **Product Sense** | Targets India's urgent **DPDP Act, 2023 + DPDP Rules, 2025 (`G.S.R. 846(E)`)** readiness crunch (substantive duties commence **13 May 2027**) alongside **currently binding Enterprise DPAs** (`2026-01-15`). Distinguishes active duties from readiness checks and evaluates statutory/contractual exception clauses so teams don't chase false positives. |
-| **Engineering** | Open-source, MIT-licensed Python CLI combining a **2-stage Gemini pipeline** (with exhaustive `ObligationVerdict` checklist + deterministic Stage-1 quote grounding), a **zero-LLM provenance verifier**, **14-tool `@iqidis/blackboard-mcp` state persistence**, self-contained HTML reports (`outputs/report.html` + `bb_export` knowledge graph), **13 passing tests**, and verified **cross-session MCP handoff** (`HANDOFF.md`). |
-| **Go-To-Market & Compare** | Ships an **honest 3×3 live benchmark** (9 runs on `gemini-3.5-flash-lite`) comparing **Stateless Single Prompt vs. Simple RAG vs. Clause2Code**, a documented **`v0 → v1` fine-tuning jump**, a manual **Irys Web Interface** evaluation pack (`irys_manual_eval/`), plus a complete video script, LinkedIn post, X thread, and Hack2skill submission copy in [`docs/SUBMISSION_KIT.md`](docs/SUBMISSION_KIT.md). |
+| **Regulatory Framing** | Targets India's **DPDP Act, 2023 + DPDP Rules, 2025 (`G.S.R. 846(E)`)** readiness timeline (substantive duties commence **13 May 2027**) alongside **currently binding Enterprise DPAs** (`2026-01-15`). Distinguishes active duties from readiness checks and evaluates statutory/contractual exception clauses so teams don't chase false positives. |
+| **Engineering** | Open-source, MIT-licensed Python CLI combining a **2-stage Gemini pipeline** (with exhaustive `ObligationVerdict` checklist + deterministic Stage-1 quote grounding), a **zero-LLM provenance verifier**, **14-tool `@iqidis/blackboard-mcp` state persistence**, self-contained HTML reports ([`outputs/report.html`](outputs/report.html) + [`outputs/blackboard_graph.html`](outputs/blackboard_graph.html)), **13 passing tests**, and verified **cross-session MCP handoff**. |
+| **Benchmarks & Comparison** | Ships a reproducible **3×3 live benchmark** (9 runs on `gemini-3.5-flash-lite`) comparing **Stateless Single Prompt vs. Simple RAG vs. Clause2Code**, a documented **`v0 → v1` fine-tuning jump**, and a manual **Irys Web Interface** evaluation pack ([`irys_manual_eval/`](irys_manual_eval/)). |
 
 ---
 
@@ -46,7 +46,7 @@ flowchart LR
     G --> V["Zero-LLM Verifier<br/>(quote & file:line existence check,<br/>0 API calls)"]
     V --> BB["Stage 3: @iqidis/blackboard-mcp<br/>.blackboard/&lt;id&gt;/state.json<br/>(14 MCP tools, plain JSON)"]
     BB --> HTML["outputs/report.html &amp;<br/>outputs/blackboard_graph.html"]
-    BB --> HO["New Agent Session (HANDOFF.md)<br/>bb_list -> fix -> supersede/address<br/>(never opens policies/)"]
+    BB --> HO["New Agent Session (MCP)<br/>bb_list -> fix -> supersede/address<br/>(never opens policies/)"]
     GT["eval/ground_truth.json<br/>(STRICTLY ISOLATED)"] -.-> SC["eval/scorer.py<br/>3x3 Benchmark Only"]
     G -.-> SC
 ```
@@ -133,9 +133,9 @@ Wrapper scripts:
 - **macOS / Linux:** `./demo.sh`
 
 Generated outputs:
-- `outputs/audit.json` — structured obligations, verdicts, gaps, look-alikes, token usage, blackboard IDs, and verification report
-- `outputs/report.html` — self-contained static HTML readiness report with status filters, Obligation Coverage Matrix, and benchmark table
-- `outputs/blackboard_graph.html` — native `@iqidis/blackboard-mcp` (`bb_export`) interactive knowledge graph
+- [`outputs/audit.json`](outputs/audit.json) — structured obligations, verdicts, gaps, look-alikes, token usage, blackboard IDs, and verification report
+- [`outputs/report.html`](outputs/report.html) — self-contained static HTML readiness report with status filters, Obligation Coverage Matrix, and benchmark table
+- [`outputs/blackboard_graph.html`](outputs/blackboard_graph.html) — native `@iqidis/blackboard-mcp` (`bb_export`) interactive knowledge graph
 - `.blackboard/<id>/state.json` — persistent plain-JSON state for cross-session handoff (gitignored; generated per run)
 
 ### CLI Reference
@@ -159,16 +159,16 @@ python -m pytest -q
 
 ---
 
-## Cross-Session Handoff Demo (`HANDOFF.md`)
+## Cross-Session Remediation Workflow
 
-Open a **brand-new conversation** with [`.agents/mcp_config.json`](.agents/mcp_config.json) active and paste the prompt inside [`HANDOFF.md`](HANDOFF.md). The new coding agent will:
+Open a **brand-new agent conversation** with [`.agents/mcp_config.json`](.agents/mcp_config.json) active so the `blackboard` MCP tools are loaded. Without opening any file inside `policies/`, the new coding agent can:
 
-1. Call `bb_list` and `bb_get_state` via `@iqidis/blackboard-mcp` (never opening any file under `policies/`).
+1. Call `bb_list` and `bb_get_state` via `@iqidis/blackboard-mcp` to load open findings.
 2. Read the self-contained `gap` entries (exact quote, `file:line`, snippet, remediation) and open `convergence_gap` signals.
-3. Fix 2 gaps in `sample_fintech/` and add passing `pytest` tests.
+3. Fix selected gaps in `sample_fintech/` and add passing `pytest` tests.
 4. Call `bb_add_entries` with `supersedes_entries` (marking old gaps `superseded`) and `addresses_signals` (marking open signals `addressed`).
 
-This exact transition is verified automatically across two separate `@iqidis/blackboard-mcp` subprocesses in [`tests/test_handoff_workflow.py`](tests/test_handoff_workflow.py).
+This exact state transition is verified automatically across two separate `@iqidis/blackboard-mcp` subprocesses in [`tests/test_handoff_workflow.py`](tests/test_handoff_workflow.py).
 
 ---
 
@@ -186,7 +186,6 @@ This project does **not** assume Irys API access. To compare the **Irys Web Inte
 clause2code/
 ├── .agents/mcp_config.json      # @iqidis/blackboard-mcp stdio configuration (14 tools)
 ├── AGENTS.md                    # Verified tooling, schemas, and project rules
-├── HANDOFF.md                   # Cross-session remediation prompt (zero policy reads)
 ├── clause2code/                 # Core CLI package
 │   ├── blackboard_client.py     # Persistent stdio JSON-RPC client for @iqidis/blackboard-mcp
 │   ├── benchmark.py             # 3x3 harness: stateless vs simple RAG vs Clause2Code
@@ -202,7 +201,7 @@ clause2code/
 ├── benchmarks/results/          # Raw 3x3 JSON logs and BENCHMARK_REPORT.md
 ├── irys_manual_eval/            # Manual Irys Web Interface input bundle + scoring sheet
 ├── outputs/                     # Generated audit.json, report.html, blackboard_graph.html
-├── docs/                        # SUBMISSION_KIT.md, WALKTHROUGH.md, verified report screenshot
+├── docs/screenshots/            # Verified report preview screenshot
 ├── tests/                       # 13 automated unit & integration tests
 ├── demo.ps1 / demo.sh           # One-command demo wrappers
 ├── .env.example                 # Placeholder environment config (no secrets)
@@ -229,14 +228,6 @@ clause2code/
 6. **Strict 1-to-1 scorer:** `eval/scorer.py` counts a second distinct finding on the same planted violation (e.g., plaintext DB storage vs. raw KYC logging for `V2`) as a false positive.
 
 ---
-
-## Hackathon Deliverables
-
-- **Submission Copy, 2-Min Video Script, LinkedIn Post & X Thread:** [`docs/SUBMISSION_KIT.md`](docs/SUBMISSION_KIT.md)
-- **Honest Walkthrough (what works / what doesn't / next steps):** [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md)
-- **Cross-Session Handoff Prompt:** [`HANDOFF.md`](HANDOFF.md)
-- **Interactive HTML Report:** [`outputs/report.html`](outputs/report.html)
-- **Blackboard Knowledge Graph:** [`outputs/blackboard_graph.html`](outputs/blackboard_graph.html)
 
 ## License
 

@@ -13,3 +13,8 @@ build/
 .blackboard/
 *.db
 *.sqlite3
+
+# Local hackathon submission & handoff notes (kept locally, not pushed)
+docs/SUBMISSION_KIT.md
+docs/WALKTHROUGH.md
+HANDOFF.md
