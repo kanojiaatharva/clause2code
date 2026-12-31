@@ -1,0 +1,427 @@
+{
+  "audit_type": "readiness_audit",
+  "model": "gemini-3.5-flash-lite",
+  "policy_dir": "C:\\Users\\Atharva\\AppData\\Local\\Temp\\fsft_dpdp_policies",
+  "repo_dir": "C:\\Users\\Atharva\\AppData\\Local\\Temp\\fsft_audit\\backend\\app",
+  "obligations": [
+    {
+      "obligation_id": "OB-1",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 6(1)",
+      "verbatim_quote": "6. (1) The consent given by the Data Principal shall be free, specific, informed, unconditional and unambiguous with a clear affirmative action, and shall signify an agreement to the processing of her personal data for the specified purpose and be limited to such personal data as is necessary for such specified purpose.",
+      "summary": "Ensure consent is free, specific, informed, unconditional, unambiguous, backed by a clear affirmative action, limited to the specified purpose, and covers only necessary personal data.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-2",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 6(4) & 6(6)",
+      "verbatim_quote": "6. (4) Where consent given by the Data Principal is the basis of processing of personal data, such Data Principal shall have the right to withdraw her consent at any time, with the ease of doing so being comparable to the ease with which such consent was given.",
+      "summary": "Provide a mechanism allowing Data Principals to withdraw consent at any time with an ease comparable to giving consent.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": [
+        {
+          "clause_ref": "Section 6(6)",
+          "verbatim_quote": "unless such processing without her consent is required or authorised under the provisions of this Act or the rules made thereunder or any other law for the time being in force.",
+          "condition_summary": "Processing without consent is permitted if required or authorized by the Act, rules, or any other applicable law."
+        }
+      ]
+    },
+    {
+      "obligation_id": "OB-3",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 8(5)",
+      "verbatim_quote": "8. (5) A Data Fiduciary shall protect personal data in its possession or under its control, including in respect of any processing undertaken by it or on its behalf by a Data Processor, by taking reasonable security safeguards to prevent personal data breach.",
+      "summary": "Implement reasonable security safeguards to protect personal data in possession or control, including processing done via data processors.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-4",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 8(6)",
+      "verbatim_quote": "8. (6) In the event of a personal data breach, the Data Fiduciary shall give notice to the Board and to each affected Data Principal in such manner as may be prescribed.",
+      "summary": "Notify the Board and each affected Data Principal in the event of a personal data breach.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-5",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 8(7)",
+      "verbatim_quote": "(7) A Data Fiduciary shall, unless retention is necessary for compliance with any law for the time being in force,— (a) erase personal data, upon the Data Principal withdrawing her consent or as soon as it is reasonable to assume that the specified purpose is no longer being served, whichever is earlier; and (b) cause its Data Processor to erase any personal data that was made available by the Data Fiduciary for processing to such Data Processor.",
+      "summary": "Erase personal data upon consent withdrawal or when the purpose is no longer served (whichever is earlier), and ensure data processors do the same.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": [
+        {
+          "clause_ref": "Section 8(7)",
+          "verbatim_quote": "unless retention is necessary for compliance with any law for the time being in force",
+          "condition_summary": "Retention is permitted if necessary for compliance with any currently in force law."
+        }
+      ]
+    },
+    {
+      "obligation_id": "OB-6",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 9(1), 9(2) & 9(3)",
+      "verbatim_quote": "9. (1) The Data Fiduciary shall, before processing any personal data of a child or of a person with disability who has a lawful guardian obtain verifiable consent of the parent of such child or the lawful guardian, as the case may be, in such manner as may be prescribed.",
+      "summary": "Obtain verifiable parental/guardian consent before processing personal data of children or persons with disabilities, avoid detrimental effects, and refrain from tracking/behavioral monitoring or targeted advertising directed at children.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-7",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 12(3)",
+      "verbatim_quote": "(3) A Data Principal shall make a request in such manner as may be prescribed to the Data Fiduciary for erasure of her personal data, and upon receipt of such a request, the Data Fiduciary shall erase her personal data unless retention of the same is necessary for the specified purpose or for compliance with any law for the time being in force.",
+      "summary": "Erase personal data upon a Data Principal's erasure request.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": [
+        {
+          "clause_ref": "Section 12(3)",
+          "verbatim_quote": "unless retention of the same is necessary for the specified purpose or for compliance with any law for the time being in force.",
+          "condition_summary": "Retention is permitted if necessary for the specified purpose or to comply with applicable laws."
+        }
+      ]
+    },
+    {
+      "obligation_id": "OB-8",
+      "document": "02_dpdp_rules_2025_excerpts.md",
+      "section": "Rule 6(1)(a), (c) & Rule 6(2)",
+      "verbatim_quote": "(1) A Data Fiduciary shall protect personal data in its possession or under its control, including in respect of any processing undertaken by it or on its behalf by a Data Processor, by taking reasonable security safeguards to prevent personal data breach, which shall include, at the minimum,— (a) encryption of personal data, whether at rest or in transit, and masking, obfuscation, tokenisation or anonymisation of personal data, wherever appropriate;",
+      "summary": "Implement minimum reasonable security safeguards including encryption at rest and in transit, masking/tokenization, monitoring logs, and retain logs and related personal data for one year.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-9",
+      "document": "02_dpdp_rules_2025_excerpts.md",
+      "section": "Rule 7(1) & 7(2)",
+      "verbatim_quote": "(1) On becoming aware of any personal data breach, the Data Fiduciary shall, to the best of its knowledge, intimate to each affected Data Principal, in a concise, clear and plain manner and without delay, through her user account or any mode of communication registered by her with the Data Fiduciary, containing— (a) a description of the nature and extent of the personal data breach; (b) the likely consequences of the personal data breach; (c) the measures taken or proposed to be taken by the Data Fiduciary to address the personal data breach, including measures to mitigate its possible adverse effects; and (d) the name and contact details of the Data Protection Officer or any other person designated by the Data Fiduciary to answer questions or address queries relating to the personal data breach.",
+      "summary": "Intimate each affected Data Principal without delay regarding any personal data breach and notify the Board within 72 hours.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    }
+  ],
+  "obligation_verdicts": [
+    {
+      "obligation_id": "OB-1",
+      "verdict": "violated",
+      "locations": [
+        "api/routes/users.py:146-159",
+        "api/routes/private.py:23-36"
+      ],
+      "note": "User signup and private creation endpoints collect personal data without capturing explicit, informed, affirmative consent declarations or limiting purpose."
+    },
+    {
+      "obligation_id": "OB-2",
+      "verdict": "violated",
+      "locations": [
+        "api/routes/users.py:132-143"
+      ],
+      "note": "Consent withdrawal relies solely on user account deletion which lacks comparable ease or dedicated consent toggle mechanisms."
+    },
+    {
+      "obligation_id": "OB-3",
+      "verdict": "compliant",
+      "locations": [
+        "core/security.py:11-16",
+        "core/security.py:35-36"
+      ],
+      "note": "Uses robust password hashing with Argon2 and Bcrypt via pwdlib to protect credential data."
+    },
+    {
+      "obligation_id": "OB-4",
+      "verdict": "violated",
+      "locations": [],
+      "note": "No automated data breach notification mechanism or affected Data Principal notification logic exists in the repository."
+    },
+    {
+      "obligation_id": "OB-5",
+      "verdict": "violated",
+      "locations": [
+        "api/routes/users.py:132-143",
+        "api/routes/users.py:214-231"
+      ],
+      "note": "Deletion paths delete user records and cascade items, but do not implement programmatic data erasure propagation for third-party processors or retention checks."
+    },
+    {
+      "obligation_id": "OB-6",
+      "verdict": "violated",
+      "locations": [
+        "api/routes/users.py:146-159"
+      ],
+      "note": "Registration routes do not perform age verification or capture verifiable parental/guardian consent for children."
+    },
+    {
+      "obligation_id": "OB-7",
+      "verdict": "violated",
+      "locations": [
+        "api/routes/users.py:132-143"
+      ],
+      "note": "Data Principal erasure requests are handled via account deletion endpoints but lack specific statutory exception checks or dedicated erasure workflows."
+    },
+    {
+      "obligation_id": "OB-8",
+      "verdict": "violated",
+      "locations": [
+        "core/config.py:31-40"
+      ],
+      "note": "Database URL enforces psycopg driver but lacks application-level encryption at rest or data masking/tokenization controls for personal fields."
+    },
+    {
+      "obligation_id": "OB-9",
+      "verdict": "violated",
+      "locations": [],
+      "note": "No personal data breach detection or notification mechanism exists to alert users or the Board."
+    }
+  ],
+  "gaps": [
+    {
+      "gap_id": "GAP-1",
+      "title": "Lack of Explicit Affirmative Consent Capture on User Registration",
+      "severity": "high",
+      "obligation_id": "OB-1",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 6(1)",
+      "verbatim_quote": "6. (1) The consent given by the Data Principal shall be free, specific, informed, unconditional and unambiguous with a clear affirmative action, and shall signify an agreement to the processing of her personal data for the specified purpose and be limited to such personal data as is necessary for such specified purpose.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "file_path": "api/routes/users.py",
+      "start_line": 146,
+      "end_line": 159,
+      "code_snippet": "@router.post(\"/signup\", response_model=UserPublic)\ndef register_user(session: SessionDep, user_in: UserRegister) -> Any:\n    \"\"\"\n    Create new user without the need to be logged in.\n    \"\"\"\n    user = crud.get_user_by_email(session=session, email=user_in.email)\n    if user:\n        raise HTTPException(\n            status_code=400,\n            detail=\"The user with this email already exists in the system\",\n        )\n    user_create = UserCreate.model_validate(user_in)\n    user = crud.create_user(session=session, user_create=user_create)\n    return user",
+      "why_violation": "The registration endpoint creates users without verifying whether an affirmative, informed consent flag or agreement was provided, violating Section 6(1) and also implicating OB-6 regarding child consent checks.",
+      "exception_analysis": "No statutory or contractual exceptions apply to general user registration processing.",
+      "remediation_steps": "Update UserRegister model and register_user endpoint to require a boolean consent field (e.g., consent_given: bool = Field(..., description=\"Explicit affirmative consent\")) and raise an HTTPException if false."
+    },
+    {
+      "gap_id": "GAP-2",
+      "title": "Asymmetric Consent Withdrawal Mechanism",
+      "severity": "medium",
+      "obligation_id": "OB-2",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 6(4) & 6(6)",
+      "verbatim_quote": "6. (4) Where consent given by the Data Principal is the basis of processing of personal data, such Data Principal shall have the right to withdraw her consent at any time, with the ease of doing so being comparable to the ease with which such consent was given.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "file_path": "api/routes/users.py",
+      "start_line": 132,
+      "end_line": 143,
+      "code_snippet": "@router.delete(\"/me\", response_model=Message)\ndef delete_user_me(session: SessionDep, current_user: CurrentUser) -> Any:\n    \"\"\"\n    Delete own user.\n    \"\"\"\n    if current_user.is_superuser:\n        raise HTTPException(\n            status_code=403, detail=\"Super users are not allowed to delete themselves\"\n        )\n    session.delete(current_user)\n    session.commit()\n    return Message(message=\"User deleted successfully\")",
+      "why_violation": "Consent withdrawal is conflated entirely with full account deletion (/me DELETE), which is not as frictionless or comparable in ease as simple consent giving.",
+      "exception_analysis": "No exemption permits making consent withdrawal overly burdensome or exclusively tied to full account termination.",
+      "remediation_steps": "Implement a dedicated PATCH /users/me/consent endpoint allowing users to withdraw consent or toggle processing preferences without requiring full account deletion."
+    },
+    {
+      "gap_id": "GAP-3",
+      "title": "Missing Personal Data Breach Notification Implementation",
+      "severity": "critical",
+      "obligation_id": "OB-4",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 8(6)",
+      "verbatim_quote": "8. (6) In the event of a personal data breach, the Data Fiduciary shall give notice to the Board and to each affected Data Principal in such manner as may be prescribed.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "file_path": "api/routes/utils.py",
+      "start_line": 29,
+      "end_line": 31,
+      "code_snippet": "@router.get(\"/health-check/\")\nasync def health_check() -> bool:\n    return True",
+      "why_violation": "The application contains no service, helper, or endpoint logic to detect, record, or notify affected Data Principals and the Board in the event of a data breach, violating OB-4 and OB-9.",
+      "exception_analysis": "No exception excuses failure to notify upon a personal data breach.",
+      "remediation_steps": "Create a security incident module and an alerting endpoint/service that triggers notifications to affected users via registered communication channels upon breach detection."
+    },
+    {
+      "gap_id": "GAP-4",
+      "title": "Inadequate Data Erasure and Processor Synchronization",
+      "severity": "high",
+      "obligation_id": "OB-5",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 8(7)",
+      "verbatim_quote": "(7) A Data Fiduciary shall, unless retention is necessary for compliance with any law for the time being in force,— (a) erase personal data, upon the Data Principal withdrawing her consent or as soon as it is reasonable to assume that the specified purpose is no longer being served, whichever is earlier; and (b) cause its Data Processor to erase any personal data that was made available by the Data Fiduciary for processing to such Data Processor.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "file_path": "api/routes/users.py",
+      "start_line": 214,
+      "end_line": 231,
+      "code_snippet": "@router.delete(\"/{user_id}\", dependencies=[Depends(get_current_active_superuser)])\ndef delete_user(\n    session: SessionDep, current_user: CurrentUser, user_id: uuid.UUID\n) -> Message:\n    \"\"\"\n    Delete a user.\n    \"\"\"\n    user = session.get(User, user_id)\n    if not user:\n        raise HTTPException(status_code=404, detail=\"User not found\")\n    if user == current_user:\n        raise HTTPException(\n            status_code=403, detail=\"Super users are not allowed to delete themselves\"\n        )\n    statement = delete(Item).where(col(Item.owner_id) == user_id)\n    session.exec(statement)\n    session.delete(user)\n    session.commit()\n    return Message(message=\"User deleted successfully\")",
+      "why_violation": "User deletion cascades to items, but lacks explicit checks for statutory retention periods and does not trigger erasure calls to external data processors as mandated by Section 8(7) and Section 12(3).",
+      "exception_analysis": "Code does not verify if legal retention obligations require retaining specific records prior to deletion.",
+      "remediation_steps": "Add a retention compliance check before executing deletion and dispatch asynchronous webhook notifications to registered Data Processors instructing them to purge associated personal data."
+    },
+    {
+      "gap_id": "GAP-5",
+      "title": "Lack of Verifiable Parental Consent for Children's Data",
+      "severity": "high",
+      "obligation_id": "OB-6",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 9(1), 9(2) & 9(3)",
+      "verbatim_quote": "9. (1) The Data Fiduciary shall, before processing any personal data of a child or of a person with disability who has a lawful guardian obtain verifiable consent of the parent of such child or the lawful guardian, as the case may be, in such manner as may be prescribed.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "file_path": "api/routes/private.py",
+      "start_line": 23,
+      "end_line": 36,
+      "code_snippet": "@router.post(\"/users/\", response_model=UserPublic)\ndef create_user(user_in: PrivateUserCreate, session: SessionDep) -> Any:\n    \"\"\"\n    Create a new user.\n    \"\"\"\n\n    user = User(\n        email=user_in.email,\n        full_name=user_in.full_name,\n        hashed_password=get_password_hash(user_in.password),\n    )\n\n    session.add(user)\n    session.commit()\n\n    return user",
+      "why_violation": "Private user creation and public signup routes do not collect date of birth or check for verifiable parental/guardian consent when processing data for minors.",
+      "exception_analysis": "No exception exists relieving data fiduciaries from verifying parental consent for minors.",
+      "remediation_steps": "Incorporate age validation fields and mandatory guardian verification workflows during user creation when the user is identified as a minor."
+    },
+    {
+      "gap_id": "GAP-6",
+      "title": "Missing Encryption at Rest and Data Masking Controls",
+      "severity": "high",
+      "obligation_id": "OB-8",
+      "document": "02_dpdp_rules_2025_excerpts.md",
+      "section": "Rule 6(1)(a), (c) & Rule 6(2)",
+      "verbatim_quote": "(1) A Data Fiduciary shall protect personal data in its possession or under its control, including in respect of any processing undertaken by it or on its behalf by a Data Processor, by taking reasonable security safeguards to prevent personal data breach, which shall include, at the minimum,— (a) encryption of personal data, whether at rest or in transit, and masking, obfuscation, tokenisation or anonymisation of personal data, wherever appropriate;",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "file_path": "core/config.py",
+      "start_line": 33,
+      "end_line": 40,
+      "code_snippet": "@field_validator(\"DATABASE_URL\", mode=\"before\")\n    @classmethod\n    def _use_psycopg_driver(cls, value: str | PostgresDsn) -> str:\n        database_url = str(value)\n        for scheme in (\"postgres://\", \"postgresql://\"):\n            if database_url.startswith(scheme):\n                return database_url.replace(scheme, \"postgresql+psycopg://\", 1)\n        return database_url",
+      "why_violation": "Configuration only adjusts database driver schemes and does not enforce application-level encryption at rest or field masking/tokenization for sensitive user columns.",
+      "exception_analysis": "Standard database connections without encryption or field-level protection do not meet the minimum security safeguards mandated by Rule 6.",
+      "remediation_steps": "Implement field-level encryption or ensure database storage enforces transparent data encryption (TDE) and masking for sensitive personally identifiable information."
+    }
+  ],
+  "compliant_lookalikes": [
+    {
+      "observation_id": "OK-1",
+      "title": "Secure Password Hashing Implementation",
+      "file_path": "core/security.py",
+      "start_line": 11,
+      "end_line": 16,
+      "code_snippet": "password_hash = PasswordHash(\n    (\n        Argon2Hasher(),\n        BcryptHasher(),\n    )\n)",
+      "related_section": "Section 8(5)",
+      "exception_applied": "none",
+      "reasoning": "Employs strong industry-standard cryptographic hash algorithms (Argon2 and Bcrypt) to secure user credentials at rest, satisfying reasonable security safeguards."
+    }
+  ],
+  "usage": {
+    "input_tokens": 26621,
+    "output_tokens": 5893,
+    "thought_tokens": 0,
+    "total_tokens": 32514
+  },
+  "elapsed_seconds": 20.071,
+  "blackboard": {
+    "blackboard_id": "",
+    "graph_export_path": "",
+    "gap_to_entry_id": {},
+    "gap_to_signal_id": {},
+    "convergence_ready": false,
+    "open_blockers": 0
+  },
+  "verification": {
+    "total_gaps": 6,
+    "passed_gaps": 6,
+    "failed_gaps": 0,
+    "pass_rate": 1.0,
+    "llm_calls_made": 0,
+    "disclaimer": "Zero-LLM provenance verification confirms only that each quoted policy substring and referenced file:line code span physically exists in the provided input files. It does NOT verify legal interpretation, applicability, or legal correctness. This output is a technical readiness audit, not legal advice.",
+    "items": [
+      {
+        "gap_id": "GAP-1",
+        "document": "01_dpdp_act_2023_excerpts.md",
+        "section": "Section 6(1)",
+        "file_path": "api/routes/users.py",
+        "start_line": 146,
+        "end_line": 159,
+        "quote_exists": true,
+        "quote_match_mode": "exact",
+        "file_exists": true,
+        "line_range_valid": true,
+        "snippet_matches": true,
+        "matched_line_span": "146-159",
+        "passed": true,
+        "issues": []
+      },
+      {
+        "gap_id": "GAP-2",
+        "document": "01_dpdp_act_2023_excerpts.md",
+        "section": "Section 6(4) & 6(6)",
+        "file_path": "api/routes/users.py",
+        "start_line": 132,
+        "end_line": 143,
+        "quote_exists": true,
+        "quote_match_mode": "exact",
+        "file_exists": true,
+        "line_range_valid": true,
+        "snippet_matches": true,
+        "matched_line_span": "132-143",
+        "passed": true,
+        "issues": []
+      },
+      {
+        "gap_id": "GAP-3",
+        "document": "01_dpdp_act_2023_excerpts.md",
+        "section": "Section 8(6)",
+        "file_path": "api/routes/utils.py",
+        "start_line": 29,
+        "end_line": 31,
+        "quote_exists": true,
+        "quote_match_mode": "exact",
+        "file_exists": true,
+        "line_range_valid": true,
+        "snippet_matches": true,
+        "matched_line_span": "29-31",
+        "passed": true,
+        "issues": []
+      },
+      {
+        "gap_id": "GAP-4",
+        "document": "01_dpdp_act_2023_excerpts.md",
+        "section": "Section 8(7)",
+        "file_path": "api/routes/users.py",
+        "start_line": 214,
+        "end_line": 231,
+        "quote_exists": true,
+        "quote_match_mode": "exact",
+        "file_exists": true,
+        "line_range_valid": true,
+        "snippet_matches": true,
+        "matched_line_span": "214-231",
+        "passed": true,
+        "issues": []
+      },
+      {
+        "gap_id": "GAP-5",
+        "document": "01_dpdp_act_2023_excerpts.md",
+        "section": "Section 9(1), 9(2) & 9(3)",
+        "file_path": "api/routes/private.py",
+        "start_line": 23,
+        "end_line": 36,
+        "quote_exists": true,
+        "quote_match_mode": "exact",
+        "file_exists": true,
+        "line_range_valid": true,
+        "snippet_matches": true,
+        "matched_line_span": "23-36",
+        "passed": true,
+        "issues": []
+      },
+      {
+        "gap_id": "GAP-6",
+        "document": "02_dpdp_rules_2025_excerpts.md",
+        "section": "Rule 6(1)(a), (c) & Rule 6(2)",
+        "file_path": "core/config.py",
+        "start_line": 33,
+        "end_line": 40,
+        "quote_exists": true,
+        "quote_match_mode": "exact",
+        "file_exists": true,
+        "line_range_valid": true,
+        "snippet_matches": true,
+        "matched_line_span": "33-40",
+        "passed": true,
+        "issues": []
+      }
+    ]
+  }
+}
