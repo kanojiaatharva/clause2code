@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 import time
 from pathlib import Path
 from statistics import mean
@@ -227,6 +228,8 @@ def run_benchmark_suite(
             on_progress(msg)
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    json_path = out_dir / "latest_benchmark.json"
+    md_path = out_dir / "BENCHMARK_REPORT.md"
     client, model = load_gemini_client()
     policies = load_policy_documents(policy_dir)
     repo_files = load_repo_files(repo_dir)
@@ -250,6 +253,7 @@ def run_benchmark_suite(
             "predicted_gaps": [g.model_dump() for g in res_s.gaps],
         })
         log(f"  caught={score_s['caught']}/{score_s['total_planted']} fp={score_s['false_positives']} lookalike_fp={score_s['lookalike_false_positives']} verified={score_s['verified_gaps']}/{score_s['total_predicted']} tok={usage_s.total_tokens} t={elapsed_s:.1f}s")
+        time.sleep(1.5)
 
         # 2. Simple RAG
         log(f"[Run {run_idx}/{runs_per_method}] simple_rag...")
@@ -263,10 +267,13 @@ def run_benchmark_suite(
             "predicted_gaps": [g.model_dump() for g in res_r.gaps],
         })
         log(f"  caught={score_r['caught']}/{score_r['total_planted']} fp={score_r['false_positives']} lookalike_fp={score_r['lookalike_false_positives']} verified={score_r['verified_gaps']}/{score_r['total_predicted']} tok={usage_r.total_tokens} t={elapsed_r:.1f}s")
+        time.sleep(1.5)
 
         # 3. Clause2Code full pipeline (2-stage + blackboard + zero-LLM verifier)
         log(f"[Run {run_idx}/{runs_per_method}] clause2code...")
         bb_proj = out_dir / f"_bench_bb_run_{run_idx}"
+        if bb_proj.exists():
+            shutil.rmtree(bb_proj, ignore_errors=True)
         audit_c = run_audit(
             policy_dir=policy_dir,
             repo_dir=repo_dir,
@@ -285,7 +292,21 @@ def run_benchmark_suite(
             "blackboard_id": audit_c.blackboard.blackboard_id,
             "predicted_gaps": [g.model_dump() for g in audit_c.gaps],
         })
+        shutil.rmtree(bb_proj, ignore_errors=True)
         log(f"  caught={score_c['caught']}/{score_c['total_planted']} fp={score_c['false_positives']} lookalike_fp={score_c['lookalike_false_positives']} verified={score_c['verified_gaps']}/{score_c['total_predicted']} tok={audit_c.usage.total_tokens} t={audit_c.elapsed_seconds:.1f}s")
+
+        # Incremental checkpoint after each completed run index.
+        checkpoint = {
+            "model": model,
+            "embedding_model": EMBEDDING_MODEL,
+            "runs_per_method": run_idx,
+            "summary": {k: _summarize_runs(v) for k, v in all_runs.items()},
+            "runs": all_runs,
+        }
+        json_path.write_text(json.dumps(checkpoint, indent=2), encoding="utf-8")
+        md_path.write_text(_render_markdown_report(checkpoint), encoding="utf-8")
+        if run_idx < runs_per_method:
+            time.sleep(1.5)
 
     payload = {
         "model": model,
@@ -294,8 +315,6 @@ def run_benchmark_suite(
         "summary": {k: _summarize_runs(v) for k, v in all_runs.items()},
         "runs": all_runs,
     }
-    json_path = out_dir / "latest_benchmark.json"
-    md_path = out_dir / "BENCHMARK_REPORT.md"
     json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     md_path.write_text(_render_markdown_report(payload), encoding="utf-8")
     log(f"Saved benchmark JSON to {json_path}")

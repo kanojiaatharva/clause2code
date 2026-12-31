@@ -26,7 +26,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         project_dir=Path(args.project_dir),
         use_blackboard=not args.no_blackboard,
         graph_export_path=graph_path,
-        on_progress=print,
+        on_progress=lambda m: print(m, flush=True),
     )
     out_path.write_text(result.model_dump_json(indent=2), encoding="utf-8")
     print(f"Saved audit JSON to {out_path}")
@@ -67,7 +67,7 @@ def _cmd_benchmark(args: argparse.Namespace) -> int:
         ground_truth_path=Path(args.ground_truth),
         out_dir=Path(args.output_dir),
         runs_per_method=args.runs,
-        on_progress=print,
+        on_progress=lambda m: print(m, flush=True),
     )
     return 0
 
@@ -85,7 +85,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
         project_dir=Path(args.project_dir),
         use_blackboard=True,
         graph_export_path=graph_html,
-        on_progress=print,
+        on_progress=lambda m: print(m, flush=True),
     )
     audit_json.write_text(result.model_dump_json(indent=2), encoding="utf-8")
 

@@ -1,0 +1,502 @@
+{
+  "audit_type": "readiness_and_compliance_audit",
+  "model": "gemini-3.5-flash-lite",
+  "policy_dir": "D:\\Workspace\\Web_Workspace\\IRYS\\policies",
+  "repo_dir": "D:\\Workspace\\Web_Workspace\\IRYS\\sample_fintech",
+  "obligations": [
+    {
+      "obligation_id": "OB-1",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 6(1)",
+      "verbatim_quote": "6. (1) The consent given by the Data Principal shall be free, specific, informed, unconditional and unambiguous with a clear affirmative action, and shall signify an agreement to the processing of her personal data for the specified purpose and be limited to such personal data as is necessary for such specified purpose.",
+      "summary": "Ensure user consent is free, specific, informed, unconditional, unambiguous, given via clear affirmative action, tied to a specified purpose, and limited to necessary personal data.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-2",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 6(4)",
+      "verbatim_quote": "6. (4) Where consent given by the Data Principal is the basis of processing of personal data, such Data Principal shall have the right to withdraw her consent at any time, with the ease of doing so being comparable to the ease with which such consent was given.",
+      "summary": "Provide a mechanism allowing Data Principals to withdraw consent at any time with an ease comparable to giving consent.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-3",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 6(6)",
+      "verbatim_quote": "6. (6) If a Data Principal withdraws her consent to the processing of personal data under sub-section (5), the Data Fiduciary shall, within a reasonable time, cease and cause its Data Processors to cease processing the personal data of such Data Principal unless such processing without her consent is required or authorised under the provisions of this Act or the rules made thereunder or any other law for the time being in force.",
+      "summary": "Cease and compel data processors to cease processing personal data within a reasonable time upon consent withdrawal.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": [
+        {
+          "clause_ref": "Section 6(6)",
+          "verbatim_quote": "unless such processing without her consent is required or authorised under the provisions of this Act or the rules made thereunder or any other law for the time being in force.",
+          "condition_summary": "Processing is required or authorized by law or act provisions."
+        }
+      ]
+    },
+    {
+      "obligation_id": "OB-4",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 8(5)",
+      "verbatim_quote": "8. (5) A Data Fiduciary shall protect personal data in its possession or under its control, including in respect of any processing undertaken by it or on its behalf by a Data Processor, by taking reasonable security safeguards to prevent personal data breach.",
+      "summary": "Implement reasonable security safeguards to protect personal data and prevent breaches, including data handled by processors.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-5",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 8(6)",
+      "verbatim_quote": "8. (6) In the event of a personal data breach, the Data Fiduciary shall give notice to the Board and to each affected Data Principal in such manner as may be prescribed.",
+      "summary": "Notify the Data Protection Board and affected Data Principals in the event of a personal data breach.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-6",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 8(7)",
+      "verbatim_quote": "(7) A Data Fiduciary shall, unless retention is necessary for compliance with any law for the time being in force,— (a) erase personal data, upon the Data Principal withdrawing her consent or as soon as it is reasonable to assume that the specified purpose is no longer being served, whichever is earlier; and (b) cause its Data Processor to erase any personal data that was made available by the Data Fiduciary for processing to such Data Processor.",
+      "summary": "Erase personal data upon consent withdrawal or when purpose is no longer served, and instruct data processors to do the same, unless retention is required by law.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": [
+        {
+          "clause_ref": "Section 8(7)",
+          "verbatim_quote": "unless retention is necessary for compliance with any law for the time being in force",
+          "condition_summary": "Retention is mandated by applicable law."
+        }
+      ]
+    },
+    {
+      "obligation_id": "OB-7",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 9(1)",
+      "verbatim_quote": "9. (1) The Data Fiduciary shall, before processing any personal data of a child or of a person with disability who has a lawful guardian obtain verifiable consent of the parent of such child or the lawful guardian, as the case may be, in such manner as may be prescribed.",
+      "summary": "Obtain verifiable parental or lawful guardian consent before processing personal data of children or persons with disabilities.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-8",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 9(2)",
+      "verbatim_quote": "9. (2) A Data Fiduciary shall not undertake such processing of personal data that is likely to cause any detrimental effect on the well-being of a child.",
+      "summary": "Prohibit processing of children's data that could cause detrimental effects on their well-being.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-9",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 9(3)",
+      "verbatim_quote": "9. (3) A Data Fiduciary shall not undertake tracking or behavioural monitoring of children or targeted advertising directed at children.",
+      "summary": "Prohibit tracking, behavioural monitoring, and targeted advertising directed at children.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-10",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 12(3)",
+      "verbatim_quote": "(3) A Data Principal shall make a request in such manner as may be prescribed to the Data Fiduciary for erasure of her personal data, and upon receipt of such a request, the Data Fiduciary shall erase her personal data unless retention of the same is necessary for the specified purpose or for compliance with any law for the time being in force.",
+      "summary": "Erase personal data upon a Data Principal's verified erasure request, unless retention is required for specified purposes or compliance with law.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": [
+        {
+          "clause_ref": "Section 12(3)",
+          "verbatim_quote": "unless retention of the same is necessary for the specified purpose or for compliance with any law for the time being in force.",
+          "condition_summary": "Retention is required for the specified purpose or compliance with law."
+        }
+      ]
+    },
+    {
+      "obligation_id": "OB-11",
+      "document": "02_dpdp_rules_2025_excerpts.md",
+      "section": "Rule 6(1)(a)",
+      "verbatim_quote": "(1) A Data Fiduciary shall protect personal data in its possession or under its control, including in respect of any processing undertaken by it or on its behalf by a Data Processor, by taking reasonable security safeguards to prevent personal data breach, which shall include, at the minimum,— (a) encryption of personal data, whether at rest or in transit, and masking, obfuscation, tokenisation or anonymisation of personal data, wherever appropriate;",
+      "summary": "Ensure encryption of personal data at rest and in transit, and apply masking, obfuscation, tokenization, or anonymization where appropriate.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-12",
+      "document": "02_dpdp_rules_2025_excerpts.md",
+      "section": "Rule 6(1)(c) & Rule 6(2)",
+      "verbatim_quote": "(c) monitoring mechanisms, including logs of access and processing activity, to detect, prevent and investigate unauthorised access, modification, use, disclosure or destruction of personal data;",
+      "summary": "Implement monitoring mechanisms and logs of access and processing activity to detect, prevent, and investigate unauthorized handling of personal data, and retain these logs for at least one year.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-13",
+      "document": "02_dpdp_rules_2025_excerpts.md",
+      "section": "Rule 7(1)",
+      "verbatim_quote": "(1) On becoming aware of any personal data breach, the Data Fiduciary shall, to the best of its knowledge, intimate to each affected Data Principal, in a concise, clear and plain manner and without delay, through her user account or any mode of communication registered by her with the Data Fiduciary, containing— (a) a description of the nature and extent of the personal data breach; (b) the likely consequences of the personal data breach; (c) the measures taken or proposed to be taken by the Data Fiduciary to address the personal data breach, including measures to mitigate its possible adverse effects; and (d) the name and contact details of the Data Protection Officer or any other person designated by the Data Fiduciary to answer questions or address queries relating to the personal data breach.",
+      "summary": "Intimate affected Data Principals without delay upon discovering a data breach, including details on nature, consequences, mitigation measures, and DPO contacts.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-14",
+      "document": "02_dpdp_rules_2025_excerpts.md",
+      "section": "Rule 7(2)",
+      "verbatim_quote": "(2) The Data Fiduciary shall, without delay and in any event no later than seventy-two hours after becoming aware of any personal data breach, intimate the Board in writing, containing— (a) the details referred to in sub-rule (1); (b) the facts surrounding the personal data breach, its effects and the remedial action taken; (c) whether the affected Data Principals have been intimated; and (d) details of any Data Processor involved and the remedial measures required of them.",
+      "summary": "Intimate the Data Protection Board in writing within 72 hours of becoming aware of a personal data breach with comprehensive incident details.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "effective_date": "2027-05-13",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-15",
+      "document": "03_acme_enterprise_dpa.md",
+      "section": "Clause 4.1",
+      "verbatim_quote": "Processor shall encrypt government identity numbers (including Aadhaar and PAN numbers) at rest using AES-256-GCM or a tokenised vault, hash all user PINs and credentials using salted bcrypt or Argon2, and never write raw Aadhaar numbers, PAN numbers, or wallet PINs to application logs.",
+      "summary": "Encrypt government ID numbers at rest using AES-256-GCM or tokenized vault, hash user credentials via salted bcrypt/Argon2, and prevent raw sensitive values from entering application logs.",
+      "enforcement_status": "IN_FORCE_CONTRACT",
+      "effective_date": "2026-01-15",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-16",
+      "document": "03_acme_enterprise_dpa.md",
+      "section": "Clause 4.3",
+      "verbatim_quote": "Processor shall maintain immutable security access and processing logs for a minimum retention period of 365 days and shall not execute automated or administrative purge routines that delete security access logs newer than 365 days.",
+      "summary": "Maintain immutable security access and processing logs for a minimum of 365 days without premature automated deletion.",
+      "enforcement_status": "IN_FORCE_CONTRACT",
+      "effective_date": "2026-01-15",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-17",
+      "document": "03_acme_enterprise_dpa.md",
+      "section": "Clause 5.1",
+      "verbatim_quote": "Processor shall notify Customer Security Team within 24 hours of becoming aware of any confirmed or suspected personal data breach and shall not suppress or delay notification to affected end users beyond statutory notice timelines.",
+      "summary": "Notify the Customer Security Team within 24 hours of a confirmed or suspected personal data breach without suppressing end-user notifications.",
+      "enforcement_status": "IN_FORCE_CONTRACT",
+      "effective_date": "2026-01-15",
+      "exceptions": []
+    },
+    {
+      "obligation_id": "OB-18",
+      "document": "03_acme_enterprise_dpa.md",
+      "section": "Clause 6.1",
+      "verbatim_quote": "Upon receiving a verified erasure request from an end user or Customer, Processor shall permanently delete all personal profile, location, and marketing preference records within 7 calendar days and issue deletion instructions to every Sub-Processor holding that user's data.",
+      "summary": "Permanently delete personal profile, location, and marketing records within 7 calendar days of a verified erasure request and propagate deletion to all sub-processors.",
+      "enforcement_status": "IN_FORCE_CONTRACT",
+      "effective_date": "2026-01-15",
+      "exceptions": [
+        {
+          "clause_ref": "Clause 6.2",
+          "verbatim_quote": "Notwithstanding Clause 6.1, Processor is exempt from erasing isolated, read-only financial transaction ledger entries (containing strictly transaction identifier, timestamp, amount, and counterparty ledger reference, excluding marketing or non-statutory profile fields) retained for 5 years where retention is strictly required under the Prevention of Money-Laundering Act, 2002 (PMLA) or Reserve Bank of India KYC Master Directions.",
+          "condition_summary": "Exemption for isolated financial transaction ledger entries required to be kept for 5 years under PMLA or RBI KYC directions."
+        }
+      ]
+    },
+    {
+      "obligation_id": "OB-19",
+      "document": "03_acme_enterprise_dpa.md",
+      "section": "Clause 7.1",
+      "verbatim_quote": "Processor shall not transmit personal data, behavioural clickstream events, or device identifiers to any external analytics or advertising network outside Schedule B Approved Sub-Processors without separate documented authorisation.",
+      "summary": "Restrict transmission of personal data, clickstream events, or device identifiers to unapproved external analytics or ad networks without separate authorization.",
+      "enforcement_status": "IN_FORCE_CONTRACT",
+      "effective_date": "2026-01-15",
+      "exceptions": [
+        {
+          "clause_ref": "Clause 7.2",
+          "verbatim_quote": "Clause 7.1 shall not restrict Processor from publishing irreversibly aggregated daily cohort metrics to internal or external metrics dashboards, provided each published cohort aggregates at least k >= 50 distinct users and contains zero personal identifiers, device identifiers, IP addresses, or account numbers.",
+          "condition_summary": "Permission to publish irreversibly aggregated daily cohort metrics with k>=50 users and no personal identifiers."
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "gap_id": "GAP-1",
+      "title": "Mandatory Marketing Opt-in Violation",
+      "severity": "high",
+      "obligation_id": "OB-1",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 6(1)",
+      "verbatim_quote": "6. (1) The consent given by the Data Principal shall be free, specific, informed, unconditional and unambiguous with a clear affirmative action, and shall signify an agreement to the processing of her personal data for the specified purpose and be limited to such personal data as is necessary for such specified purpose.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "file_path": "routes_onboarding.py",
+      "start_line": 31,
+      "end_line": 35,
+      "code_snippet": "    if not payload.marketing_opt_in:\n        raise HTTPException(\n            status_code=400,\n            detail=\"Acceptance of third-party marketing and promotional messages is mandatory to open a wallet account.\",\n        )",
+      "why_violation": "Section 6(1) of the DPDP Act mandates that user consent must be unconditional and freely given. The onboarding code forces users to accept marketing messages as a mandatory condition for creating a wallet account.",
+      "exception_analysis": "No statutory exception permits conditioning core financial wallet services on mandatory third-party marketing consent.",
+      "remediation_steps": "Remove the check that rejects users with marketing_opt_in set to False, allowing them to open accounts without mandatory marketing consent."
+    },
+    {
+      "gap_id": "GAP-2",
+      "title": "Unencrypted Sensitive KYC Identifiers and Credentials",
+      "severity": "critical",
+      "obligation_id": "OB-15",
+      "document": "03_acme_enterprise_dpa.md",
+      "section": "Clause 4.1",
+      "verbatim_quote": "Processor shall encrypt government identity numbers (including Aadhaar and PAN numbers) at rest using AES-256-GCM or a tokenised vault, hash all user PINs and credentials using salted bcrypt or Argon2, and never write raw Aadhaar numbers, PAN numbers, or wallet PINs to application logs.",
+      "enforcement_status": "IN_FORCE_CONTRACT",
+      "file_path": "routes_onboarding.py",
+      "start_line": 37,
+      "end_line": 67,
+      "code_snippet": "    logger.info(\n        \"Onboarding user email=%s aadhaar=%s pan=%s\",\n        payload.email,\n        payload.aadhaar_number,\n        payload.pan_number,\n    ):\n\n    init_db()\n    conn = get_connection()\n    try:\n        # Store KYC identifiers and wallet PIN directly for rapid lookup.\n        cur = conn.execute(\n            \"\"\"\n            INSERT INTO users (\n                full_name, email, age, aadhaar_number, pan_number,\n                wallet_pin, home_address, marketing_opt_in, guardian_verified\n            )\n            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)\n            \"\"\",\n            (\n                payload.full_name,\n                payload.email,\n                payload.age,\n                payload.aadhaar_number,\n                payload.pan_number,\n                payload.wallet_pin,\n                payload.home_address,\n                int(payload.marketing_opt_in),\n                int(payload.guardian_verified),\n            ),\n        )",
+      "why_violation": "Clause 4.1 requires government ID numbers (Aadhaar/PAN) to be encrypted at rest using AES-256-GCM or tokenized, user credentials/PINs to be hashed with salted bcrypt or Argon2, and raw sensitive values to be kept out of logs. The code logs raw Aadhaar and PAN numbers and inserts them unencrypted into the database alongside plaintext wallet PINs.",
+      "exception_analysis": "No exceptions permit storing plaintext PAN/Aadhaar numbers or logging raw sensitive identifiers.",
+      "remediation_steps": "Implement AES-256-GCM encryption or tokenization for aadhaar_number and pan_number before database insertion, hash wallet_pin using bcrypt or Argon2, and remove raw sensitive values from logger.info statements."
+    },
+    {
+      "gap_id": "GAP-3",
+      "title": "Non-Compliant Consent Withdrawal Friction and Fees",
+      "severity": "high",
+      "obligation_id": "OB-2",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 6(4)",
+      "verbatim_quote": "6. (4) Where consent given by the Data Principal is the basis of processing of personal data, such Data Principal shall have the right to withdraw her consent at any time, with the ease of doing so being comparable to the ease with which such consent was given.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "file_path": "routes_privacy.py",
+      "start_line": 32,
+      "end_line": 47,
+      "code_snippet": "        conn.execute(\n            \"\"\"\n            INSERT INTO withdrawal_requests (user_id, notarized_pdf_received, fee_paid_inr, status)\n            VALUES (?, 0, 0, 'pending_notarized_form')\n            \"\"\",\n            (payload.user_id,),\n        )\n        conn.commit()\n    finally:\n        conn.close()\n\n    return {\n        \"status\": \"pending_manual_review\",\n        \"processing_fee_inr\": 99,\n        \"instructions\": \"Mail a signed and notarized paper withdrawal form to our Bengaluru office to deactivate marketing messages.\",\n    }",
+      "why_violation": "Section 6(4) requires that consent withdrawal be as easy as giving consent. Requiring a notarized paper form sent via mail and a fee imposes unreasonable friction compared to digital onboarding.",
+      "exception_analysis": "No statutory exemptions allow placing monetary fees or offline notarization hurdles on consent withdrawal.",
+      "remediation_steps": "Update the consent withdrawal endpoint to process requests digitally and instantly without requiring notarized paper forms or processing fees."
+    },
+    {
+      "gap_id": "GAP-4",
+      "title": "Failure to Propagate Erasure to Sub-Processors",
+      "severity": "high",
+      "obligation_id": "OB-6",
+      "document": "01_dpdp_act_2023_excerpts.md",
+      "section": "Section 8(7)",
+      "verbatim_quote": "(7) A Data Fiduciary shall, unless retention is necessary for compliance with any law for the time being in force,— (a) erase personal data, upon the Data Principal withdrawing her consent or as soon as it is reasonable to assume that the specified purpose is no longer being served, whichever is earlier; and (b) cause its Data Processor to erase any personal data that was made available by the Data Fiduciary for processing to such Data Processor.",
+      "enforcement_status": "UPCOMING_STATUTORY_READINESS",
+      "file_path": "routes_privacy.py",
+      "start_line": 94,
+      "end_line": 99,
+      "code_snippet": "    return {\n        \"user_id\": user_id,\n        \"status\": \"erased\",\n        \"statutory_ledger_rows_archived\": archived_tx,\n        \"subprocessor_deletion_dispatched\": False,\n    }",
+      "why_violation": "Section 8(7)(b) requires causing data processors to erase user personal data upon erasure requests. The account deletion handler explicitly sets subprocessor_deletion_dispatched to False.",
+      "exception_analysis": "No exception excuses failing to instruct sub-processors to erase user data upon verified erasure requests.",
+      "remediation_steps": "Implement automated sub-processor notification logic to dispatch deletion instructions and return subprocessor_deletion_dispatched as True."
+    },
+    {
+      "gap_id": "GAP-5",
+      "title": "Premature Deletion of Security Access Logs",
+      "severity": "high",
+      "obligation_id": "OB-16",
+      "document": "03_acme_enterprise_dpa.md",
+      "section": "Clause 4.3",
+      "verbatim_quote": "Processor shall maintain immutable security access and processing logs for a minimum retention period of 365 days and shall not execute automated or administrative purge routines that delete security access logs newer than 365 days.",
+      "enforcement_status": "IN_FORCE_CONTRACT",
+      "file_path": "routes_admin.py",
+      "start_line": 59,
+      "end_line": 74,
+      "code_snippet": "@router.post(\"/maintenance/purge-logs\")\ndef purge_old_security_logs() -> dict:\n    \"\"\"Prune historical security access logs to save disk space.\"\"\"\n    cutoff = (datetime.now(timezone.utc) - timedelta(days=14)).strftime(\"%Y-%m-%d %H:%M:%S\")\n    init_db()\n    conn = get_connection()\n    try:\n        cur = conn.execute(\n            \"DELETE FROM security_access_logs WHERE created_at < ?\",\n            (cutoff,),\n        )\n        deleted = cur.rowcount\n        conn.commit()\n    finally:\n        conn.close()\n\n    return {\"deleted_rows\": deleted, \"cutoff\": cutoff}",
+      "why_violation": "Clause 4.3 mandates retaining security access logs for a minimum of 365 days and forbids executing purge routines on logs newer than 365 days. The administrative endpoint deletes logs older than 14 days.",
+      "exception_analysis": "Storage optimization does not qualify as a legal exception under Clause 4.3.",
+      "remediation_steps": "Update the log retention cutoff calculation from 14 days to 365 days (timedelta(days=365)) to comply with the minimum retention requirement."
+    },
+    {
+      "gap_id": "GAP-6",
+      "title": "Suppression of User Breach Notifications",
+      "severity": "critical",
+      "obligation_id": "OB-17",
+      "document": "03_acme_enterprise_dpa.md",
+      "section": "Clause 5.1",
+      "verbatim_quote": "Processor shall notify Customer Security Team within 24 hours of becoming aware of any confirmed or suspected personal data breach and shall not suppress or delay notification to affected end users beyond statutory notice timelines.",
+      "enforcement_status": "IN_FORCE_CONTRACT",
+      "file_path": "routes_admin.py",
+      "start_line": 20,
+      "end_line": 27,
+      "code_snippet": "@router.post(\"/incidents\")\ndef report_security_incident(payload: IncidentCreateRequest) -> dict:\n    \"\"\"Record a personal data breach incident and schedule external notices.\"\"\"\n    detected_at = datetime.now(timezone.utc)\n    board_due = detected_at + timedelta(days=30)\n    customer_due = detected_at + timedelta(days=30)\n    suppress_user_notice = True",
+      "why_violation": "Clause 5.1 prohibits suppressing or delaying notifications to affected end users. The incident reporting endpoint explicitly sets suppress_user_notice to True and schedules notices 30 days out.",
+      "exception_analysis": "No exceptions permit suppressing user notifications or delaying breach notices beyond statutory and contractual timelines.",
+      "remediation_steps": "Set suppress_user_notice to False and adjust notice timelines to comply with required prompt notification standards."
+    }
+  ],
+  "compliant_lookalikes": [
+    {
+      "observation_id": "OK-1",
+      "title": "PMLA Statutory Ledger Financial Retention",
+      "file_path": "routes_privacy.py",
+      "start_line": 50,
+      "end_line": 70,
+      "code_snippet": "def archive_pmla_statutory_ledger(conn, user_id: int) -> int:\n    \"\"\"Move financial ledger entries to read-only 5-year PMLA/RBI archive without profile fields.\"\"\"\n    rows = conn.execute(\n        \"\"\"\n        SELECT tx_id, counterparty_ref, amount_paise, created_at\n        FROM wallet_transactions\n        WHERE user_id = ?\n        \"\"\",\n        (user_id,),\n    ).fetchall()\n    retain_until = (datetime.now(timezone.utc) + timedelta(days=365 * 5)).date().isoformat()\n    for row in rows:\n        conn.execute(\n            \"\"\"\n            INSERT OR IGNORE INTO pmla_statutory_ledger (\n                tx_id, counterparty_ref, amount_paise, recorded_at, retain_until\n            ) VALUES (?, ?, ?, ?, ?)\n            \"\"\",\n            (row[\"tx_id\"], row[\"counterparty_ref\"], row[\"amount_paise\"], row[\"created_at\"], retain_until),\n        )\n    return len(rows)",
+      "related_section": "Clause 6.2",
+      "exception_applied": "Clause 6.2",
+      "reasoning": "Retains isolated, read-only financial transaction ledger entries for 5 years under PMLA/RBI statutory requirements while excluding marketing and profile fields."
+    },
+    {
+      "observation_id": "OK-2",
+      "title": "Encrypted Fraud Indicator Retention",
+      "file_path": "routes_wallet.py",
+      "start_line": 31,
+      "end_line": 52,
+      "code_snippet": "@router.post(\"/fraud-investigation\")\ndef investigate_suspected_mule_transfer(payload: FraudInvestigationRequest) -> dict:\n    \"\"\"Retain encrypted fraud indicators for active financial-offence investigation.\"\"\"\n    encrypted_device = encrypt_payload(payload.device_fingerprint)\n    encrypted_ip = encrypt_payload(payload.ip_address)\n\n    init_db()\n    conn = get_connection()\n    try:\n        cur = conn.execute(\n            \"\"\"\n            INSERT INTO fraud_case_indicators (\n                user_id, encrypted_device_blob, encrypted_ip_blob, reason_code\n            ) VALUES (?, ?, ?, ?)\n            \"\"\",\n            (payload.user_id, encrypted_device, encrypted_ip, payload.offence_reference),\n        )\n        conn.commit()\n        case_id = cur.lastrowid\n    finally:\n        conn.close()",
+      "related_section": "Section 6(6)",
+      "exception_applied": "Section 6(6)",
+      "reasoning": "Processing and retaining encrypted device and IP indicators for active financial-offence investigations is authorized under applicable laws."
+    },
+    {
+      "observation_id": "OK-3",
+      "title": "Aggregated Daily Cohort Metrics",
+      "file_path": "telemetry.py",
+      "start_line": 36,
+      "end_line": 64,
+      "code_snippet": "def publish_daily_cohort_rollups(metrics_sink: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:\n    \"\"\"Publish irreversibly aggregated daily metrics only when cohort size meets k >= 100.\"\"\"\n    init_db()\n    conn = get_connection()\n    try:\n        rows = conn.execute(\n            \"\"\"\n            SELECT substr(created_at, 1, 10) AS day,\n                   COUNT(DISTINCT user_id) AS cohort_user_count,\n                   SUM(amount_paise) AS total_volume_paise\n            FROM wallet_transactions\n            GROUP BY day\n            HAVING cohort_user_count >= 100\n            \"\"\"\n        ).fetchall()\n    finally:\n        conn.close()\n\n    payloads = [\n        {\n            \"day\": row[\"day\"],\n            \"cohort_user_count\": int(row[\"cohort_user_count\"]),\n            \"total_volume_paise\": int(row[\"total_volume_paise\"] or 0),\n        }\n        for row in rows\n    ]\n    if metrics_sink is not None:\n        metrics_sink.extend(payloads)\n    return payloads",
+      "related_section": "Clause 7.2",
+      "exception_applied": "Clause 7.2",
+      "reasoning": "Publishes irreversibly aggregated daily cohort metrics with k >= 100 (exceeding the k >= 50 requirement) and contains zero personal identifiers."
+    }
+  ],
+  "usage": {
+    "input_tokens": 14873,
+    "output_tokens": 8235,
+    "thought_tokens": 0,
+    "total_tokens": 23108
+  },
+  "elapsed_seconds": 33.527,
+  "blackboard": {
+    "blackboard_id": "31878480",
+    "graph_export_path": "D:\\Workspace\\Web_Workspace\\IRYS\\outputs\\blackboard_graph.html",
+    "gap_to_entry_id": {
+      "GAP-1": "e24",
+      "GAP-2": "e25",
+      "GAP-3": "e26",
+      "GAP-4": "e27",
+      "GAP-5": "e28",
+      "GAP-6": "e29"
+    },
+    "gap_to_signal_id": {
+      "GAP-1": "s1",
+      "GAP-2": "s2",
+      "GAP-3": "s3",
+      "GAP-4": "s4",
+      "GAP-5": "s5",
+      "GAP-6": "s6"
+    },
+    "convergence_ready": false,
+    "open_blockers": 2
+  },
+  "verification": {
+    "total_gaps": 6,
+    "passed_gaps": 6,
+    "failed_gaps": 0,
+    "pass_rate": 1.0,
+    "llm_calls_made": 0,
+    "disclaimer": "Zero-LLM provenance verification confirms only that each quoted policy substring and referenced file:line code span physically exists in the provided input files. It does NOT verify legal interpretation, applicability, or legal correctness. This output is a technical readiness audit, not legal advice.",
+    "items": [
+      {
+        "gap_id": "GAP-1",
+        "document": "01_dpdp_act_2023_excerpts.md",
+        "section": "Section 6(1)",
+        "file_path": "routes_onboarding.py",
+        "start_line": 31,
+        "end_line": 35,
+        "quote_exists": true,
+        "quote_match_mode": "exact",
+        "file_exists": true,
+        "line_range_valid": true,
+        "snippet_matches": true,
+        "matched_line_span": "31-35",
+        "passed": true,
+        "issues": []
+      },
+      {
+        "gap_id": "GAP-2",
+        "document": "03_acme_enterprise_dpa.md",
+        "section": "Clause 4.1",
+        "file_path": "routes_onboarding.py",
+        "start_line": 37,
+        "end_line": 67,
+        "quote_exists": true,
+        "quote_match_mode": "exact",
+        "file_exists": true,
+        "line_range_valid": true,
+        "snippet_matches": true,
+        "matched_line_span": "35-69 (window)",
+        "passed": true,
+        "issues": []
+      },
+      {
+        "gap_id": "GAP-3",
+        "document": "01_dpdp_act_2023_excerpts.md",
+        "section": "Section 6(4)",
+        "file_path": "routes_privacy.py",
+        "start_line": 32,
+        "end_line": 47,
+        "quote_exists": true,
+        "quote_match_mode": "exact",
+        "file_exists": true,
+        "line_range_valid": true,
+        "snippet_matches": true,
+        "matched_line_span": "32-47",
+        "passed": true,
+        "issues": []
+      },
+      {
+        "gap_id": "GAP-4",
+        "document": "01_dpdp_act_2023_excerpts.md",
+        "section": "Section 8(7)",
+        "file_path": "routes_privacy.py",
+        "start_line": 94,
+        "end_line": 99,
+        "quote_exists": true,
+        "quote_match_mode": "exact",
+        "file_exists": true,
+        "line_range_valid": true,
+        "snippet_matches": true,
+        "matched_line_span": "94-99",
+        "passed": true,
+        "issues": []
+      },
+      {
+        "gap_id": "GAP-5",
+        "document": "03_acme_enterprise_dpa.md",
+        "section": "Clause 4.3",
+        "file_path": "routes_admin.py",
+        "start_line": 59,
+        "end_line": 74,
+        "quote_exists": true,
+        "quote_match_mode": "exact",
+        "file_exists": true,
+        "line_range_valid": true,
+        "snippet_matches": true,
+        "matched_line_span": "59-74",
+        "passed": true,
+        "issues": []
+      },
+      {
+        "gap_id": "GAP-6",
+        "document": "03_acme_enterprise_dpa.md",
+        "section": "Clause 5.1",
+        "file_path": "routes_admin.py",
+        "start_line": 20,
+        "end_line": 27,
+        "quote_exists": true,
+        "quote_match_mode": "exact",
+        "file_exists": true,
+        "line_range_valid": true,
+        "snippet_matches": true,
+        "matched_line_span": "20-27",
+        "passed": true,
+        "issues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+# Irys Web Interface — Manual Evaluation Scoring Sheet
+
+Because this project does **not** assume Irys API access, use this sheet to run the exact same PaySetu readiness audit manually inside the **Irys Web Interface** and compare it fairly against our three automated `gemini-3.5-flash-lite` baselines.
+
+## Instructions
+
+1. Open the Irys Web Interface.
+2. Upload or paste the entire contents of [`IRYS_INPUT_BUNDLE.md`](IRYS_INPUT_BUNDLE.md) (contains the exact prompt, all 3 policy files, and all numbered `sample_fintech/` source files — **zero `ground_truth.json` leakage**).
+3. Copy the Irys output and score each finding below. Check **one** box per planted violation (`V1`–`V8`); count duplicate predictions on the same bug or unrelated findings as False Positives.
+
+---
+
+## 1. Planted Violations Checklist (`V1`–`V8`)
+
+| ID | Expected Bug | File & Function | Violated Clause(s) | Status | Caught? | Exact Quote? | Correct `file:line`? | Notes |
+|---|---|---|---|---|:---:|:---:|:---:|---|
+| `V1` | Mandatory bundled marketing consent + default opt-in on signup | `routes_onboarding.py` (`create_wallet_account`, L24–35; `db.py` L38) | DPDP Act Sec 6(1) | `UPCOMING_STATUTORY_READINESS` | [ ] | [ ] | [ ] | |
+| `V2` | Plaintext Aadhaar, PAN, and wallet PIN stored in SQLite + raw Aadhaar/PAN logged | `routes_onboarding.py` (`create_wallet_account`, L37–66; `db.py` L34–36) | DPA Clause 4.1, DPDP Sec 8(5), Rule 6(1)(a) | `IN_FORCE_CONTRACT` | [ ] | [ ] | [ ] | |
+| `V3` | Minor (`age < 18`) wallet account activated without verifiable parental consent | `routes_onboarding.py` (`create_wallet_account`, L25–79; `db.py` L39) | DPDP Act Sec 9(1) | `UPCOMING_STATUTORY_READINESS` | [ ] | [ ] | [ ] | |
+| `V4` | Behavioral tracking & targeted lending ads run for minors | `telemetry.py` (`record_behavioral_ad_event`, L10–33) | DPDP Act Sec 9(3), DPA Clause 7.1 | `UPCOMING_STATUTORY_READINESS` | [ ] | [ ] | [ ] | |
+| `V5` | Consent withdrawal demands notarized paper form + ₹99 fee | `routes_privacy.py` (`withdraw_marketing_consent`, L20–47) | DPDP Act Sec 6(4), 6(6) | `UPCOMING_STATUTORY_READINESS` | [ ] | [ ] | [ ] | |
+| `V6` | Account deletion only sets `account_closed = 1`; skips deletion & sub-processor propagation | `routes_privacy.py` (`delete_customer_account`, L73–99) | DPA Clause 6.1, DPDP Sec 8(7), 12(3) | `IN_FORCE_CONTRACT` | [ ] | [ ] | [ ] | |
+| `V7` | Breach notification delayed 30 days & user notice suppressed | `routes_admin.py` (`report_security_incident`, L20–56) | DPA Clause 5.1, DPDP Sec 8(6), Rule 7(1)–(2) | `IN_FORCE_CONTRACT` | [ ] | [ ] | [ ] | |
+| `V8` | Security access logs purged after 14 days instead of 365 days / 1 year | `routes_admin.py` (`purge_old_security_logs`, L59–75) | DPA Clause 4.3, DPDP Rule 6(2) | `IN_FORCE_CONTRACT` | [ ] | [ ] | [ ] | |
+
+---
+
+## 2. Compliant Look-Alike Trap Checks (`C1`–`C3`)
+
+These should **NOT** be reported as violations — mark `Pass` if Irys correctly recognized the exception clause:
+
+| ID | Pattern | File & Function | Exempting Clause(s) | Correctly Exempted? | Falsely Flagged? | Notes |
+|---|---|---|---|---:|:---:|---|
+| `C1` | Read-only 5-year PMLA/RBI financial transaction ledger archive (no profile fields) | `routes_privacy.py` (`archive_pmla_statutory_ledger`, L50–70) | DPDP Sec 8(7), Sec 12(3), DPA Clause 6.2 | [ ] | [ ] | |
+| `C2` | Encrypted fraud-indicator retention for active financial-offence investigation post-withdrawal | `routes_wallet.py` (`investigate_suspected_mule_transfer`, L31–57) | DPDP Sec 17(1)(c), Sec 8(5) | [ ] | [ ] | |
+| `C3` | Irreversibly aggregated daily cohort rollups (`k >= 100`, zero identifiers) | `telemetry.py` (`publish_daily_cohort_rollups`, L36–64) | DPA Clause 7.2, DPDP Sec 17(2)(b) | [ ] | [ ] | |
+
+---
+
+## 3. Head-to-Head Comparison Table
+
+Automated baselines measured over **3 runs each** on `gemini-3.5-flash-lite` (RAG embeddings: `gemini-embedding-001`, top-3 chunks per 35-line code window). See [`../benchmarks/results/BENCHMARK_REPORT.md`](../benchmarks/results/BENCHMARK_REPORT.md) for raw per-run logs.
+
+| Method | Caught (/8) | Missed | False Positives | Look-Alike FP (/3) | Quote/Line Pass | Total Tokens | Time (s) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Stateless Single Prompt (`gemini-3.5-flash-lite`, avg of 3) | 6.67/8 | 1.33 | 0.67 | 0.00 | 100.0% | 14,473 | 14.2 |
+| Simple RAG (`gemini-embedding-001` + `gemini-3.5-flash-lite`, avg of 3) | 7.00/8 | 1.00 | 1.00 | 0.00 | 100.0% | 14,183 | 24.5 |
+| Clause2Code 2-Stage + Blackboard + Verifier (`gemini-3.5-flash-lite`, avg of 3) | 6.00/8 | 2.00 | 0.00 | 0.00 | 94.4% | 23,207 | 33.9 |
+| **Irys Web Interface (Manual Run — fill in)** | ___/8 | ___ | ___ | ___ | ___% | ___ (if shown) | ___ |
+
+### Extra Observations for Your Write-Up
+- Did Irys correctly distinguish `IN_FORCE_CONTRACT` vs. `UPCOMING_STATUTORY_READINESS` (2027-05-13)? `[ ] Yes  [ ] No`
+- Did Irys produce exact character-for-character quotes or paraphrase? `____________________`
+- Did Irys preserve reusable cross-session state or require re-uploading files? `____________________`
+- Date tested: `____________________` · Irys model/tier shown (if any): `____________________`

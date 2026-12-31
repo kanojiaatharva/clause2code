@@ -31,7 +31,7 @@ from .models import (
 from .verifier import verify_gaps
 
 T = TypeVar("T", bound=BaseModel)
-DEFAULT_MODEL = "gemini-helium"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 
 def load_gemini_client(api_key: str | None = None) -> tuple[genai.Client, str]:
@@ -42,7 +42,7 @@ def load_gemini_client(api_key: str | None = None) -> tuple[genai.Client, str]:
             "GEMINI_API_KEY is not set. Add it to .env or export it in your environment."
         )
     model = os.environ.get("CLAUSE2CODE_MODEL", DEFAULT_MODEL)
-    return genai.Client(api_key=resolved_key), model
+    return genai.Client(api_key=resolved_key, http_options={"timeout": 90_000}), model
 
 
 def _extract_usage(interaction: Any) -> TokenUsage:
@@ -82,6 +82,9 @@ def call_structured_llm(
         except Exception as exc:
             last_err = exc
             msg = str(exc).lower()
+            # Fail fast on exhausted daily quota instead of hanging in backoff retries.
+            if "per day" in msg or "daily" in msg:
+                raise
             is_transient = any(
                 tok in msg for tok in ("429", "resource_exhausted", "503", "500", "timeout", "temporar")
             )

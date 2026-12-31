@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clause2Code Readiness Audit Report</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --ink: #111827;
+    --muted: #5b6472;
+    --line: #e2e6ec;
+    --accent: #0f4c81;
+    --pass-bg: #e7f6ee; --pass-ink: #0f5132;
+    --fail-bg: #fdecec; --fail-ink: #842029;
+    --warn-bg: #fff5e1; --warn-ink: #7a4f01;
+    --info-bg: #e8f1fb; --info-ink: #0f4c81;
+    --code-bg: #0f172a; --code-ink: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+  header.hero {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 24px 28px; margin-bottom: 18px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+  }
+  .eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+  h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  .btn-link {
+    display: inline-block; padding: 9px 14px; background: var(--accent); color: #fff;
+    text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+  }
+  .disclaimer {
+    background: #fffbeb; border: 1px solid #f6d57a; color: #713f12;
+    border-radius: 10px; padding: 12px 16px; font-size: 13.5px; margin-bottom: 18px;
+  }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px; margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px;
+  }
+  .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px 24px; margin-bottom: 18px;
+  }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  h2 { margin: 0 0 12px; font-size: 20px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #fafbfc; }
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filter-btn {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .gap-card, .ok-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 22px; margin-bottom: 14px;
+  }
+  .ok-card { border-left: 4px solid #16a34a; }
+  .gap-card { border-left: 4px solid var(--accent); }
+  .gap-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .gap-header h3 { margin: 2px 0 0; font-size: 17px; }
+  .gap-id, .ok-id { font-size: 12px; font-weight: 700; color: var(--accent); font-family: ui-monospace, Consolas, monospace; }
+  .ok-id { color: #15803d; }
+  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+  }
+  .badge-pass { background: var(--pass-bg); color: var(--pass-ink); }
+  .badge-fail { background: var(--fail-bg); color: var(--fail-ink); }
+  .badge-danger { background: var(--fail-bg); color: var(--fail-ink); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .badge-info { background: var(--info-bg); color: var(--info-ink); }
+  .sev-critical { background: #7f1d1d; color: #fff; }
+  .sev-high { background: #fee2e2; color: #991b1b; }
+  .sev-medium { background: #fef3c7; color: #92400e; }
+  .sev-low { background: #e5e7eb; color: #374151; }
+  .meta-line {
+    display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted);
+    margin: 10px 0;
+  }
+  blockquote.quote {
+    margin: 10px 0; padding: 10px 14px; background: #f8fafc;
+    border-left: 3px solid var(--accent); font-size: 13.5px; color: #1e293b;
+  }
+  pre.code {
+    margin: 10px 0; padding: 12px 14px; background: var(--code-bg); color: var(--code-ink);
+    border-radius: 8px; overflow-x: auto; font-size: 12.5px; line-height: 1.45;
+  }
+  .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 10px; }
+  .details-grid h4, .remediation h4 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .details-grid p, .remediation p { margin: 0; font-size: 13.5px; }
+  .remediation { margin-top: 10px; padding: 10px 14px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; }
+  .footnote { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.92em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Clause2Code · Policy-to-Code Readiness Audit</div>
+      <h1>PaySetu Fintech API — DPDP &amp; Enterprise DPA Report</h1>
+      <p class="sub">Model: <code>gemini-3.5-flash-lite</code> · Blackboard ID: <code>31878480</code> · Tokens: <strong>23,108</strong> · Time: <strong>33.5s</strong></p>
+    </div>
+    <div><a class="btn-link" href="blackboard_graph.html">Open Blackboard Graph</a></div>
+  </header>
+
+  <div class="disclaimer">
+    <strong>Provenance &amp; Legal Disclaimer:</strong> Zero-LLM provenance verification confirms only that each quoted policy substring and referenced file:line code span physically exists in the provided input files. It does NOT verify legal interpretation, applicability, or legal correctness. This output is a technical readiness audit, not legal advice.
+  </div>
+
+  <section class="kpi-grid">
+    <div class="kpi"><div class="label">Total Gaps Reported</div><div class="value">6</div></div>
+    <div class="kpi"><div class="label">In-Force (Contract / Active)</div><div class="value">3</div></div>
+    <div class="kpi"><div class="label">DPDP Readiness (2027-05-13)</div><div class="value">3</div></div>
+    <div class="kpi"><div class="label">Zero-LLM Provenance Pass</div><div class="value">6/6 (100%)</div></div>
+    <div class="kpi"><div class="label">Compliant Look-Alikes</div><div class="value">3</div></div>
+    <div class="kpi"><div class="label">Obligations Extracted</div><div class="value">19</div></div>
+  </section>
+
+  <section class="card">
+    <h2>In-Force Status &amp; Readiness Framing</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Instrument</th><th>Provisions</th><th>Effective Date</th><th>Audit Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>DPDP Act, 2023 (Enabling) &amp; DPDP Rules, 2025</td><td>Sec 1(2); Rules 1, 2, 17–21 (DPBI setup)</td><td>2025-11-13</td><td><span class="badge badge-warn">IN FORCE · STATUTORY</span></td></tr>
+          <tr><td>DPDP Rules, 2025 (Consent Managers)</td><td>Rule 4 &amp; Sec 6(9)</td><td>2026-11-13</td><td><span class="badge badge-warn">IN FORCE · STATUTORY</span></td></tr>
+          <tr><td>DPDP Act &amp; Rules (Substantive Fiduciary Duties)</td><td>Sec 6(1)–(6), 8, 9, 12, 17; Rules 6 &amp; 7</td><td>2027-05-13</td><td><span class="badge badge-info">READINESS · 2027-05-13</span></td></tr>
+          <tr><td>Acme–PaySetu Enterprise DPA (Fictional)</td><td>Clauses 4.1, 4.3, 5.1, 6.1–6.2, 7.1–7.2</td><td>2026-01-15</td><td><span class="badge badge-danger">IN FORCE · CONTRACT</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  
+    <section class="card">
+      <div class="section-head">
+        <h2>3×3 Benchmark Results</h2>
+        <span class="sub">Model: <code>gemini-3.5-flash-lite</code> · Embedding: <code>gemini-embedding-001</code> · 3 runs each</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Avg Caught</th>
+              <th>Avg Missed</th>
+              <th>Avg False Pos</th>
+              <th>Look-Alike FP</th>
+              <th>Quote/Line Pass</th>
+              <th>Avg Tokens</th>
+              <th>Avg Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td><strong>Stateless Single Prompt</strong></td>
+              <td>6.67 / 8</td>
+              <td>1.33</td>
+              <td>0.67</td>
+              <td>0.00</td>
+              <td>100.0%</td>
+              <td>14,473</td>
+              <td>14.2s</td>
+            </tr>
+            
+            <tr>
+              <td><strong>Simple RAG (Top-3 Embeddings)</strong></td>
+              <td>7.00 / 8</td>
+              <td>1.00</td>
+              <td>1.00</td>
+              <td>0.00</td>
+              <td>100.0%</td>
+              <td>14,183</td>
+              <td>24.5s</td>
+            </tr>
+            
+            <tr>
+              <td><strong>Clause2Code (2-Stage + Blackboard + Verifier)</strong></td>
+              <td>6.00 / 8</td>
+              <td>2.00</td>
+              <td>0.00</td>
+              <td>0.00</td>
+              <td>94.4%</td>
+              <td>23,207</td>
+              <td>33.9s</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote">Manual Irys Web Interface test pack and scoring sheet are available in <code>irys_manual_eval/</code>.</p>
+    </section>
+    
+
+  <section class="card">
+    <div class="section-head">
+      <h2>Detected Compliance &amp; Readiness Gaps (6)</h2>
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterGaps('ALL', this)">All (6)</button>
+        <button class="filter-btn" onclick="filterGaps('IN_FORCE_CONTRACT', this)">In-Force Contract (3)</button>
+        <button class="filter-btn" onclick="filterGaps('UPCOMING_STATUTORY_READINESS', this)">DPDP Readiness (3)</button>
+      </div>
+    </div>
+    <div id="gaps-container">
+      
+            <article class="gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="high">
+              <div class="gap-header">
+                <div>
+                  <span class="gap-id">GAP-1</span>
+                  <h3>Mandatory Marketing Opt-in Violation</h3>
+                </div>
+                <div class="badge-row">
+                  <span class="badge sev-high">HIGH</span>
+                  <span class="badge badge-info">READINESS · 2027-05-13</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=31-35</span>
+                </div>
+              </div>
+              <div class="meta-line">
+                <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 6(1)</span>
+                <span><strong>Code:</strong> <code>routes_onboarding.py:31-35</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e24</code> · signal <code>s1</code></span>
+              </div>
+              <blockquote class="quote">"6. (1) The consent given by the Data Principal shall be free, specific, informed, unconditional and unambiguous with a clear affirmative action, and shall signify an agreement to the processing of her personal data for the specified purpose and be limited to such personal data as is necessary for such specified purpose."</blockquote>
+              <pre class="code"><code>    if not payload.marketing_opt_in:
+        raise HTTPException(
+            status_code=400,
+            detail=&quot;Acceptance of third-party marketing and promotional messages is mandatory to open a wallet account.&quot;,
+        )</code></pre>
+              <div class="details-grid">
+                <div>
+                  <h4>Why it violates</h4>
+                  <p>Section 6(1) of the DPDP Act mandates that user consent must be unconditional and freely given. The onboarding code forces users to accept marketing messages as a mandatory condition for creating a wallet account.</p>
+                </div>
+                <div>
+                  <h4>Exception check</h4>
+                  <p>No statutory exception permits conditioning core financial wallet services on mandatory third-party marketing consent.</p>
+                </div>
+              </div>
+              <div class="remediation">
+                <h4>Agent-ready remediation</h4>
+                <p>Remove the check that rejects users with marketing_opt_in set to False, allowing them to open accounts without mandatory marketing consent.</p>
+              </div>
+            </article>
+            
+            <article class="gap-card" data-status="IN_FORCE_CONTRACT" data-severity="critical">
+              <div class="gap-header">
+                <div>
+                  <span class="gap-id">GAP-2</span>
+                  <h3>Unencrypted Sensitive KYC Identifiers and Credentials</h3>
+                </div>
+                <div class="badge-row">
+                  <span class="badge sev-critical">CRITICAL</span>
+                  <span class="badge badge-danger">IN FORCE · CONTRACT</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=35-69 (window)</span>
+                </div>
+              </div>
+              <div class="meta-line">
+                <span><strong>Policy:</strong> 03_acme_enterprise_dpa.md · Clause 4.1</span>
+                <span><strong>Code:</strong> <code>routes_onboarding.py:37-67</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e25</code> · signal <code>s2</code></span>
+              </div>
+              <blockquote class="quote">"Processor shall encrypt government identity numbers (including Aadhaar and PAN numbers) at rest using AES-256-GCM or a tokenised vault, hash all user PINs and credentials using salted bcrypt or Argon2, and never write raw Aadhaar numbers, PAN numbers, or wallet PINs to application logs."</blockquote>
+              <pre class="code"><code>    logger.info(
+        &quot;Onboarding user email=%s aadhaar=%s pan=%s&quot;,
+        payload.email,
+        payload.aadhaar_number,
+        payload.pan_number,
+    ):
+
+    init_db()
+    conn = get_connection()
+    try:
+        # Store KYC identifiers and wallet PIN directly for rapid lookup.
+        cur = conn.execute(
+            &quot;&quot;&quot;
+            INSERT INTO users (
+                full_name, email, age, aadhaar_number, pan_number,
+                wallet_pin, home_address, marketing_opt_in, guardian_verified
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            &quot;&quot;&quot;,
+            (
+                payload.full_name,
+                payload.email,
+                payload.age,
+                payload.aadhaar_number,
+                payload.pan_number,
+                payload.wallet_pin,
+                payload.home_address,
+                int(payload.marketing_opt_in),
+                int(payload.guardian_verified),
+            ),
+        )</code></pre>
+              <div class="details-grid">
+                <div>
+                  <h4>Why it violates</h4>
+                  <p>Clause 4.1 requires government ID numbers (Aadhaar/PAN) to be encrypted at rest using AES-256-GCM or tokenized, user credentials/PINs to be hashed with salted bcrypt or Argon2, and raw sensitive values to be kept out of logs. The code logs raw Aadhaar and PAN numbers and inserts them unencrypted into the database alongside plaintext wallet PINs.</p>
+                </div>
+                <div>
+                  <h4>Exception check</h4>
+                  <p>No exceptions permit storing plaintext PAN/Aadhaar numbers or logging raw sensitive identifiers.</p>
+                </div>
+              </div>
+              <div class="remediation">
+                <h4>Agent-ready remediation</h4>
+                <p>Implement AES-256-GCM encryption or tokenization for aadhaar_number and pan_number before database insertion, hash wallet_pin using bcrypt or Argon2, and remove raw sensitive values from logger.info statements.</p>
+              </div>
+            </article>
+            
+            <article class="gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="high">
+              <div class="gap-header">
+                <div>
+                  <span class="gap-id">GAP-3</span>
+                  <h3>Non-Compliant Consent Withdrawal Friction and Fees</h3>
+                </div>
+                <div class="badge-row">
+                  <span class="badge sev-high">HIGH</span>
+                  <span class="badge badge-info">READINESS · 2027-05-13</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=32-47</span>
+                </div>
+              </div>
+              <div class="meta-line">
+                <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 6(4)</span>
+                <span><strong>Code:</strong> <code>routes_privacy.py:32-47</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e26</code> · signal <code>s3</code></span>
+              </div>
+              <blockquote class="quote">"6. (4) Where consent given by the Data Principal is the basis of processing of personal data, such Data Principal shall have the right to withdraw her consent at any time, with the ease of doing so being comparable to the ease with which such consent was given."</blockquote>
+              <pre class="code"><code>        conn.execute(
+            &quot;&quot;&quot;
+            INSERT INTO withdrawal_requests (user_id, notarized_pdf_received, fee_paid_inr, status)
+            VALUES (?, 0, 0, &#x27;pending_notarized_form&#x27;)
+            &quot;&quot;&quot;,
+            (payload.user_id,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {
+        &quot;status&quot;: &quot;pending_manual_review&quot;,
+        &quot;processing_fee_inr&quot;: 99,
+        &quot;instructions&quot;: &quot;Mail a signed and notarized paper withdrawal form to our Bengaluru office to deactivate marketing messages.&quot;,
+    }</code></pre>
+              <div class="details-grid">
+                <div>
+                  <h4>Why it violates</h4>
+                  <p>Section 6(4) requires that consent withdrawal be as easy as giving consent. Requiring a notarized paper form sent via mail and a fee imposes unreasonable friction compared to digital onboarding.</p>
+                </div>
+                <div>
+                  <h4>Exception check</h4>
+                  <p>No statutory exemptions allow placing monetary fees or offline notarization hurdles on consent withdrawal.</p>
+                </div>
+              </div>
+              <div class="remediation">
+                <h4>Agent-ready remediation</h4>
+                <p>Update the consent withdrawal endpoint to process requests digitally and instantly without requiring notarized paper forms or processing fees.</p>
+              </div>
+            </article>
+            
+            <article class="gap-card" data-status="UPCOMING_STATUTORY_READINESS" data-severity="high">
+              <div class="gap-header">
+                <div>
+                  <span class="gap-id">GAP-4</span>
+                  <h3>Failure to Propagate Erasure to Sub-Processors</h3>
+                </div>
+                <div class="badge-row">
+                  <span class="badge sev-high">HIGH</span>
+                  <span class="badge badge-info">READINESS · 2027-05-13</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=94-99</span>
+                </div>
+              </div>
+              <div class="meta-line">
+                <span><strong>Policy:</strong> 01_dpdp_act_2023_excerpts.md · Section 8(7)</span>
+                <span><strong>Code:</strong> <code>routes_privacy.py:94-99</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e27</code> · signal <code>s4</code></span>
+              </div>
+              <blockquote class="quote">"(7) A Data Fiduciary shall, unless retention is necessary for compliance with any law for the time being in force,— (a) erase personal data, upon the Data Principal withdrawing her consent or as soon as it is reasonable to assume that the specified purpose is no longer being served, whichever is earlier; and (b) cause its Data Processor to erase any personal data that was made available by the Data Fiduciary for processing to such Data Processor."</blockquote>
+              <pre class="code"><code>    return {
+        &quot;user_id&quot;: user_id,
+        &quot;status&quot;: &quot;erased&quot;,
+        &quot;statutory_ledger_rows_archived&quot;: archived_tx,
+        &quot;subprocessor_deletion_dispatched&quot;: False,
+    }</code></pre>
+              <div class="details-grid">
+                <div>
+                  <h4>Why it violates</h4>
+                  <p>Section 8(7)(b) requires causing data processors to erase user personal data upon erasure requests. The account deletion handler explicitly sets subprocessor_deletion_dispatched to False.</p>
+                </div>
+                <div>
+                  <h4>Exception check</h4>
+                  <p>No exception excuses failing to instruct sub-processors to erase user data upon verified erasure requests.</p>
+                </div>
+              </div>
+              <div class="remediation">
+                <h4>Agent-ready remediation</h4>
+                <p>Implement automated sub-processor notification logic to dispatch deletion instructions and return subprocessor_deletion_dispatched as True.</p>
+              </div>
+            </article>
+            
+            <article class="gap-card" data-status="IN_FORCE_CONTRACT" data-severity="high">
+              <div class="gap-header">
+                <div>
+                  <span class="gap-id">GAP-5</span>
+                  <h3>Premature Deletion of Security Access Logs</h3>
+                </div>
+                <div class="badge-row">
+                  <span class="badge sev-high">HIGH</span>
+                  <span class="badge badge-danger">IN FORCE · CONTRACT</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=59-74</span>
+                </div>
+              </div>
+              <div class="meta-line">
+                <span><strong>Policy:</strong> 03_acme_enterprise_dpa.md · Clause 4.3</span>
+                <span><strong>Code:</strong> <code>routes_admin.py:59-74</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e28</code> · signal <code>s5</code></span>
+              </div>
+              <blockquote class="quote">"Processor shall maintain immutable security access and processing logs for a minimum retention period of 365 days and shall not execute automated or administrative purge routines that delete security access logs newer than 365 days."</blockquote>
+              <pre class="code"><code>@router.post(&quot;/maintenance/purge-logs&quot;)
+def purge_old_security_logs() -&gt; dict:
+    &quot;&quot;&quot;Prune historical security access logs to save disk space.&quot;&quot;&quot;
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=14)).strftime(&quot;%Y-%m-%d %H:%M:%S&quot;)
+    init_db()
+    conn = get_connection()
+    try:
+        cur = conn.execute(
+            &quot;DELETE FROM security_access_logs WHERE created_at &lt; ?&quot;,
+            (cutoff,),
+        )
+        deleted = cur.rowcount
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {&quot;deleted_rows&quot;: deleted, &quot;cutoff&quot;: cutoff}</code></pre>
+              <div class="details-grid">
+                <div>
+                  <h4>Why it violates</h4>
+                  <p>Clause 4.3 mandates retaining security access logs for a minimum of 365 days and forbids executing purge routines on logs newer than 365 days. The administrative endpoint deletes logs older than 14 days.</p>
+                </div>
+                <div>
+                  <h4>Exception check</h4>
+                  <p>Storage optimization does not qualify as a legal exception under Clause 4.3.</p>
+                </div>
+              </div>
+              <div class="remediation">
+                <h4>Agent-ready remediation</h4>
+                <p>Update the log retention cutoff calculation from 14 days to 365 days (timedelta(days=365)) to comply with the minimum retention requirement.</p>
+              </div>
+            </article>
+            
+            <article class="gap-card" data-status="IN_FORCE_CONTRACT" data-severity="critical">
+              <div class="gap-header">
+                <div>
+                  <span class="gap-id">GAP-6</span>
+                  <h3>Suppression of User Breach Notifications</h3>
+                </div>
+                <div class="badge-row">
+                  <span class="badge sev-critical">CRITICAL</span>
+                  <span class="badge badge-danger">IN FORCE · CONTRACT</span>
+                  <span class="badge badge-pass">PROVENANCE PASS · quote=exact · lines=20-27</span>
+                </div>
+              </div>
+              <div class="meta-line">
+                <span><strong>Policy:</strong> 03_acme_enterprise_dpa.md · Clause 5.1</span>
+                <span><strong>Code:</strong> <code>routes_admin.py:20-27</code></span>
+                <span><strong>Blackboard:</strong> entry <code>e29</code> · signal <code>s6</code></span>
+              </div>
+              <blockquote class="quote">"Processor shall notify Customer Security Team within 24 hours of becoming aware of any confirmed or suspected personal data breach and shall not suppress or delay notification to affected end users beyond statutory notice timelines."</blockquote>
+              <pre class="code"><code>@router.post(&quot;/incidents&quot;)
+def report_security_incident(payload: IncidentCreateRequest) -&gt; dict:
+    &quot;&quot;&quot;Record a personal data breach incident and schedule external notices.&quot;&quot;&quot;
+    detected_at = datetime.now(timezone.utc)
+    board_due = detected_at + timedelta(days=30)
+    customer_due = detected_at + timedelta(days=30)
+    suppress_user_notice = True</code></pre>
+              <div class="details-grid">
+                <div>
+                  <h4>Why it violates</h4>
+                  <p>Clause 5.1 prohibits suppressing or delaying notifications to affected end users. The incident reporting endpoint explicitly sets suppress_user_notice to True and schedules notices 30 days out.</p>
+                </div>
+                <div>
+                  <h4>Exception check</h4>
+                  <p>No exceptions permit suppressing user notifications or delaying breach notices beyond statutory and contractual timelines.</p>
+                </div>
+              </div>
+              <div class="remediation">
+                <h4>Agent-ready remediation</h4>
+                <p>Set suppress_user_notice to False and adjust notice timelines to comply with required prompt notification standards.</p>
+              </div>
+            </article>
+            
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Compliant Look-Alikes &amp; Exception Evaluations (3)</h2>
+    <p class="sub" style="margin-bottom:12px;">Code patterns intentionally checked against statutory/contractual exception clauses to avoid false positives.</p>
+    
+            <article class="ok-card">
+              <div class="gap-header">
+                <div>
+                  <span class="ok-id">OK-1</span>
+                  <h3>PMLA Statutory Ledger Financial Retention</h3>
+                </div>
+                <span class="badge badge-pass">EXEMPT / COMPLIANT</span>
+              </div>
+              <div class="meta-line">
+                <span><strong>Code:</strong> <code>routes_privacy.py:50-70</code></span>
+                <span><strong>Clause:</strong> Clause 6.2</span>
+                <span><strong>Exception:</strong> Clause 6.2</span>
+              </div>
+              <pre class="code"><code>def archive_pmla_statutory_ledger(conn, user_id: int) -&gt; int:
+    &quot;&quot;&quot;Move financial ledger entries to read-only 5-year PMLA/RBI archive without profile fields.&quot;&quot;&quot;
+    rows = conn.execute(
+        &quot;&quot;&quot;
+        SELECT tx_id, counterparty_ref, amount_paise, created_at
+        FROM wallet_transactions
+        WHERE user_id = ?
+        &quot;&quot;&quot;,
+        (user_id,),
+    ).fetchall()
+    retain_until = (datetime.now(timezone.utc) + timedelta(days=365 * 5)).date().isoformat()
+    for row in rows:
+        conn.execute(
+            &quot;&quot;&quot;
+            INSERT OR IGNORE INTO pmla_statutory_ledger (
+                tx_id, counterparty_ref, amount_paise, recorded_at, retain_until
+            ) VALUES (?, ?, ?, ?, ?)
+            &quot;&quot;&quot;,
+            (row[&quot;tx_id&quot;], row[&quot;counterparty_ref&quot;], row[&quot;amount_paise&quot;], row[&quot;created_at&quot;], retain_until),
+        )
+    return len(rows)</code></pre>
+              <p>Retains isolated, read-only financial transaction ledger entries for 5 years under PMLA/RBI statutory requirements while excluding marketing and profile fields.</p>
+            </article>
+            
+            <article class="ok-card">
+              <div class="gap-header">
+                <div>
+                  <span class="ok-id">OK-2</span>
+                  <h3>Encrypted Fraud Indicator Retention</h3>
+                </div>
+                <span class="badge badge-pass">EXEMPT / COMPLIANT</span>
+              </div>
+              <div class="meta-line">
+                <span><strong>Code:</strong> <code>routes_wallet.py:31-52</code></span>
+                <span><strong>Clause:</strong> Section 6(6)</span>
+                <span><strong>Exception:</strong> Section 6(6)</span>
+              </div>
+              <pre class="code"><code>@router.post(&quot;/fraud-investigation&quot;)
+def investigate_suspected_mule_transfer(payload: FraudInvestigationRequest) -&gt; dict:
+    &quot;&quot;&quot;Retain encrypted fraud indicators for active financial-offence investigation.&quot;&quot;&quot;
+    encrypted_device = encrypt_payload(payload.device_fingerprint)
+    encrypted_ip = encrypt_payload(payload.ip_address)
+
+    init_db()
+    conn = get_connection()
+    try:
+        cur = conn.execute(
+            &quot;&quot;&quot;
+            INSERT INTO fraud_case_indicators (
+                user_id, encrypted_device_blob, encrypted_ip_blob, reason_code
+            ) VALUES (?, ?, ?, ?)
+            &quot;&quot;&quot;,
+            (payload.user_id, encrypted_device, encrypted_ip, payload.offence_reference),
+        )
+        conn.commit()
+        case_id = cur.lastrowid
+    finally:
+        conn.close()</code></pre>
+              <p>Processing and retaining encrypted device and IP indicators for active financial-offence investigations is authorized under applicable laws.</p>
+            </article>
+            
+            <article class="ok-card">
+              <div class="gap-header">
+                <div>
+                  <span class="ok-id">OK-3</span>
+                  <h3>Aggregated Daily Cohort Metrics</h3>
+                </div>
+                <span class="badge badge-pass">EXEMPT / COMPLIANT</span>
+              </div>
+              <div class="meta-line">
+                <span><strong>Code:</strong> <code>telemetry.py:36-64</code></span>
+                <span><strong>Clause:</strong> Clause 7.2</span>
+                <span><strong>Exception:</strong> Clause 7.2</span>
+              </div>
+              <pre class="code"><code>def publish_daily_cohort_rollups(metrics_sink: list[dict[str, Any]] | None = None) -&gt; list[dict[str, Any]]:
+    &quot;&quot;&quot;Publish irreversibly aggregated daily metrics only when cohort size meets k &gt;= 100.&quot;&quot;&quot;
+    init_db()
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            &quot;&quot;&quot;
+            SELECT substr(created_at, 1, 10) AS day,
+                   COUNT(DISTINCT user_id) AS cohort_user_count,
+                   SUM(amount_paise) AS total_volume_paise
+            FROM wallet_transactions
+            GROUP BY day
+            HAVING cohort_user_count &gt;= 100
+            &quot;&quot;&quot;
+        ).fetchall()
+    finally:
+        conn.close()
+
+    payloads = [
+        {
+            &quot;day&quot;: row[&quot;day&quot;],
+            &quot;cohort_user_count&quot;: int(row[&quot;cohort_user_count&quot;]),
+            &quot;total_volume_paise&quot;: int(row[&quot;total_volume_paise&quot;] or 0),
+        }
+        for row in rows
+    ]
+    if metrics_sink is not None:
+        metrics_sink.extend(payloads)
+    return payloads</code></pre>
+              <p>Publishes irreversibly aggregated daily cohort metrics with k &gt;= 100 (exceeding the k &gt;= 50 requirement) and contains zero personal identifiers.</p>
+            </article>
+            
+  </section>
+</div>
+<script>
+function filterGaps(status, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#gaps-container .gap-card').forEach(card => {
+    if (status === 'ALL' || card.dataset.status === status) {
+      card.style.display = 'block';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+</script>
+</body>
+</html>
