@@ -10,7 +10,7 @@
 
 Built solo by **[Atharva Kanojia](https://github.com/kanojiaatharva)** for **[IRYS Presents Prove & Build (The Irys AI Olympiad) — Challenge 02: Open-Source Engineering & Building](https://hack2skill.com/event/irys_hackathon)**.
 
-**Live Interactive Preview:** [clause2code.vercel.app](https://clause2code.vercel.app) · [GitHub Pages Mirror](https://kanojiaatharva.github.io/clause2code/) *(serves the interactive Corbel Readiness Report & `@iqidis/blackboard-mcp` Knowledge Graph directly from [`outputs/`](outputs/))*
+**Live Interactive Preview:** [clause2code.vercel.app](https://clause2code.vercel.app) *(serves the interactive Corbel Readiness Report & `@iqidis/blackboard-mcp` Knowledge Graph directly from [`outputs/`](outputs/))*
 
 Clause2Code audits a Python repository against regulatory and contractual policy documents, pairs every gap with an **exact verbatim clause quote** and **`file:line` code snippet**, verifies both deterministically with **zero LLM calls**, and persists self-contained `gap` entries + open `convergence_gap` signals to `.blackboard/<id>/state.json` via **`@iqidis/blackboard-mcp`** — cutting **Session-2 remediation input tokens by 55.4% (`0` policy files re-read)**.
 
@@ -215,7 +215,6 @@ clause2code/
 ├── docs/screenshots/            # Verified report & blackboard graph screenshots
 ├── tests/                       # 13 automated unit & integration tests
 ├── vercel.json / render.yaml    # Zero-build static preview configs (Vercel Edge + Render)
-├── .github/workflows/pages.yml  # Automatic GitHub Pages static preview deployment
 ├── demo.ps1 / demo.sh           # One-command demo wrappers
 ├── .env.example                 # Placeholder environment config (no secrets)
 └── LICENSE                      # MIT License
